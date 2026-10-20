@@ -1,0 +1,124 @@
+# Révisions CM1 - CM2
+
+Site statique de révisions de mathématiques pour les élèves de **CM1 / CM2** : division posée, lecture d'une droite graduée et soustraction posée.
+
+Application **100 % client-side** (SPA **Vue 3 + Vite 8 + Tailwind v4**) : aucun back-end, toutes les données (score) restent dans le `localStorage` du navigateur.
+
+🔗 Démo : [revisions-enfants.vercel.app](https://revisions-enfants.vercel.app)
+
+## Fonctionnalités
+
+| Exercice | Niveaux | Description |
+| --- | --- | --- |
+| ➗ **Divisions posées** | CM1 (diviseur à 1 chiffre), CM2 (diviseur à 2 chiffres) | Calcul posé guidé, étape par étape, avec report des restes |
+| 📏 **Droites graduées** | CM1 (entiers, petites graduations), CM2 (décimales, grandes graduations) | Lecture d'une graduation repérée par une flèche |
+| ➖ **Soustractions posées** | CM1 (4 chiffres), CM2 (5 ou 6 chiffres) | Soustraction avec retenues, ligne de résultat |
+
+- **Choix du niveau** : écran « Choisis ton niveau » avant chaque exercice (jamais de tirage aléatoire du niveau).
+- **✏️ Mode personnalisé** : « mon exercice » — on saisit ses propres nombres et la nouvelle consigne conserve la forme du calcul personnalisé.
+- **🧭 La méthode** : bandeau qui rappelle la méthode étape par étape.
+- **Score** : +10 points par exercice réussi, persisté dans le `localStorage` (clé `revisions-enfants:score`), réinitialisable depuis l'en-tête.
+- **Clavier** : pavé numérique tactile + saisie clavier (chiffres, `⌫`, `Entrée`).
+- **Mode sombre** : suit la préférence système, avec échappement possible (`data-theme="light"`).
+- **Responsive** : utilisable sur mobile, tablette et desktop.
+
+## Prérequis
+
+- **Node.js ≥ 22.12** (requis par Vite 8)
+- npm
+
+## Installation
+
+```bash
+npm install
+```
+
+## Commandes
+
+| Commande | Effet |
+| --- | --- |
+| `npm run dev` | serveur de développement Vite (HMR) sur <http://localhost:8000> |
+| `npm run build` | build statique → `dist/` |
+| `npm run preview` | sert `dist/` sur <http://localhost:8000> (à ne pas lancer en même temps que `dev`) |
+| `npm test` | tests unitaires (vitest) **puis** tests E2E (playwright) |
+
+> `npm run dev` et `npm run preview` utilisent le port 8000 (`strictPort`) : un seul à la fois.
+
+## Tests
+
+```
+tests/unit/     vitest (jsdom)  — logique pure, modules d'état, composants
+tests/e2e/       playwright (chromium) — parcours réels dans le navigateur
+```
+
+| Script | Effet |
+| --- | --- |
+| `npm run test:unit` | tests unitaires |
+| `npm run test:unit:watch` | tests unitaires en mode watch |
+| `npm run test:unit:coverage` | tests unitaires + rapport de couverture v8 (`coverage/`) |
+| `npm run test:e2e` | tests E2E (headless) |
+| `npm run test:e2e:headed` | tests E2E en navigateur visible |
+| `npm run test:e2e:ui` | tests E2E en mode UI (interactif) |
+| `npm run test:e2e:report` | ouvre le rapport HTML du dernier run |
+
+- **Prérequis E2E** : `npx playwright install chromium` (une seule fois).
+- Le serveur de test est lancé automatiquement par Playwright (`npm run dev` sur `:8000`) → ne pas lancer `dev` en parallèle.
+- État actuel : **115 tests unitaires + 23 tests E2E**, tous verts (`npm test` ≈ 8 s).
+
+## Architecture
+
+```
+index.html                 point d'entrée Vite (#app + polices Google)
+src/
+  main.js                  createApp + imports CSS
+  App.vue                  AppHeader + <main> + une vue selon appState.view (v-if)
+  styles/main.css          @import "tailwindcss" + variables + bloc mode sombre
+  styles/paper.css         feuille à carreaux (.paper/.wrow/.cell/.cin/.slot…)
+  lib/                     format.js, random.js, useKeypad.js, useViewport.js, paper.js, version.js
+  stores/app.js            appState { view, target, score } + goTo() / addScore() / resetScore()
+  components/              briques génériques réutilisées (ActionButton, Keypad, PaperSheet, …)
+  exercises/registry.js    catalogue des exercices (niveaux, libellés, formulaire perso)
+  exercises/<nom>/         logic.js (PUR) + state.js (état) + custom.js (formulaire) + <Nom>View.vue
+```
+
+Principes structurants :
+
+- **L'état d'un exercice vit dans `state.js`** (module), pas dans le composant : quitter un exercice puis y revenir le retrouve intact. Le composant est un pur template.
+- **La logique de calcul est dans `logic.js`** (fonctions pures, sans DOM) : testable et réutilisable.
+- **Composants génériques** : barres d'outils, pavés, consignes et modales ne sont jamais dupliqués.
+- **Navigation par `appState.view`** (`home|modes|division|ruler|subs`) via `goTo()`, sans bus d'événements : les exercices s'appellent par import direct.
+- **Chaîne inter-exercices** : la division et la droite graduée peuvent ouvrir la soustraction ; le retour se fait via `resumeFromSubs()`.
+
+## Déploiement
+
+Le déploiement est assuré par **Vercel** (`vercel.json`) :
+
+```json
+{
+  "framework": null,
+  "installCommand": "npm install",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist"
+}
+```
+
+> `npm install` et non `npm ci` : le `package-lock.json` ne contient pas les
+> dépendances optionnelles `wasm32-wasi` (sous-arbre de `@tailwindcss/oxide`),
+> que l'arbre Linux de npm attend → `npm ci` échoue en EUSAGE sur Vercel.
+
+Il suffit de relier le dépôt GitHub au projet Vercel : chaque push sur la branche de production déclenche le build et la mise en ligne.
+
+## Version & release
+
+- La version vit dans `package.json` et est affichée discrètement en bas de page (`src/lib/version.js` → `AppVersion.vue`).
+- Cycle de release :
+
+```bash
+npm test && npm run build
+npm version patch|minor|major   # bump + tag
+git push --follow-tags           # le push déclenche le déploiement Vercel
+```
+
+## Licence
+
+Projet privé — usage familial.
