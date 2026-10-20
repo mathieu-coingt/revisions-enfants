@@ -1,0 +1,106 @@
+# AGENTS.md — Révisions CM1-CM2
+
+Site statique pour enfants (révisions de maths CM1/CM2). **SPA Vue 3 + Vite 8 + Tailwind v4**, 100 % client-side, 3 exercices (division posée, droite graduée, soustraction posée).
+
+## Commandes
+
+```bash
+npm install          # deps : vue 3.5, vite 8, @vitejs/plugin-vue 6, tailwindcss 4.3 + @tailwindcss/vite
+npm run dev          # Vite HMR sur http://localhost:8000 (port 8000 strictPort)
+npm run build        # build statique → dist/
+npm run preview      # sert dist/ sur :8000 (même port que dev → pas les deux en même temps)
+npm test             # unitaires (vitest) puis E2E (playwright)
+```
+
+- Tailwind v4 tourne via le plugin Vite (`@tailwindcss/vite`) : pas de watcher CSS séparé, pas de `tailwind.config.js`.
+- Déploiement : `vercel.json` (`framework: null`, `buildCommand: npm run build`, `outputDirectory: dist`). L'ancien `publish.sh` (création de repo GitHub) a été supprimé.
+
+## Tests
+
+```
+tests/unit/          vitest  (jsdom)  — logique pure + state.js + composants
+tests/e2e/            playwright (chromium) — parcours réels dans le navigateur
+```
+
+| Script | Effet |
+| --- | --- |
+| `npm test` | unitaires + E2E (le plus simple) |
+| `npm run test:unit` / `test:unit:watch` / `test:unit:coverage` | vitest seul (couverture v8 → `coverage/`) |
+| `npm run test:e2e` / `test:e2e:headed` / `test:e2e:ui` | playwright seul (headless / headful / mode UI) |
+| `npm run test:e2e:report` | ouvre le rapport HTML du dernier run |
+
+- **Prérequis E2E** : `npx playwright install chromium` (une seule fois). Le serveur de test est lancé par Playwright (`npm run dev` sur :8000, `reuseExistingServer` hors CI) → ne pas lancer `dev` en parallèle.
+- Configs : `vitest.config.js` (include `tests/unit/**/*.spec.js`, env jsdom) et `playwright.config.js` (baseURL `http://localhost:8000`, `testDir: tests/e2e`).
+- **État actuel** : 115 tests unitaires + 23 E2E, tous verts (`npm test` ≈ 8 s).
+- **Écrire un test unitaire** : importer la fonction pure (`logic.js`) ou le module d'état (`state.js`) et appeler les actions exportées — aucun montage de composant requis. Pour un composant, utiliser `@vue/test-utils` (`mount`) et `global.stubs: { teleport: true }` pour `FormModal` / `ConfirmModal` (ils passent par `ModalShell`).
+- **Écrire un test E2E** : passer par `tests/e2e/helpers.js` (`openHome`, `openExercise`, `chooseLevel`, `openCustomExercise`, `validate`, `typeAnswer`, `scorePill`, `homeButton`, `instruction`, `feedback`). On pilote l'UI par les libellés visibles ; la consigne et le message de retour se ciblent via `data-testid="instruction"` / `data-testid="feedback"` — **ne pas** utiliser `getByText(/Compare/)` seul : le mot apparaît aussi dans la pastille d'étape et l'encadré méthode → *strict mode violation*.
+- Le séparateur de milliers est une **espace fine insécable** (U+202F) : matcher `/5\s034/`, pas `/5034/`.
+- `getByRole({ name })` matche par **sous-chaîne** insensible à la casse : `name: 'Valider'` matche « ✔︎ Valider », `name: 'Mode personnalisé'` matche « ✏️ Mode personnalisé ». En revanche `getByText(/Compare/)` est une recherche de *regex exacte* → peut matcher plusieurs éléments.
+- L'écran « Choisis ton niveau » est **obligatoire** avant chaque exercice : depuis l'accueil, cliquer l'exercice puis un niveau (ou « Mode personnalisé »). Les niveaux CM1/CM2 tirent des nombres **aléatoires** → les tests E2E doivent passer par « Mode personnalisé » pour être déterministes (les champs sont viergs : les remplir avec `#xm-<id>`).
+- **Le score est persisté** (`localStorage`, clé `revisions-enfants:score`) : un E2E qui fait `page.reload()` **conserve** les points (à écrire dans le test). Playwright crée un contexte neuf par test → le score repart à 0 d'un test à l'autre.
+- Les champs de `FormModal` portent l'id `xm-<field.id>` ; son bouton de validation est « C’est parti ! » (les helpers le ciblent via `/parti/`).
+
+## Architecture
+
+```
+index.html                point d'entrée Vite (#app + polices Google)
+src/
+  main.js                 createApp + imports CSS
+  App.vue                 AppHeader + <main> + une vue selon appState.view (v-if)
+  styles/main.css         @import "tailwindcss" + variables + bloc mode sombre
+  styles/paper.css        feuille à carreaux (.paper/.wrow/.cell/.cin/.slot…)
+  lib/format.js           formatNum() (formatage français, séparateur de milliers)
+  lib/random.js           rnd(min, max)
+  lib/useKeypad.js        useKeypad() — clavier mutualisé (chiffres/⌫/Entrée)
+  lib/useViewport.js      useViewportWidth() — largeur de fenêtre réactive
+  lib/paper.js            computeCellWidth() — taille d'une case
+  lib/version.js          APP_VERSION (version de package.json, affichée en pied de page)
+  stores/app.js           appState { view, target, score } + goTo() + addScore() + openLevelChoice() + resetScore()
+  components/             briques génériques réutilisées (voir ci-dessous)
+  exercises/registry.js   catalogue des exercices (niveaux, libellés, formulaire perso, points d'entrée)
+  exercises/<nom>/        logic.js (PUR) + state.js (état) + custom.js (formulaire) + <Nom>View.vue
+```
+
+Composants generics : `ActionButton`, `ActionBar`, `ExerciseToolbar`, `ExerciseCard`, `StepChips`, `InstructionBox`, `FeedbackBox`, `Keypad`, `MethodBox`, `ModalShell`, `FormModal`, `ConfirmModal`, `TableModal`, `PaperSheet`, `PaperRow`, `AppHeader`, `AppVersion`, `HomeView`, `ModeSelectionView`.
+
+### Règles (à ne pas contourner)
+
+- **L'état d'un exercice vit dans `state.js` (module), pas dans le composant.** C'est ce qui permet de quitter un exercice (division → soustraction) et de le retrouver intact. Le composant est un pur template qui importe `* as division from './state'`.
+- **La logique de calcul est dans `logic.js` (fonctions pures, sans DOM)** : `generateSteps`, `buildPaper`, `buildInstruction`… testables et réutilisables.
+- **Composants génériques** : ne jamais dupliquer une barre d'outils, un pavé, une consigne ou une modale dans un exercice → réutiliser le composant existant.
+- **Tous les boutons passent par `ActionButton`** (variantes `primary|success|warning|danger|neutral|soft-primary|soft-success|soft-warning|keypad` ; tailles `xs|sm|md|lg|tile|card|key`). Seule exception admise : le lien texte « 🏠 Accueil » de `ModeSelectionView`.
+- **Libellés et retours homogènes** : le mode personnalisé s'appelle toujours « ✏️ Mode personnalisé » et utilise la variante `warning` (orange) — **identique** sur l'écran « Choisis ton niveau » et dans la barre d'outils d'un exercice. Le bouton de validation s'appelle « ✔︎ Valider ». Les messages de retour (`FeedbackBox`) sont en `text-lg font-bold` et préfixés par 👍 (succès, type `ok`) ou ❌ (erreur, types `warn`/`bad`) ; les **indices** utilisent le type `hint` (💡 déjà dans le texte, donc **pas** de ❌).
+- **La feuille à carreaux passe par `PaperSheet` + `PaperRow`** : une ligne = liste d'items `{ col, text, hl, down, w, input }` (+ `ul: [début, fin]` pour le trait de séparation). Champ de saisie rendu via le slot `#input`. Division et soustraction partagent ce rendu.
+- **Le bandeau « 🧭 La méthode » est un pied de carte pleine largeur** : `MethodBox` se place dans le slot `#footer` de `ExerciseCard` (qui fournit la largeur jusqu'au contour de la carte via `-mx-5 -mb-5`). Pas de contour, fond `bg-indigo-100`, titre `text-lg font-bold`, étapes en `text-base` (la consigne est en `text-sm`).
+- **Navigation** : `appState.view` ∈ `home|modes|division|ruler|subs`, changement via `goTo()`. Vues en `v-if` → une seule dans le DOM. Pas de bus d'événements : les exercices s'appellent par import direct (`subtraction.startTask(...)`, `division.resumeFromSubs()`).
+- **Chaîne inter-exercices** : division *et* droite graduée ouvrent la soustraction via `subtraction.startTask({ source, a, b, dp })` (le champ `state.ret` mémorise l'origine) ; le retour se fait via `division.resumeFromSubs()` / `ruler.resumeFromSubs()`.
+- **Score** : `addScore(10)`. **Persisté dans le `localStorage`** (clé `revisions-enfants:score`) : le score survit au rechargement. Le score de l'en-tête est un **CTA** (bouton) : un clic ouvre une `ConfirmModal` (« Réinitialiser le score ? » → « ✔︎ Remettre à 0 » en vert / « ← Annuler » en rouge) qui appelle `resetScore()`. Toute action destructive passe par `ConfirmModal`. Une soustraction *lancée depuis un autre exercice* ne donne pas de points (`state.ret`), et la division ne score qu'une fois (`state.scored`).
+- **Écran « Choisis ton niveau » générique** : `ModeSelectionView.vue` est piloté par `src/exercises/registry.js` (catalogue `EXERCISES`). L'accueil appelle `openLevelChoice('division' | 'ruler' | 'subs')` → `appState.target` + `goTo('modes')`. La vue lit `EXERCISES[appState.target]` (intro, niveaux CM1/CM2, formulaire perso). Chaque exercice expose dans son `state.js` deux points d'entrée : `startLevel(level)` (niveau choisi) et `startCustom(values)` (mon exercice).
+- **Niveau choisi, jamais tiré au hasard** : le niveau vient toujours de l'écran « Choisis ton niveau » (`appState.target`). `division.newDivision()` rejoue `state.mode` ; `subtraction.newSubtraction()` et `ruler.newRuler()` rejouent le niveau de session (`sessionLv` dans `state.js`, posé par `startLevel()`). En mode « mon exercice », la nouvelle consigne conserve la **forme** du calcul personnalisé (même nombre de chiffres pour la division/soustraction, même droite avec flèche déplacée pour la droite graduée). Le badge suit `state.mode`/`state.lv`/`state.custom` → `CM1` | `CM2` | `Perso`.
+- **Consigne et retour ont un `data-testid`** : `InstructionBox` → `data-testid="instruction"`, `FeedbackBox` → `data-testid="feedback"`. Ne pas les retirer (les tests E2E s'appuient dessus) et les dupliquer sur tout nouveau composant affichant une consigne ou un message.
+
+## Gotchas
+
+- **Mode sombre** : `@media (prefers-color-scheme: dark)` + échappement `:root:not([data-theme="light"])` dans `src/styles/main.css`. Seule une **liste fermée** de classes Tailwind est surchargée (`.bg-white`, `.bg-slate-100`, `.bg-indigo-50`, `.bg-indigo-50\/70`, `.bg-indigo-100`, `.hover\:bg-indigo-200:hover`, `.text-slate-700`, `.text-slate-600`, `.text-slate-500`, `.text-indigo-700`, `.text-indigo-600`, `input[type=number]`) : **toute nouvelle classe utilisée dans un composant doit recevoir une règle explicite dans ce bloc**, sinon elle reste lisible en clair sur fond sombre. Le CSS de `main.css`/`paper.css` est hors couche Tailwind → il l'emporte sur les utilitaires.
+- **Tailwind v4** : pas de `tailwind.config.js` (détection auto du contenu). Une classe construite par concaténation n'est **pas** détectée → l'écrire en littéral.
+- **Contour des cartes** : le cadre des cartes (exercice, accueil, écran des niveaux) utilise `border-[var(--card-border)]`, la variable étant définie dans `src/styles/main.css` (clair : `#a5b4fc` / sombre : `#e0e7ff`). En mode clair, une bordure `border-indigo-100` se confondait avec le fond global `bg-indigo-50` → ne plus écrire `border-indigo-100` en dur sur une carte.
+- **Division — saisie du « reste » stockée à l'envers** (unités d'abord) : `checkStep()` inverse la chaîne avant de comparer, l'affichage la remet à l'endroit. Ne pas « simplifier » cet ordre.
+- **Droite graduée — la flèche est toujours sur un trait intérieur** : les deux nombres affichés sont aux extrémités de la droite tracée (`K = N` intervalles) et la flèche est sur un trait `1 ≤ a ≤ K − 1`. Le nombre à trouver est donc toujours dans l'intervalle entre les deux nombres donnés. Ne jamais replacer la flèche au-delà du 2ᵉ nombre (le repère intermédiaire `b` reste à 0).
+- **Droite graduée — décimales réservées au CM2** : en CM1, `createRuler()` ne génère que des nombres **entiers** (`d = 0`, `u = 1`, pas de pas décimal) ; les droites à virgule (12,1 → 12,6) sont exclusivement du CM2. Ne pas réintroduire de branche décimale dans le cas `lv === 'cm1'`.
+- **Formulaires « mon exercice » viergs** : les champs de `customFields` ont `value: ''` (jamais de valeur pré-remplie) + un `placeholder` d'exemple. Les 3 validateurs renvoient « Remplis tous les champs. » si un champ est vide. `FormModal` supporte `field.placeholder`.
+- **Saisie clavier asymétrique** : dans la division `keyIn()` **ajoute** le chiffre (longueur limitée), dans la soustraction `keyIn()` **remplace** l'entrée (un seul chiffre à la fois).
+- `useViewport.js` exporte `useViewportWidth` (pas `useViewport`).
+- `public/` n'existe plus (ancien monolithe supprimé) : la racine du site est `index.html` (Vite).
+- Pas de favicon → `404 /favicon.ico` en console : bénin, ne pas le « corriger ».
+- En Playwright MCP, la page peut servir une **réponse en cache** : forcer `cache-control: no-cache` avant de conclure.
+
+## Release & version
+
+- La version vit dans `package.json` (`"version": "1.0.0"`) et est affichée discrètement **en bas à gauche** de la page par `AppVersion.vue` (→ `src/lib/version.js`, import nommé de `package.json` → seul le numéro est embarqué dans le bundle).
+- Cycle de release : `npm version patch|minor|major` (met à jour `package.json` + `package-lock.json` et crée le tag) → commit `chore(release): v<version>` → `git push --follow-tags` (le push déclenche le déploiement Vercel).
+- Penser à vérifier `npm test` + `npm run build` avant de bumper.
+
+## Git & mémoire projet
+
+- Dépôt young : un seul commit (« Révisions CM1 - CM2 »). L'arbre de travail contient des modifications non commitées (migration Vue/Vite + `AGENTS.md`) : ne pas écraser ces changements sans demande explicite.
+- La mémoire projet est dans `.opencode/memory/project.md` : la garder à jour en même temps que ce fichier.

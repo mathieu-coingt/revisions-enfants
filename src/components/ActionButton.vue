@@ -1,0 +1,51 @@
+<script setup>
+/**
+ * Bouton d'action générique : une seule definition des styles (variantes + tailles).
+ * Toute modification de l'apparence d'un bouton se fait ici.
+ */
+const props = defineProps({
+    /** primary | success | warning | danger | soft-primary | soft-success | soft-warning */
+    variant: { type: String, default: 'primary' },
+    /** xs (barre d'outils) | sm (pastille) | md (action) | lg (action principale) | card (accueil) */
+    size: { type: String, default: 'md' },
+    /** le bouton occupe toute la largeur disponible (flex-1) */
+    grow: { type: Boolean, default: false },
+    type: { type: String, default: 'button' },
+    title: { type: String, default: '' },
+    ariaLabel: { type: String, default: '' },
+})
+
+const VARIANTS = {
+    primary: 'bg-indigo-600 hover:bg-indigo-700 text-white',
+    success: 'bg-emerald-500 hover:bg-emerald-600 text-white',
+    warning: 'bg-amber-500 hover:bg-amber-600 text-white',
+    danger: 'bg-rose-500 hover:bg-rose-600 text-white',
+    neutral: 'bg-slate-200 hover:bg-slate-300 text-slate-900',
+    'soft-primary': 'bg-indigo-100 hover:bg-indigo-200 text-indigo-700',
+    'soft-success': 'bg-emerald-100 hover:bg-emerald-200 text-emerald-800',
+    'soft-warning': 'bg-amber-100 hover:bg-amber-200 text-amber-800',
+    keypad: 'bg-white border-2 border-indigo-200 hover:bg-indigo-50 text-indigo-700',
+}
+
+const SIZES = {
+    xs: 'text-xs px-3 py-1.5 rounded-full',
+    sm: 'text-sm px-4 py-1.5 rounded-full shadow',
+    md: 'px-4 py-3 rounded-xl shadow',
+    lg: 'py-3 rounded-xl shadow-lg',
+    tile: 'p-4 rounded-2xl text-lg',
+    card: 'p-5 rounded-2xl text-lg shadow-lg transform hover:-translate-y-1',
+    key: 'text-xl py-2 rounded-xl shadow-sm',
+}
+</script>
+
+<template>
+    <button
+        :type="type"
+        :title="title || undefined"
+        :aria-label="ariaLabel || title || undefined"
+        class="inline-flex items-center justify-center gap-2 font-bold transition"
+        :class="[VARIANTS[variant], SIZES[size], { 'flex-1': grow }]"
+    >
+        <slot />
+    </button>
+</template>

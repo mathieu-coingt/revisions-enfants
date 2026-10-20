@@ -1,0 +1,80 @@
+/* Feuille à carreaux (division posée / soustraction posée) */
+
+.paper {
+    background-color: var(--paper);
+    color: var(--ink);
+    width: max-content;
+    max-width: none;
+    border: 2px solid var(--grid);
+    border-radius: 12px;
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: var(--cw) var(--cw);
+}
+
+.left { width: calc(var(--cw) * var(--cols)); }
+.right { width: calc(var(--cw) * var(--rc)); box-shadow: inset 3px 0 0 var(--ink); }
+
+.wrow { display: grid; grid-template-columns: repeat(var(--cols), var(--cw)); height: var(--cw); }
+.wrow > * { grid-row: 1; }
+
+.cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: calc(var(--cw) * .62);
+    font-weight: 600;
+    line-height: 1;
+}
+.cell.hl { background: var(--hl); border-radius: 6px; }
+.cell.down { color: var(--down); }
+.cell.w { color: #059669; }
+
+.sm { font-size: .45em; font-weight: 700; color: var(--down); margin: 0 1px; }
+
+.ul { box-shadow: inset 0 -3px 0 var(--ink); pointer-events: none; }
+
+.divisor {
+    height: var(--cw);
+    padding-left: calc(var(--cw) * .3);
+    display: flex;
+    align-items: center;
+    font-size: calc(var(--cw) * .62);
+    font-weight: 600;
+    box-shadow: inset 0 -3px 0 var(--ink);
+}
+
+.qrow { height: var(--cw); display: flex; }
+.qrow .cell { width: var(--cw); flex: none; color: #059669; }
+
+.cin {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: calc(var(--cw) * .6);
+    font-weight: 700;
+    background: #fde68a;
+    color: #92400e;
+    border-bottom: 3px dashed #f59e0b;
+    border-radius: 6px;
+    width: 100%;
+    min-width: 0;
+}
+.cin .caret {
+    display: inline-block;
+    width: 2px;
+    height: 60%;
+    background: #92400e;
+    margin-left: 1px;
+    animation: blink 1s steps(1) infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+.cin.rtl { display: grid; align-items: stretch; }
+
+.slot { display: flex; align-items: center; justify-content: center; }
+.slot + .slot { box-shadow: inset 1px 0 0 #f59e0b; }
+.slot.on { background: #fbbf24; border-radius: 6px; animation: blink 1s steps(1) infinite; }
+
+.qrow .cin { width: var(--cw); flex: none; }
