@@ -75,3 +75,35 @@ test.describe('accueil', () => {
         expect(await page.evaluate(() => localStorage.getItem('revisions-enfants:score'))).toBe('0')
     })
 })
+
+test.describe('PWA', () => {
+    test('expose un manifeste installable avec ses icônes', async ({ page }) => {
+        await openHome(page)
+
+        const manifest = await page.request.get('/site.webmanifest')
+        expect(manifest.status()).toBe(200)
+
+        const data = await manifest.json()
+        expect(data.name).toBe('Révisions CM1 - CM2')
+        expect(data.start_url).toBe('/')
+        expect(data.display).toBe('standalone')
+        expect(data.icons.map((i) => i.sizes)).toEqual(expect.arrayContaining(['192x192', '512x512']))
+    })
+
+    test('sert les favicons et l’icône iOS', async ({ page }) => {
+        await openHome(page)
+
+        for (const path of ['/favicon.svg', '/favicon.ico', '/favicon-32.png', '/apple-touch-icon.png', '/icon-192.png']) {
+            const response = await page.request.get(path)
+            expect(response.status(), path).toBe(200)
+        }
+    })
+
+    test('déclare les icônes dans le head de la page', async ({ page }) => {
+        await openHome(page)
+
+        await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', '/site.webmanifest')
+        await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute('href', '/apple-touch-icon.png')
+        await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveAttribute('href', '/favicon.svg')
+    })
+})

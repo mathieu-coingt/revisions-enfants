@@ -108,6 +108,17 @@ Le déploiement est assuré par **Vercel** (`vercel.json`) :
 
 Il suffit de relier le dépôt GitHub au projet Vercel : chaque push sur la branche de production déclenche le build et la mise en ligne.
 
+## Installer comme application (PWA)
+
+Le site est une **PWA** : il peut être installé sur une tablette et fonctionne **hors-ligne** (un service worker précharge l'interface et les icônes).
+
+- **iPad / iPhone** : ouvrir le site dans **Safari** → bouton *Partage* → **« Sur l'écran d'accueil »**.
+- **Android / Chrome** : ouvrir le site → menu ⋮ → **« Installer l'application »** (ou la bannière « Ajouter à l'écran d'accueil »).
+- En mode installé, l'app s'ouvre en plein écran, sans barre de navigateur, et démarre même sans réseau.
+- Les icônes et le manifeste sont générés par `node scripts/generate-favicons.mjs` (source dans `scripts/`, sortie dans `public/`).
+
+> Après une mise à jour du site, fermer puis rouvrir l'app : le nouveau service worker ne s'active qu'à la fermeture de l'application.
+
 ## Version & release
 
 - La version vit dans `package.json` et est affichée discrètement en bas de page (`src/lib/version.js` → `AppVersion.vue`).

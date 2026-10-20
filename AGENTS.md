@@ -43,7 +43,9 @@ tests/e2e/            playwright (chromium) — parcours réels dans le navigate
 ## Architecture
 
 ```
-index.html                point d'entrée Vite (#app + polices Google)
+index.html                point d'entrée Vite (#app + polices Google + balises PWA)
+public/                   fichiers servis tels quels (favicons, site.webmanifest, sw.js)
+scripts/                  generate-favicons.mjs (génération des icônes)
 src/
   main.js                 createApp + imports CSS
   App.vue                 AppHeader + <main> + une vue selon appState.view (v-if)
@@ -55,6 +57,7 @@ src/
   lib/useViewport.js      useViewportWidth() — largeur de fenêtre réactive
   lib/paper.js            computeCellWidth() — taille d'une case
   lib/version.js          APP_VERSION (version de package.json, affichée en pied de page)
+  lib/pwa.js              registerServiceWorker() (service worker, prod uniquement)
   stores/app.js           appState { view, target, score } + goTo() + addScore() + openLevelChoice() + resetScore()
   components/             briques génériques réutilisées (voir ci-dessous)
   exercises/registry.js   catalogue des exercices (niveaux, libellés, formulaire perso, points d'entrée)
@@ -90,9 +93,27 @@ Composants generics : `ActionButton`, `ActionBar`, `ExerciseToolbar`, `ExerciseC
 - **Formulaires « mon exercice » viergs** : les champs de `customFields` ont `value: ''` (jamais de valeur pré-remplie) + un `placeholder` d'exemple. Les 3 validateurs renvoient « Remplis tous les champs. » si un champ est vide. `FormModal` supporte `field.placeholder`.
 - **Saisie clavier asymétrique** : dans la division `keyIn()` **ajoute** le chiffre (longueur limitée), dans la soustraction `keyIn()` **remplace** l'entrée (un seul chiffre à la fois).
 - `useViewport.js` exporte `useViewportWidth` (pas `useViewport`).
-- `public/` n'existe plus (ancien monolithe supprimé) : la racine du site est `index.html` (Vite).
-- Pas de favicon → `404 /favicon.ico` en console : bénin, ne pas le « corriger ».
+- `public/` ne contient **que** les fichiers servis tels quels (favicons, `site.webmanifest`, `sw.js`) — pas de code applicatif. La racine du site est `index.html` (Vite).
+- Favicons générés par script : `node scripts/generate-favicons.mjs` (rasterisation via Chromium/Playwright + assemblage du `.ico`) → ne pas éditer les PNG à la main.
 - En Playwright MCP, la page peut servir une **réponse en cache** : forcer `cache-control: no-cache` avant de conclure.
+
+## PWA (installable sur tablette, hors-ligne)
+
+```
+public/
+  favicon.svg / .ico / favicon-{16,32,48}.png / apple-touch-icon.png
+  icon-192.png / icon-512.png      icônes du manifeste (pleines, maskable)
+  site.webmanifest                 name « Révisions CM1 - CM2 », standalone, theme #6366f1
+  sw.js                            service worker (portée /)
+scripts/generate-favicons.mjs      génère tous les fichiers ci-dessus
+src/lib/pwa.js                     registerServiceWorker() — enregistré seulement en production
+```
+
+- `src/main.js` appelle `registerServiceWorker()` (no-op hors production) ; l'enregistrement se fait sur l'événement `load` et échoue en silence (un `console.warn`).
+- **Service worker** : le nom du cache est dérivé d'un **hash du contenu du SW** (FNV-1a) → pas de bump manuel à faire. Il précache la *coquille* (`/index.html` + les assets `/assets/…` trouvés dans le HTML + les icônes) ; navigation = réseau d'abord (secours : cache), assets = cache d'abord + revalidation. `activate` purge les anciens caches `revisions-enfants-*`.
+- **Pas de `skipWaiting()`** : la nouvelle version du SW ne s'active qu'à la fermeture de l'app (sinon un client peut charger un asset purgé). Corollaire : après une modification du SW, fermer puis rouvrir l'app pour que la version se mette à jour.
+- `caches.match(..., { ignoreVary: true })` est **indispensable** : le serveur renvoie `Vary: Accept-Encoding`, sans quoi JS/CSS échouent en `net::ERR_FAILED` hors-ligne.
+- Tester le hors-ligne sur un **contexte neuf** (1re visite) : `ctx.setOffline(true)` puis `reload()` → l'accueil et un exercice doivent s'ouvrir, 0 requête en échec.
 
 ## Release & version
 
@@ -102,7 +123,7 @@ Composants generics : `ActionButton`, `ActionBar`, `ExerciseToolbar`, `ExerciseC
 
 ## Git & mémoire projet
 
-- Release **v1.0.0** publiée le 2026-10-20 : 3 commits (`feat!: réécris l'application en Vue 3 + Vite 8 + Tailwind v4`, `test: ajoute la suite de tests unitaires et E2E`, `fix(deploy): install npm install sur Vercel (npm ci en EUSAGE) + README`) + tag `v1.0.0` poussé sur `main`. Production : `revisions-enfants.vercel.app`.
+- Release **v1.1.0** publiée le 2026-10-20 : PWA installable (favicons générés par `scripts/generate-favicons.mjs`, `site.webmanifest`, service worker `public/sw.js` + `src/lib/pwa.js`) ; tag `v1.1.0` poussé sur `main`. La précédente **v1.0.0** (2026-10-20) : 3 commits (`feat!: réécris l'application en Vue 3 + Vite 8 + Tailwind v4`, `test: ajoute la suite de tests unitaires et E2E`, `fix(deploy): install npm install sur Vercel (npm ci en EUSAGE) + README`). Production : `revisions-enfants.vercel.app`.
 - `vercel.json` : `installCommand` = **`npm install`** (et non `npm ci`) — le `package-lock.json` généré sur macOS ne contient pas le sous-arbre optionnel `wasm32-wasi` de `@tailwindcss/oxide`, donc `npm ci` échoue en EUSAGE sur l'arborescence Linux de Vercel. Le build Vercel doit rester vert : vérifier `Output Directory: dist` et `installCommand: npm install` sur le dashboard.
 - Le push sur `main` déclenche le déploiement Vercel (projet `revisions-enfants`, Node 24.x). Les alias de prévisualisation sont derrière la protection SSO Vercel ; l'alias de production est public.
 - La mémoire projet est dans `.opencode/memory/project.md` : la garder à jour en même temps que ce fichier.
