@@ -102,5 +102,7 @@ Composants generics : `ActionButton`, `ActionBar`, `ExerciseToolbar`, `ExerciseC
 
 ## Git & mémoire projet
 
-- Dépôt young : un seul commit (« Révisions CM1 - CM2 »). L'arbre de travail contient des modifications non commitées (migration Vue/Vite + `AGENTS.md`) : ne pas écraser ces changements sans demande explicite.
+- Release **v1.0.0** publiée le 2026-10-20 : 3 commits (`feat!: réécris l'application en Vue 3 + Vite 8 + Tailwind v4`, `test: ajoute la suite de tests unitaires et E2E`, `fix(deploy): install npm install sur Vercel (npm ci en EUSAGE) + README`) + tag `v1.0.0` poussé sur `main`. Production : `revisions-enfants.vercel.app`.
+- `vercel.json` : `installCommand` = **`npm install`** (et non `npm ci`) — le `package-lock.json` généré sur macOS ne contient pas le sous-arbre optionnel `wasm32-wasi` de `@tailwindcss/oxide`, donc `npm ci` échoue en EUSAGE sur l'arborescence Linux de Vercel. Le build Vercel doit rester vert : vérifier `Output Directory: dist` et `installCommand: npm install` sur le dashboard.
+- Le push sur `main` déclenche le déploiement Vercel (projet `revisions-enfants`, Node 24.x). Les alias de prévisualisation sont derrière la protection SSO Vercel ; l'alias de production est public.
 - La mémoire projet est dans `.opencode/memory/project.md` : la garder à jour en même temps que ce fichier.
