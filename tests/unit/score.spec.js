@@ -21,6 +21,6 @@ describe('barème des points', () => {
     })
 
     it('annonce le gain de points', () => {
-        expect(pointsGain(15)).toBe('⭐ +15 points !')
+        expect(pointsGain(15)).toBe('+15 points !')
     })
 })

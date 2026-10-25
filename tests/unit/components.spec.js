@@ -26,6 +26,15 @@ describe('ActionButton', () => {
         const wrapper = mount(ActionButton, { slots: { default: 'OK' } })
         expect(wrapper.attributes('type')).toBe('button')
     })
+
+    it('propose une couleur dédiée (verte) pour le bouton « Valider »', () => {
+        const wrapper = mount(ActionButton, {
+            props: { variant: 'validate', size: 'md' },
+            slots: { default: 'Valider' },
+        })
+        expect(wrapper.classes()).toContain('bg-emerald-600')
+        expect(wrapper.classes()).toContain('text-white')
+    })
 })
 
 describe('FormModal', () => {
@@ -54,6 +63,14 @@ describe('FormModal', () => {
         await wrapper.find('input').setValue('999')
         await wrapper.findAll('button').at(1).trigger('click')
         expect(wrapper.emitted('submit')).toEqual([[{ a: '999' }]])
+    })
+
+    it('propose un annulation rouge et un lancement vert', () => {
+        const buttons = mountModal(() => null).findAll('button')
+        const annuler = buttons.find((b) => b.text().includes('Annuler'))
+        const partir = buttons.find((b) => b.text().includes('C’est parti'))
+        expect(annuler.classes()).toContain('bg-rose-500')
+        expect(partir.classes()).toContain('bg-emerald-500')
     })
 
     it('ne rend rien quand la modale est fermée', () => {
@@ -125,7 +142,7 @@ describe('ConfirmModal', () => {
             open: true,
             title: 'Réinitialiser le score ?',
             message: 'Tu as 70 points.',
-            confirmLabel: '✔︎ Remettre à 0',
+            confirmLabel: 'Remettre à 0',
             ...props,
         },
         global: { stubs: { teleport: true } },

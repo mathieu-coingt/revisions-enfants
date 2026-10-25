@@ -5,7 +5,7 @@ test.describe('accueil', () => {
     test('affiche le titre et les trois exercices', async ({ page }) => {
         await openHome(page)
 
-        await expect(page.getByRole('heading', { name: 'Révisions CM1 - CM2' })).toBeVisible()
+        await expect(page.getByRole('heading', { name: 'Révisions' })).toBeVisible()
         await expect(page.getByRole('button', { name: /Divisions posées/ })).toBeVisible()
         await expect(page.getByRole('button', { name: /Droites graduées/ })).toBeVisible()
         await expect(page.getByRole('button', { name: /Soustractions posées/ })).toBeVisible()
@@ -31,6 +31,15 @@ test.describe('accueil', () => {
         await expect(page.getByRole('button', { name: /Mode personnalisé/ })).toBeVisible()
     })
 
+    test('indique le score gagnable pour chaque niveau', async ({ page }) => {
+        await openHome(page)
+        await page.getByRole('button', { name: /Divisions posées/ }).click()
+
+        await expect(page.getByRole('button', { name: /Niveau CM1/ })).toContainText('+10 points')
+        await expect(page.getByRole('button', { name: /Niveau CM2/ })).toContainText('+15 points')
+        await expect(page.getByRole('button', { name: /Mode personnalisé/ })).toContainText('+5 points')
+    })
+
     test('permet de revenir à l’accueil depuis un exercice', async ({ page }) => {
         await openHome(page)
         await openExercise(page, /Soustractions posées/)
@@ -39,7 +48,7 @@ test.describe('accueil', () => {
         await expect(instruction(page)).toContainText('Colonne des')
         await homeButton(page).click()
 
-        await expect(page.getByRole('heading', { name: 'Révisions CM1 - CM2' })).toBeVisible()
+        await expect(page.getByRole('heading', { name: 'Révisions' })).toBeVisible()
         await expect(page.getByRole('button', { name: /Divisions posées/ })).toBeVisible()
     })
 
@@ -74,6 +83,32 @@ test.describe('accueil', () => {
         await expect(scorePill(page)).toContainText('0')
         expect(await page.evaluate(() => localStorage.getItem('revisions-enfants:score'))).toBe('0')
     })
+
+    test('bascule entre le mode clair et le mode sombre', async ({ page }) => {
+        await openHome(page)
+
+        const toggle = page.getByTestId('theme-toggle')
+        await expect(toggle).toHaveAttribute('aria-label', 'Passer en mode sombre')
+        await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+
+        await toggle.click()
+        await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+        await expect(toggle).toHaveAttribute('aria-label', 'Passer en mode clair')
+
+        await toggle.click()
+        await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+    })
+
+    test('conserve le thème choisi après un rechargement', async ({ page }) => {
+        await openHome(page)
+
+        await page.getByTestId('theme-toggle').click()
+        await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+
+        await page.reload()
+        await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+        await expect(page.getByTestId('theme-toggle')).toHaveAttribute('aria-label', 'Passer en mode clair')
+    })
 })
 
 test.describe('PWA', () => {
@@ -84,7 +119,7 @@ test.describe('PWA', () => {
         expect(manifest.status()).toBe(200)
 
         const data = await manifest.json()
-        expect(data.name).toBe('Révisions CM1 - CM2')
+        expect(data.name).toBe('Révisions')
         expect(data.start_url).toBe('/')
         expect(data.display).toBe('standalone')
         expect(data.icons.map((i) => i.sizes)).toEqual(expect.arrayContaining(['192x192', '512x512']))

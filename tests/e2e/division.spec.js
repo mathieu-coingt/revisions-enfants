@@ -58,7 +58,7 @@ test.describe('division posée', () => {
 
         await expect(instruction(page)).toContainText('Bravo')
         await expect(instruction(page)).toContainText('211 × 4 + 2 = 846')
-        await expect(page.getByRole('button', { name: 'Nouvelle division 🚀' })).toBeVisible()
+        await expect(page.getByRole('button', { name: 'Encore une division' })).toBeVisible()
         // Mode personnalisé : 5 points.
         await expect(feedback(page)).toContainText('+5 points')
         await expect(scorePill(page)).toContainText('5')

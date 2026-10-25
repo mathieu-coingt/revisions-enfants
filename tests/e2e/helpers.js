@@ -11,7 +11,7 @@
 /** Ouvre la page d’accueil. */
 export async function openHome(page) {
     await page.goto('/')
-    await page.getByRole('heading', { name: /Révisions CM1/ }).waitFor()
+    await page.getByRole('heading', { name: /^Révisions$/ }).waitFor()
 }
 
 /** Clique sur un exercice depuis l’accueil (ouvre l’écran « Choisis ton niveau »). */
@@ -49,7 +49,7 @@ export function scorePill(page) {
     return page.locator('header').getByText(/points/)
 }
 
-/** Bouton « Accueil » de l’en-tête (et non celui de l’écran des niveaux). */
+/** Bouton « Accueil » de l’en-tête (l’écran des niveaux n’en a plus). */
 export function homeButton(page) {
     return page.getByRole('banner').getByRole('button', { name: /Accueil/ })
 }

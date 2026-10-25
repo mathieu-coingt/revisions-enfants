@@ -114,14 +114,32 @@ describe('buildInstruction / buildHint', () => {
         ruler.i = 1
         expect(buildInstruction(ruler)).toContain('distance')
         ruler.i = 3
-        expect(buildInstruction(ruler)).toContain('Trait n°')
+        expect(buildInstruction(ruler)).toContain('Repère n°')
     })
 
     it('propose un indice pour chaque type d’étape', () => {
         const ruler = createRuler(CUSTOM)
         for (const step of ruler.steps) {
             ruler.i = ruler.steps.indexOf(step)
-            expect(buildHint(ruler)).toMatch(/^💡/)
+            expect(buildHint(ruler).length).toBeGreaterThan(0)
+        }
+    })
+
+    it('parle d’intervalles (espaces) et jamais de traits à compter', () => {
+        const ruler = createRuler(CUSTOM)
+        ruler.i = 0 // étape « compte les intervalles »
+        expect(buildInstruction(ruler)).toContain('espaces')
+        expect(buildHint(ruler)).toContain('espaces')
+        expect(buildHint(ruler)).not.toContain('premier trait')
+    })
+
+    it('ne donne jamais la réponse dans l’indice', () => {
+        const ruler = createRuler(CUSTOM)
+        for (const index of [0, 1, 2]) {
+            ruler.i = index
+            // aucun nombre dans l'indice : ni le nombre d'intervalles,
+            // ni la distance, ni la valeur d'un intervalle
+            expect(buildHint(ruler)).not.toMatch(/\d/)
         }
     })
 })
