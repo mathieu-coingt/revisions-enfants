@@ -164,4 +164,49 @@ test.describe('mise en page', () => {
         await expect(paths.first()).toHaveAttribute('d', 'M3 4h18v15H3z')
         await expect(paths.first()).toHaveAttribute('stroke-width', '2.2')
     })
+
+    test('garde le numéro de version en bas de l’écran, dans les deux thèmes', async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 667 })
+        await openHome(page)
+
+        const version = page.locator('footer p')
+        /** Position du numéro de version + défilement de la page. */
+        const state = async () => {
+            const box = await version.boundingBox()
+            return {
+                bottom: Math.round(box.y + box.height),
+                pageScroll: await page.evaluate(() => window.scrollY),
+            }
+        }
+
+        const light = await state()
+        // Le numéro de version est dans la zone visible, sans défiler…
+        expect(light.bottom).toBeLessThanOrEqual(667)
+        // … et c’est la coquille de l’app qui défile, pas la page.
+        expect(light.pageScroll).toBe(0)
+
+        await page.getByTestId('theme-toggle').click()
+
+        const dark = await state()
+        // Le thème ne déplace rien : le pied de page reste en bas de l’écran.
+        expect(dark.bottom).toBeCloseTo(light.bottom, 0)
+        expect(dark.bottom).toBeLessThanOrEqual(667)
+        expect(dark.pageScroll).toBe(0)
+    })
+
+    test('fait défiler le contenu dans la zone de travail, pas la page', async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 667 })
+        await openHome(page)
+        await openExercise(page, /Divisions posées/)
+        await chooseLevel(page)
+
+        // L’exercice est plus long que l’écran : c’est la zone de travail qui
+        // défile, le pied de page reste affiché en bas de l’écran.
+        const main = page.locator('main')
+        expect(await main.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true)
+
+        const box = await page.locator('footer p').boundingBox()
+        expect(Math.round(box.y + box.height)).toBeLessThanOrEqual(667)
+        expect(await page.evaluate(() => window.scrollY)).toBe(0)
+    })
 })
