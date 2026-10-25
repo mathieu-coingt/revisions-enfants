@@ -209,4 +209,14 @@ test.describe('mise en page', () => {
         expect(Math.round(box.y + box.height)).toBeLessThanOrEqual(667)
         expect(await page.evaluate(() => window.scrollY)).toBe(0)
     })
+
+    test('centre le numéro de version dans le pied de page', async ({ page }) => {
+        await page.setViewportSize({ width: 1440, height: 900 })
+        await openHome(page)
+
+        const box = await page.locator('footer p').boundingBox()
+        // Le numéro de version est au centre de la colonne de lecture,
+        // donc au centre de l’écran.
+        expect(Math.round(box.x + box.width / 2)).toBeCloseTo(720, 0)
+    })
 })
