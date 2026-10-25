@@ -52,11 +52,11 @@ watch(view, () => {
     </main>
 
     <!-- Pied de page : même gouttière et même colonne de lecture (46 rem) que
-         l'en-tête et les cartes → le numéro de version s'aligne sur le bord
-         gauche de la carte. Le retrait vertical est **symétrique**
-         (3 px mobile / 5 px tablette / 8 px desktop). -->
+         l'en-tête et les cartes → le numéro de version est **centré** dans
+         cette colonne (donc centré dans l'écran). Le retrait vertical est
+         **symétrique** (3 px mobile / 5 px tablette / 8 px desktop). -->
     <footer class="w-full max-w-[1200px] mx-auto px-3 sm:px-6 py-[3px] sm:py-[5px] lg:py-2">
-        <div class="w-full max-w-[var(--col)] mx-auto flex justify-start">
+        <div class="w-full max-w-[var(--col)] mx-auto flex justify-center">
             <AppVersion />
         </div>
     </footer>
