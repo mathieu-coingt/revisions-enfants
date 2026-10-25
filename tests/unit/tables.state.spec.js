@@ -130,9 +130,36 @@ describe('tables — passer une multiplication', () => {
         expect(tables.state.runScore).toBe(0)
     })
 
-    it('affiche le coût du passage', () => {
+    it('réinitialise le bloc de statut au passage', () => {
+        tables.state.msg = { type: 'warn', text: 'Pas tout à fait : -5 points. Réessaie !' }
         tables.pass()
-        expect(tables.state.msg.text).toContain('2 points')
+        // Le bloc de statut repart de la consigne (le coût du passage est
+        // indiqué sur le bouton « Passer »).
+        expect(tables.state.msg).toBeNull()
+    })
+})
+
+describe('tables — bloc de statut', () => {
+    it('affiche le message de succès puis le réinitialise à la multiplication suivante', () => {
+        vi.useFakeTimers()
+        tables.startLevel('facile', { mode: 'one', table: 7 })
+        answer(tables.state.question.product)
+        expect(tables.state.msg.type).toBe('ok')
+        vi.advanceTimersByTime(1000)
+        expect(tables.state.msg).toBeNull()
+    })
+
+    it('annonce les points gagnés dans le message de succès', () => {
+        answer(tables.state.question.product)
+        expect(tables.state.msg.text).toContain('Correct !')
+        expect(tables.state.msg.text).toContain('+10 points')
+    })
+
+    it('garde le message d\'erreur tant que l\'enfant réessaie', () => {
+        const product = tables.state.question.product
+        answer(product + 1)
+        expect(tables.state.msg.type).toBe('warn')
+        expect(tables.state.msg.text).toContain('-5 points')
     })
 })
 

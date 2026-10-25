@@ -2,9 +2,74 @@ import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
 import ActionButton from '../../src/components/ActionButton.vue'
 import FormModal from '../../src/components/FormModal.vue'
+import Keypad from '../../src/components/Keypad.vue'
 import StepChips from '../../src/components/StepChips.vue'
 import AppHeader from '../../src/components/AppHeader.vue'
 import ConfirmModal from '../../src/components/ConfirmModal.vue'
+import FeedbackBox from '../../src/components/FeedbackBox.vue'
+import InstructionBox from '../../src/components/InstructionBox.vue'
+import StatusBox from '../../src/components/StatusBox.vue'
+import IconGlyph from '../../src/components/IconGlyph.vue'
+
+describe('IconGlyph', () => {
+    it('dessine la grille de la table de multiplication', () => {
+        const wrapper = mount(IconGlyph, { props: { name: 'table' } })
+        const paths = wrapper.findAll('path')
+        // Une grille 3 × 3 (cadre + colonnes + lignes) : plus aucune
+        // ambiguïté avec l'icône « Fermer ».
+        expect(paths.length).toBe(3)
+        expect(paths[0].attributes('d')).toBe('M3 4h18v15H3z')
+        expect(paths[0].attributes('stroke-width')).toBe('2.2')
+        expect(paths[1].attributes('d')).toBe('M9 4v15M15 4v15')
+        expect(paths[1].attributes('stroke-width')).toBe('1.6')
+        expect(paths[2].attributes('stroke-width')).toBe('1.6')
+    })
+
+    it('garde l’épaisseur standard pour les autres glyphes', () => {
+        const wrapper = mount(IconGlyph, { props: { name: 'home' } })
+        expect(wrapper.find('path').attributes('stroke-width')).toBe('2')
+    })
+})
+
+describe('Keypad', () => {
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+    it('met en évidence la touche enfoncée pendant l’appui', async () => {
+        const wrapper = mount(Keypad)
+        const key = wrapper.findAll('button')[0]
+
+        expect(key.classes()).not.toContain('key-press')
+
+        await key.trigger('pointerdown')
+        expect(key.classes()).toContain('key-press')
+
+        await key.trigger('pointerup')
+        await wait(200)
+        expect(key.classes()).not.toContain('key-press')
+    })
+
+    it('émet la touche pressée', async () => {
+        const wrapper = mount(Keypad)
+        await wrapper.findAll('button')[1].trigger('click')
+        expect(wrapper.emitted('key')).toEqual([['2']])
+    })
+})
+
+describe('Typographie des messages', () => {
+    it('donne la même taille au retour, à la consigne et au bloc de statut', () => {
+        const feedback = mount(FeedbackBox, {
+            props: { msg: { type: 'ok', text: 'Correct !' } },
+        })
+        const instruction = mount(InstructionBox, { props: { html: 'Calcule.' } })
+        const status = mount(StatusBox, { props: { html: 'Calcule.' } })
+
+        // Les zones de consigne et de retour partagent la typo de l'app.
+        for (const wrapper of [feedback, instruction, status]) {
+            expect(wrapper.classes()).toContain('text-base')
+            expect(wrapper.classes()).not.toContain('text-lg')
+        }
+    })
+})
 
 describe('ActionButton', () => {
     it('applique la variante et la taille demandées', () => {
@@ -69,7 +134,7 @@ describe('FormModal', () => {
         const buttons = mountModal(() => null).findAll('button')
         const annuler = buttons.find((b) => b.text().includes('Annuler'))
         const partir = buttons.find((b) => b.text().includes('C’est parti'))
-        expect(annuler.classes()).toContain('bg-rose-500')
+        expect(annuler.classes()).toContain('bg-rose-600')
         expect(partir.classes()).toContain('bg-emerald-500')
     })
 
@@ -152,7 +217,7 @@ describe('ConfirmModal', () => {
         const buttons = mountModal().findAll('button')
         const annuler = buttons.find((b) => b.text().includes('Annuler'))
         const confirmer = buttons.find((b) => b.text().includes('Remettre à 0'))
-        expect(annuler.classes()).toContain('bg-rose-500')
+        expect(annuler.classes()).toContain('bg-rose-600')
         expect(confirmer.classes()).toContain('bg-emerald-500')
     })
 

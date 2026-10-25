@@ -102,6 +102,7 @@ test.describe('tables de multiplication — partie', () => {
         await answer(page, product)
 
         await expect(feedback(page)).toContainText('Correct !')
+        await expect(feedback(page)).toContainText('+10 points')
         await expect(page.getByTestId('tables-score')).toContainText('10 / 100 points')
     })
 
@@ -156,6 +157,48 @@ test.describe('tables de multiplication — partie', () => {
         await page.getByRole('button', { name: 'Passer', exact: true }).click()
 
         await expect(page.getByTestId('tables-score')).toContainText('3 / 100 points')
+    })
+
+    test('ne décale pas l’écran quand le message de retour apparaît', async ({ page }) => {
+        await startGame(page, { table: 7 })
+
+        const keypad = page.getByTestId('keypad')
+        const before = await keypad.boundingBox()
+
+        const product = await currentProduct(page)
+        await answer(page, product + 1)
+
+        // Le message remplace la consigne (même bloc) et les pastilles rouges
+        // occupent une place réservée : le pavé numérique ne bouge pas.
+        await expect(feedback(page)).toContainText('-5 points')
+        const after = await keypad.boundingBox()
+        expect(after.y).toBeCloseTo(before.y, 0)
+    })
+
+    test('réinitialise le bloc de statut à la multiplication suivante', async ({ page }) => {
+        await startGame(page, { table: 7 })
+
+        const product = await currentProduct(page)
+        await answer(page, product)
+        await expect(feedback(page)).toContainText('Correct !')
+
+        // La multiplication suivante arrive toute seule : le bloc de statut
+        // repart de la consigne.
+        await expect(page.getByTestId('instruction')).toContainText('table de 7', { timeout: 4000 })
+    })
+
+    test('masque le libellé « Passer » sur téléphone', async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 })
+        await startGame(page, { table: 7 })
+
+        const product = await currentProduct(page)
+        await answer(page, product + 1)
+
+        const passer = page.getByRole('button', { name: 'Passer', exact: true })
+        await expect(passer).toBeVisible()
+        const box = await passer.boundingBox()
+        // Icône seule : le texte est masqué (mais reste dans le nom accessible).
+        expect(box.width).toBeLessThan(100)
     })
 
     test('ne propose jamais deux fois la même multiplication', async ({ page }) => {
