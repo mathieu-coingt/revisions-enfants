@@ -32,7 +32,13 @@ const confirmReset = () => {
          - la rangée utile est limitée à la **colonne de lecture** (46 rem),
            comme les cartes → le logo et la pastille de score sont alignés au
            pixel près sur les bords de la carte (et non sur ceux de l'écran). -->
-    <header class="bg-white shadow-sm py-3 sm:py-4 mb-4 sm:mb-6">
+    <!-- Pas de marge basse ici : l'écart sous l'en-tête est le `padding-top`
+         de la zone de travail (`main`) → le défilement va du bas exact de
+         l'en-tête jusqu'au haut exact du pied de page. -->
+    <!-- `relative z-10` : l'en-tête passe **au-dessus** de la zone de
+         travail (`main`, qui défile tout seul) → son ombre reste visible
+         pendant le défilement, au lieu d'être masquée par le contenu. -->
+    <header class="relative z-10 bg-white shadow-sm py-3 sm:py-4">
         <div class="w-full max-w-[1200px] mx-auto px-3 sm:px-6">
             <div class="w-full max-w-[var(--col)] mx-auto flex flex-wrap gap-2 justify-between items-center">
                 <div class="flex items-center gap-2 sm:gap-3">

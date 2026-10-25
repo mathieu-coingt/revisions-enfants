@@ -2,8 +2,6 @@
 
 :root {
     box-sizing: border-box;
-    padding-top: env(safe-area-inset-top, 0px);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
     color-scheme: light;
     --ink: #1e1b4b; --paper: #ffffff; --grid: #c7d2fe; --hl: #fef3c7; --down: #d97706;
     /* Contour des cartes d'exercice : assez contrasté avec le fond global
@@ -16,7 +14,34 @@
     --col: 940px;
 }
 
-html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+/* ---------------------------------------------------------------------------
+   Coquille de l'application (la « page » est une application, pas un site).
+
+   **Pourquoi ce bloc existe.** La hauteur de l'app suit le *viewport
+   dynamique* (`100dvh`) et non `100vh` : sur un téléphone, `100vh` est la
+   hauteur **barre d'URL masquée**, plus grande que la zone réellement visible.
+   Avec `100vh`, la page était plus haute que l'écran au premier affichage :
+   le numéro de version (pied de page) était **sous la ligne de flottaison**
+   et il fallait faire défiler pour le voir — l'affichage changeait ensuite
+   selon que la barre d'URL était masquée ou non (donc selon le thème lu ou
+   relu, puisque le changement de `<meta name="theme-color">` fait
+   recalculer le chrome du navigateur).
+
+   **La coquille** : la hauteur vaut exactement la zone visible, et c'est
+   `main` (et non la page) qui défile. L'en-tête et le pied de page restent
+   donc **toujours visibles**, en bas de l'écran, sans défilement, quel que
+   soit le thème, la taille de l'écran ou la barre d'URL du navigateur.
+
+   Les gouttières « safe area » (encoche, barre d'accueil) sont **à
+   l'intérieur** de la coquille (`box-sizing: border-box`) : elles ne créent
+   plus de zone défilable fantôme en bas de page.
+   --------------------------------------------------------------------------- */
+#app {
+    height: 100vh;      /* repli : navigateurs sans `dvh` (iOS < 15.4…) */
+    height: 100dvh;     /* viewport dynamique : suit la barre d'URL mobile */
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
 
 body { font-family: 'Nunito', system-ui, sans-serif; }
 
@@ -101,6 +126,9 @@ h1, h2, h3, .font-title, .paper { font-family: 'Fredoka', 'Nunito', system-ui, s
     color-scheme: dark;
     --ink: #e0e7ff; --paper: #171a38; --grid: #2f3366; --hl: #4a3b12; --down: #fbbf24; --card-border: #e0e7ff;
 }
+/* Fond du canvas (propagé par le navigateur) : évite un bandeau blanc
+   derrière la coquille quand la barre d'URL du navigateur se déploie. */
+:root[data-theme="dark"] { background-color: #12142b; }
 :root[data-theme="dark"] body { background-color: #12142b; color: #e2e8f0; }
 :root[data-theme="dark"] #app { background-color: #12142b; }
 
