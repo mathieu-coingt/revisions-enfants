@@ -22,4 +22,27 @@ describe('IconGlyph', () => {
         const wrapper = mount(IconGlyph, { props: { name: 'check-solid' } })
         expect(wrapper.find('svg').attributes('aria-hidden')).toBe('true')
     })
+
+    it('remplit les barres inactives des niveaux avec une faible opacité (pas de contour)', () => {
+        const wrapper = mount(IconGlyph, { props: { name: 'bars-1' } })
+        const paths = wrapper.findAll('path')
+        expect(paths).toHaveLength(3)
+        // barre active : pleine, opacité 1
+        expect(paths[0].attributes('fill')).toBe('currentColor')
+        expect(paths[0].attributes('stroke')).toBe('none')
+        expect(paths[0].attributes('opacity')).toBe('1')
+        // barres inactives : pleines mais atténuées
+        expect(paths[1].attributes('fill')).toBe('currentColor')
+        expect(paths[1].attributes('stroke')).toBe('none')
+        expect(Number(paths[1].attributes('opacity'))).toBeLessThan(1)
+        expect(Number(paths[2].attributes('opacity'))).toBeLessThan(1)
+    })
+
+    it('a une barre active de plus à chaque niveau (bars-2, bars-3)', () => {
+        const count = (name) => mount(IconGlyph, { props: { name } }).findAll('path')
+            .filter((p) => Number(p.attributes('opacity')) === 1).length
+        expect(count('bars-1')).toBe(1)
+        expect(count('bars-2')).toBe(2)
+        expect(count('bars-3')).toBe(3)
+    })
 })

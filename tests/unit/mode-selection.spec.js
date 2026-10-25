@@ -29,14 +29,32 @@ describe('écran « Choisis ton niveau »', () => {
         expect(wrapper.text()).toContain(`+${POINTS_BY_LEVEL.perso} points`)
     })
 
-    it('affiche les mêmes barèmes pour les trois exercices', () => {
-        for (const key of Object.keys(EXERCISES)) {
+    it('affiche les mêmes barèmes pour les trois exercices posés', () => {
+        for (const key of ['division', 'ruler', 'subs']) {
             const wrapper = mountView(key)
             const text = wrapper.text()
             expect(text).toContain(`+${POINTS_BY_LEVEL.cm1} points`)
             expect(text).toContain(`+${POINTS_BY_LEVEL.cm2} points`)
             expect(text).toContain(`+${POINTS_BY_LEVEL.perso} points`)
         }
+    })
+
+    it('affiche le barème des trois niveaux du jeu des tables', () => {
+        const wrapper = mountView('tables')
+        const text = wrapper.text()
+        expect(text).toContain(`+${POINTS_BY_LEVEL.facile} points`)
+        expect(text).toContain(`+${POINTS_BY_LEVEL.moyen} points`)
+        expect(text).toContain(`+${POINTS_BY_LEVEL.difficile} points`)
+        expect(text).not.toContain('Mode personnalisé')
+    })
+
+    it('propose le choix des tables puis le niveau', () => {
+        const wrapper = mountView('tables')
+        const text = wrapper.text()
+        expect(text).toContain('1 · Choisis tes tables')
+        expect(text).toContain('2 · Choisis ton niveau')
+        expect(text).toContain('Toutes les tables')
+        expect(text).toContain('Une seule table')
     })
 
     it('rappelle l’exercice en cours dans un bandeau', () => {

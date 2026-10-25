@@ -11,13 +11,26 @@ describe('barème des points', () => {
         expect(pointsForLevel('perso')).toBe(5)
     })
 
+    it('attribue 10 points au mode personnalisé des tables (Facile) et 20 au Difficile', () => {
+        expect(pointsForLevel('facile')).toBe(10)
+        expect(pointsForLevel('moyen')).toBe(15)
+        expect(pointsForLevel('difficile')).toBe(20)
+    })
+
     it('retombe sur le mode personnalisé pour un niveau inconnu', () => {
         expect(pointsForLevel('inconnu')).toBe(5)
         expect(pointsForLevel(undefined)).toBe(5)
     })
 
     it('expose le barème', () => {
-        expect(POINTS_BY_LEVEL).toEqual({ cm1: 10, cm2: 15, perso: 5 })
+        expect(POINTS_BY_LEVEL).toEqual({
+            cm1: 10,
+            cm2: 15,
+            perso: 5,
+            facile: 10,
+            moyen: 15,
+            difficile: 20,
+        })
     })
 
     it('annonce le gain de points', () => {

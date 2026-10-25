@@ -16,10 +16,28 @@ describe('catalogue des exercices', () => {
         expect(new Set(titles).size).toBe(titles.length)
     })
 
-    it('propose les deux niveaux CM1 / CM2 pour chaque exercice', () => {
-        for (const exercise of Object.values(EXERCISES)) {
+    it('propose les deux niveaux CM1 / CM2 pour chaque exercice posé', () => {
+        for (const key of ['division', 'ruler', 'subs']) {
+            const exercise = EXERCISES[key]
             expect(exercise.levels.map((l) => l.id)).toEqual(['cm1', 'cm2'])
             expect(typeof exercise.startLevel).toBe('function')
         }
+    })
+
+    it('propose les trois niveaux du jeu des tables', () => {
+        const exercise = EXERCISES.tables
+        expect(exercise.levels.map((l) => l.id)).toEqual(['facile', 'moyen', 'difficile'])
+        expect(typeof exercise.startLevel).toBe('function')
+    })
+
+    it('propose un choix de tables (toutes ou une seule) pour le jeu des tables', () => {
+        const section = EXERCISES.tables.sections.find((s) => s.id === 'mode')
+        expect(section.options.map((o) => o.id)).toEqual(['all', 'one'])
+        // La table de 10 n'est pas proposée dans l'écran de préparation.
+        expect(section.options[1].children.options.map((o) => o.id)).toEqual(['2', '3', '4', '5', '6', '7', '8', '9'])
+    })
+
+    it('n’a pas de mode personnalisé pour le jeu des tables', () => {
+        expect(EXERCISES.tables.custom).toBeUndefined()
     })
 })
