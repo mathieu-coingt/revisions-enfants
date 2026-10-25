@@ -52,3 +52,37 @@ h1, h2, h3, .font-title, .paper { font-family: 'Fredoka', 'Nunito', system-ui, s
    que d'assombrir (comme les autres fonds sombres). */
 :root[data-theme="dark"] .btn-validate { background-color: #047857; }
 :root[data-theme="dark"] .btn-validate:hover { background-color: #059669; }
+
+/* ---------------------------------------------------------------------------
+   Jeu des tables de multiplication : couleurs des réponses (vert / rouge /
+   gris), barre de progression et animation « bounce ».
+   --------------------------------------------------------------------------- */
+:root[data-theme="dark"] .bg-emerald-100 { background-color: #14432f; }
+:root[data-theme="dark"] .bg-emerald-50 { background-color: #123528; }
+:root[data-theme="dark"] .text-emerald-800 { color: #6ee7b7; }
+:root[data-theme="dark"] .text-emerald-700 { color: #6ee7b7; }
+:root[data-theme="dark"] .bg-rose-100 { background-color: #4c1d24; }
+:root[data-theme="dark"] .text-rose-700 { color: #fda4af; }
+/* Bloc de verdict « Bravo ! » : fond bleu ciel, texte bleu foncé. */
+:root[data-theme="dark"] .bg-sky-100 { background-color: #0c3557; }
+:root[data-theme="dark"] .text-sky-900 { color: #bae6fd; }
+:root[data-theme="dark"] .bg-emerald-600 { background-color: #059669; }
+:root[data-theme="dark"] .bg-indigo-600 { background-color: #4f46e5; }
+:root[data-theme="dark"] .border-indigo-200 { border-color: #4f46e5; }
+:root[data-theme="dark"] .bg-slate-800 { background-color: #0f172a; }
+/* Pastille « −2 » du bouton « Passer » (fond blanc → sombre en thème sombre) :
+   le texte ambre doit rester lisible. */
+:root[data-theme="dark"] .bg-white.text-amber-700 { color: #fcd34d; }
+
+/* « Bounce » de la réponse saisie (bonne ou mauvaise réponse). */
+@keyframes bounce-in {
+    0% { transform: scale(0.85); }
+    45% { transform: scale(1.12); }
+    75% { transform: scale(0.96); }
+    100% { transform: scale(1); }
+}
+.bounce { animation: bounce-in 0.45s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+    .bounce { animation: none; }
+}

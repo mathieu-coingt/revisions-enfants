@@ -77,7 +77,7 @@ useKeypad({
                 new-label="Nouvelle droite"
                 @new="ruler.newRuler"
                 @custom="customOpen = true"
-                @restart="ruler.restart"
+                @secondary="ruler.restart"
             />
         </template>
 

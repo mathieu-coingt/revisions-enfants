@@ -73,6 +73,35 @@
 
 .cin.rtl { display: grid; align-items: stretch; }
 
+/* Zone de saisie de l'exercice « tables de multiplication » : hors feuille à
+   carreaux, on reprend l'apparence d'une case de saisie en papier (fond
+   ambre, bordure pointillée) et on la colore selon le résultat de la
+   dernière validation (vert = bonne réponse, rouge = erreur). */
+.cin.standalone {
+    font-size: 2rem;
+    width: auto;
+    min-width: 12rem;
+    min-height: 4.5rem;
+    padding: 0 1.5rem;
+    border: 2px solid var(--grid);
+    border-bottom: 3px dashed #f59e0b;
+    border-radius: 10px;
+}
+.cin.standalone.ok {
+    background: #bbf7d0;
+    color: #065f46;
+    border-color: #34d399;
+    border-bottom-color: #10b981;
+}
+.cin.standalone.bad {
+    background: #fecaca;
+    color: #9f1239;
+    border-color: #f87171;
+    border-bottom-color: #ef4444;
+}
+.cin.standalone.ok .caret { background: #065f46; }
+.cin.standalone.bad .caret { background: #9f1239; }
+
 .slot { display: flex; align-items: center; justify-content: center; }
 .slot + .slot { box-shadow: inset 1px 0 0 #f59e0b; }
 .slot.on { background: #fbbf24; border-radius: 6px; animation: blink 1s steps(1) infinite; }

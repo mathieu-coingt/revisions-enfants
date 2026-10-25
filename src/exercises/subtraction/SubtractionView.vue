@@ -81,7 +81,7 @@ useKeypad({
                 new-label="Nouvelle soustraction"
                 @new="subtraction.newSubtraction"
                 @custom="customOpen = true"
-                @restart="subtraction.restart"
+                @secondary="subtraction.restart"
             />
         </template>
 
