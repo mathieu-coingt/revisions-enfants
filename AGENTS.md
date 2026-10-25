@@ -128,13 +128,14 @@ src/lib/pwa.js                     registerServiceWorker() — enregistré seule
 
 ## Release & version
 
-- La version vit dans `package.json` (`"version": "1.0.0"`) et est affichée discrètement **en bas à gauche** de la page par `AppVersion.vue` (→ `src/lib/version.js`, import nommé de `package.json` → seul le numéro est embarqué dans le bundle).
+- La version vit dans `package.json` (`"version": "1.2.0"`) et est affichée discrètement **en bas à gauche** de la page par `AppVersion.vue` (→ `src/lib/version.js`, import nommé de `package.json` → seul le numéro est embarqué dans le bundle).
 - Cycle de release : `npm version patch|minor|major` (met à jour `package.json` + `package-lock.json` et crée le tag) → commit `chore(release): v<version>` → `git push --follow-tags` (le push déclenche le déploiement Vercel).
 - Penser à vérifier `npm test` + `npm run build` avant de bumper.
 
 ## Git & mémoire projet
 
-- Release **v1.1.0** publiée le 2026-10-20 : PWA installable (favicons générés par `scripts/generate-favicons.mjs`, `site.webmanifest`, service worker `public/sw.js` + `src/lib/pwa.js`) ; tag `v1.1.0` poussé sur `main`. La précédente **v1.0.0** (2026-10-20) : 3 commits (`feat!: réécris l'application en Vue 3 + Vite 8 + Tailwind v4`, `test: ajoute la suite de tests unitaires et E2E`, `fix(deploy): install npm install sur Vercel (npm ci en EUSAGE) + README`). Production : `revisions-enfants.vercel.app`.
+- Release **v1.2.0** (2026-10-25) : l'application s'appelle « Révisions » ; icône de l'app dans l'en-tête ; **thème clair/sombre** avec bascule (lune / soleil) ; **plus aucun emoji** (icônes SVG via `IconGlyph`) ; bouton « Valider » vert avec coche pleine ; écran des niveaux avec rappel de l'exercice et points gagnables ; table de multiplication en grille 3×3 ; indice de la droite graduée sans la réponse. 4 commits (`feat(app)`, `feat(ui)`, `test`, `docs`).
+- Release **v1.1.0** (2026-10-20) : PWA installable (favicons générés par `scripts/generate-favicons.mjs`, `site.webmanifest`, service worker `public/sw.js` + `src/lib/pwa.js`) ; tag `v1.1.0` poussé sur `main`. La précédente **v1.0.0** (2026-10-20) : 3 commits (`feat!: réécris l'application en Vue 3 + Vite 8 + Tailwind v4`, `test: ajoute la suite de tests unitaires et E2E`, `fix(deploy): install npm install sur Vercel (npm ci en EUSAGE) + README`). Production : `revisions-enfants.vercel.app`.
 - `vercel.json` : `installCommand` = **`npm install`** (et non `npm ci`) — le `package-lock.json` généré sur macOS ne contient pas le sous-arbre optionnel `wasm32-wasi` de `@tailwindcss/oxide`, donc `npm ci` échoue en EUSAGE sur l'arborescence Linux de Vercel. Le build Vercel doit rester vert : vérifier `Output Directory: dist` et `installCommand: npm install` sur le dashboard.
 - Le push sur `main` déclenche le déploiement Vercel (projet `revisions-enfants`, Node 24.x). Les alias de prévisualisation sont derrière la protection SSO Vercel ; l'alias de production est public.
 - La mémoire projet est dans `.opencode/memory/project.md` : la garder à jour en même temps que ce fichier.
