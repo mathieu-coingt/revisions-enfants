@@ -17,21 +17,38 @@ body { font-family: 'Nunito', system-ui, sans-serif; }
 
 h1, h2, h3, .font-title, .paper { font-family: 'Fredoka', 'Nunito', system-ui, sans-serif; }
 
-/* Mode sombre : équivalent des classes Tailwind utilisées dans l'application */
-@media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) { color-scheme: dark; --ink: #e0e7ff; --paper: #171a38; --grid: #2f3366; --hl: #4a3b12; --down: #fbbf24; --card-border: #e0e7ff; }
-    :root:not([data-theme="light"]) body { background-color: #12142b; color: #e2e8f0; }
-    :root:not([data-theme="light"]) #app { background-color: #12142b; }
-    :root:not([data-theme="light"]) .bg-white { background-color: #1e2142; }
-    :root:not([data-theme="light"]) .bg-slate-100 { background-color: #2b2f5e; }
-    :root:not([data-theme="light"]) .bg-indigo-50,
-    :root:not([data-theme="light"]) .bg-indigo-50\/70 { background-color: #262a57; }
-    :root:not([data-theme="light"]) .bg-indigo-100 { background-color: #333a7a; }
-    :root:not([data-theme="light"]) .hover\:bg-indigo-200:hover { background-color: #3f478f; }
-    :root:not([data-theme="light"]) .text-slate-700,
-    :root:not([data-theme="light"]) .text-slate-600 { color: #e2e8f0; }
-    :root:not([data-theme="light"]) .text-slate-500 { color: #cbd5e1; }
-    :root:not([data-theme="light"]) .text-indigo-700,
-    :root:not([data-theme="light"]) .text-indigo-600 { color: #a5b4fc; }
-    :root:not([data-theme="light"]) input[type="number"] { background-color: #12142b; color: #e2e8f0; border-color: #3b3f78; }
+/* ---------------------------------------------------------------------------
+   Mode sombre : Equivalent des classes Tailwind utilisees dans l'application.
+   Le declencheur est l'attribut `data-theme="dark"` pose sur <html> par
+   `src/lib/theme.js` (et par le script inline de `index.html` avant le
+   premier rendu) : la CSS ne depend plus de `prefers-color-scheme`.
+   --------------------------------------------------------------------------- */
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --ink: #e0e7ff; --paper: #171a38; --grid: #2f3366; --hl: #4a3b12; --down: #fbbf24; --card-border: #e0e7ff;
 }
+:root[data-theme="dark"] body { background-color: #12142b; color: #e2e8f0; }
+:root[data-theme="dark"] #app { background-color: #12142b; }
+:root[data-theme="dark"] .bg-white { background-color: #1e2142; }
+:root[data-theme="dark"] .bg-slate-100 { background-color: #2b2f5e; }
+:root[data-theme="dark"] .bg-indigo-50,
+:root[data-theme="dark"] .bg-indigo-50\/70 { background-color: #262a57; }
+:root[data-theme="dark"] .bg-indigo-100 { background-color: #333a7a; }
+:root[data-theme="dark"] .hover\:bg-indigo-200:hover { background-color: #3f478f; }
+:root[data-theme="dark"] .text-slate-700,
+:root[data-theme="dark"] .text-slate-600 { color: #e2e8f0; }
+:root[data-theme="dark"] .text-slate-500 { color: #cbd5e1; }
+:root[data-theme="dark"] .text-indigo-700,
+:root[data-theme="dark"] .text-indigo-600 { color: #a5b4fc; }
+:root[data-theme="dark"] input[type="number"] { background-color: #12142b; color: #e2e8f0; border-color: #3b3f78; }
+
+/* Pastille de score de l'en-tête : le fond ambre clair « criait » sur l'en-tête
+   sombre → on l'assombrit et on repasse le trophée en or clair. */
+:root[data-theme="dark"] .header-score { background-color: #3b2f12; color: #fcd34d; }
+:root[data-theme="dark"] .header-score:hover { background-color: #4a3a17; }
+
+/* Bouton « Valider » : vert dédié (hors palette indigo de l'application).
+   Le fond reste lisible sur les deux thèmes ; au survol, on éclaircit plutôt
+   que d'assombrir (comme les autres fonds sombres). */
+:root[data-theme="dark"] .btn-validate { background-color: #047857; }
+:root[data-theme="dark"] .btn-validate:hover { background-color: #059669; }

@@ -113,9 +113,9 @@ const main = async () => {
 
     // Manifeste PWA
     const manifest = {
-        name: 'Révisions CM1 - CM2',
+        name: 'Révisions',
         short_name: 'Révisions',
-        description: 'Exercices de maths pour réviser en CM1 et CM2.',
+        description: 'Exercices de révisions pour les enfants.',
         start_url: '/',
         scope: '/',
         display: 'standalone',

@@ -1,5 +1,5 @@
 /*
- * Service worker de l'application « Révisions CM1 - CM2 ».
+ * Service worker de l'application « Révisions ».
  *
  * Objectif : l'app doit rester utilisable **hors-ligne** (c'est le cas d'usage
  * sur une tablette, dans le train ou à la campagne).

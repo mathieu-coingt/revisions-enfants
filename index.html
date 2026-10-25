@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Révisions CM1 - CM2</title>
+    <title>Révisions</title>
     <meta name="description" content="Exercices de maths pour réviser en CM1 et CM2 : divisions posées, droites graduées et soustractions.">
     <meta name="theme-color" content="#6366f1">
 
@@ -18,6 +18,24 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Révisions">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+    <script>
+        /* Thème appliqué avant le premier rendu (pas de « flash » clair) :
+           même logique que `src/lib/theme.js`. */
+        (function () {
+            try {
+                var stored = window.localStorage.getItem('revisions-enfants:theme')
+                var dark = stored === 'dark' || (stored !== 'light'
+                    && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+                var theme = dark ? 'dark' : 'light'
+                document.documentElement.dataset.theme = theme
+                var meta = document.querySelector('meta[name="theme-color"]')
+                if (meta) meta.setAttribute('content', dark ? '#12142b' : '#6366f1')
+            } catch (e) {
+                document.documentElement.dataset.theme = 'light'
+            }
+        })()
+    </script>
 
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
