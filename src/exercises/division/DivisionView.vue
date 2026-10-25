@@ -99,7 +99,7 @@ useKeypad({
                 new-label="Nouvelle division"
                 @new="division.newDivision"
                 @custom="customOpen = true"
-                @restart="division.restartDivision"
+                @secondary="division.restartDivision"
             />
         </template>
 
@@ -164,7 +164,7 @@ useKeypad({
                     Indice
                 </ActionButton>
                 <ActionButton variant="soft-primary" size="md" title="Table de multiplication" aria-label="Table de multiplication" @click="tableOpen = true">
-                    <IconGlyph name="grid" size-class="w-[18px] h-[18px]" />
+                    <IconGlyph name="multiplication" size-class="w-[18px] h-[18px]" />
                 </ActionButton>
             </template>
         </ActionBar>

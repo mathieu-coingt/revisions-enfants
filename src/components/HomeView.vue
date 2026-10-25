@@ -1,29 +1,40 @@
 <script setup>
+import { computed } from 'vue'
 import ActionButton from './ActionButton.vue'
 import IconGlyph from './IconGlyph.vue'
 import { openLevelChoice } from '../stores/app'
 
-const openDivisions = () => openLevelChoice('division')
-const openRuler = () => openLevelChoice('ruler')
-const openSubs = () => openLevelChoice('subs')
+/**
+ * Cartes de l'accueil : 2 par ligne. Si un 5ᵉ exercice est ajouté, il passe
+ * seul sur sa ligne et reste centré horizontalement (voir `lastOdd`).
+ */
+const CARDS = [
+    { key: 'division', label: 'Divisions posées', icon: 'divide', variant: 'primary', action: () => openLevelChoice('division') },
+    { key: 'ruler', label: 'Droites graduées', icon: 'ruler', variant: 'success', action: () => openLevelChoice('ruler') },
+    { key: 'subs', label: 'Soustractions posées', icon: 'minus', variant: 'warning', action: () => openLevelChoice('subs') },
+    { key: 'tables', label: 'Tables de multiplication', icon: 'multiplication', variant: 'rose', action: () => openLevelChoice('tables') },
+]
+
+/** true pour la dernière carte quand le nombre total est impair. */
+const lastOdd = computed(() => CARDS.length % 2 === 1)
 </script>
 
 <template>
     <div class="bg-white rounded-3xl shadow-xl p-8 text-center border-4 border-[var(--card-border)]">
         <h2 class="text-3xl font-bold text-indigo-700 mb-2">Que veux-tu travailler ?</h2>
         <p class="text-slate-500 mb-6">Choisis un exercice.</p>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <ActionButton variant="primary" size="card" @click="openDivisions">
-                <IconGlyph name="divide" size-class="w-6 h-6" />
-                Divisions posées
-            </ActionButton>
-            <ActionButton variant="success" size="card" @click="openRuler">
-                <IconGlyph name="ruler" size-class="w-6 h-6" />
-                Droites graduées
-            </ActionButton>
-            <ActionButton variant="warning" size="card" @click="openSubs">
-                <IconGlyph name="minus" size-class="w-6 h-6" />
-                Soustractions posées
+        <!-- 2 cartes par ligne -->
+        <div class="grid grid-cols-2 gap-3 sm:gap-4 max-w-2xl mx-auto">
+            <ActionButton
+                v-for="(card, index) in CARDS"
+                :key="card.key"
+                :variant="card.variant"
+                size="home"
+                :class="lastOdd && index === CARDS.length - 1 ? 'col-span-2 mx-auto w-full max-w-[calc(50%-0.375rem)]' : ''"
+                @click="card.action"
+            >
+                <IconGlyph :name="card.icon" size-class="w-10 h-10 sm:w-12 sm:h-12" />
+                <span>{{ card.label }}</span>
             </ActionButton>
         </div>
     </div>

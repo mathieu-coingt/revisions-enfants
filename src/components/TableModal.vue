@@ -22,7 +22,7 @@ const last = computed(() => 10)
     <ModalShell :open="open" panel-class="w-full max-w-xl border-4 border-indigo-100" @close="$emit('close')">
         <h3 class="text-lg font-bold text-slate-700 mb-3 flex items-center justify-between flex-wrap gap-2">
             <span class="inline-flex items-center gap-2">
-                <IconGlyph name="grid" size-class="w-5 h-5" />
+                <IconGlyph name="multiplication" size-class="w-5 h-5" />
                 Table d’aide
             </span>
             <span class="text-lg text-indigo-600 font-bold bg-indigo-50 px-3 py-1.5 rounded-xl">Table de {{ divisor }}</span>
