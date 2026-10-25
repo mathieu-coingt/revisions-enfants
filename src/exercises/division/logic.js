@@ -125,7 +125,7 @@ export function buildInstruction(state) {
     if (state.done) {
         const quotient = parseInt(state.quotient, 10)
         const rest = state.steps[state.steps.length - 1].r
-        return `🎉 <b>Bravo !</b> La division est terminée.<br>Quotient : <b>${quotient}</b>, reste : <b>${rest}</b>.<br>Vérification : ${quotient} × ${divisor} + ${rest} = ${state.dividend} ✅`
+        return `<b>Bravo !</b> La division est terminée.<br>Quotient : <b>${quotient}</b>, reste : <b>${rest}</b>.<br>Vérification : ${quotient} × ${divisor} + ${rest} = ${state.dividend}`
     }
 
     switch (state.phase) {

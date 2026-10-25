@@ -4,6 +4,7 @@ import ExerciseCard from '../../components/ExerciseCard.vue'
 import ExerciseToolbar from '../../components/ExerciseToolbar.vue'
 import ActionBar from '../../components/ActionBar.vue'
 import ActionButton from '../../components/ActionButton.vue'
+import IconGlyph from '../../components/IconGlyph.vue'
 import StepChips from '../../components/StepChips.vue'
 import InstructionBox from '../../components/InstructionBox.vue'
 import FeedbackBox from '../../components/FeedbackBox.vue'
@@ -138,16 +139,33 @@ useKeypad({
 
         <ActionBar>
             <template v-if="G.done">
-                <ActionButton variant="success" size="lg" grow @click="division.newDivision">Nouvelle division 🚀</ActionButton>
+                <ActionButton variant="success" size="lg" grow @click="division.newDivision">
+                    <IconGlyph name="rocket" size-class="w-5 h-5" />
+                    Encore une division
+                </ActionButton>
             </template>
             <template v-else-if="G.phase === 'b'">
-                <ActionButton variant="warning" size="lg" grow @click="division.bringDown">⬇️ Abaisser le {{ G.digits[G.steps[G.si].end + 1] }}</ActionButton>
+                <ActionButton variant="warning" size="lg" grow @click="division.bringDown">
+                    <IconGlyph name="arrow-down" size-class="w-5 h-5" />
+                    Abaisser le {{ G.digits[G.steps[G.si].end + 1] }}
+                </ActionButton>
             </template>
             <template v-else>
-                <ActionButton v-if="G.phase === 'r'" variant="soft-success" size="md" @click="poseSubtraction">✏️ Poser la soustraction</ActionButton>
-                <ActionButton variant="primary" size="md" grow @click="division.checkStep">✔︎ Valider</ActionButton>
-                <ActionButton variant="soft-warning" size="md" @click="division.showHint">💡 Indice</ActionButton>
-                <ActionButton variant="soft-primary" size="md" title="Table de multiplication" aria-label="Table de multiplication" @click="tableOpen = true">📚</ActionButton>
+                <ActionButton v-if="G.phase === 'r'" variant="soft-success" size="md" @click="poseSubtraction">
+                    <IconGlyph name="pencil" size-class="w-[18px] h-[18px]" />
+                    Poser la soustraction
+                </ActionButton>
+                <ActionButton variant="validate" size="md" grow @click="division.checkStep">
+                    <IconGlyph name="check-solid" size-class="w-[18px] h-[18px]" />
+                    Valider
+                </ActionButton>
+                <ActionButton variant="soft-warning" size="md" @click="division.showHint">
+                    <IconGlyph name="lightbulb" size-class="w-[18px] h-[18px]" />
+                    Indice
+                </ActionButton>
+                <ActionButton variant="soft-primary" size="md" title="Table de multiplication" aria-label="Table de multiplication" @click="tableOpen = true">
+                    <IconGlyph name="grid" size-class="w-[18px] h-[18px]" />
+                </ActionButton>
             </template>
         </ActionBar>
 

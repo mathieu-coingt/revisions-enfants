@@ -98,7 +98,7 @@ export function check() {
             addScore(points)
             state.log.push('Réponse trouvée directement')
             state.entry = ''
-            state.msg = { type: 'ok', text: `Tu connaissais la bonne réponse ! ${pointsGain(points)}` }
+            state.msg = { type: 'ok', icon: 'trophy', text: `Tu connaissais la bonne réponse ! ${pointsGain(points)}` }
         } else {
             state.direct = false
             state.entry = ''
@@ -136,7 +136,7 @@ export function check() {
         state.done = true
         const points = pointsForLevel(scoreLevel())
         addScore(points)
-        state.msg = { type: 'ok', text: `Tu as trouvé le bon nombre ! ${pointsGain(points)}` }
+        state.msg = { type: 'ok', icon: 'trophy', text: `Tu as trouvé le bon nombre ! ${pointsGain(points)}` }
     }
 }
 

@@ -180,7 +180,7 @@ export function check() {
             // Niveau retenu pour le barème des points ('cm1' | 'cm2' | 'perso').
             const points = pointsForLevel(state.custom ? 'perso' : state.lv)
             addScore(points)
-            state.msg = { type: 'ok', text: `La soustraction est terminée ! ${pointsGain(points)}` }
+            state.msg = { type: 'ok', icon: 'trophy', text: `La soustraction est terminée ! ${pointsGain(points)}` }
         }
     } else {
         state.ph = columnPhase(state.cols, state.j)
@@ -189,7 +189,7 @@ export function check() {
 
 export function showHint() {
     const column = state.cols[state.j]
-    state.msg = { type: 'hint', text: `💡 Calcule ${column.tp} − ${column.sub}. Tu peux compter à partir de ${column.sub} jusqu’à ${column.tp}.` }
+    state.msg = { type: 'hint', text: `Calcule ${column.tp} − ${column.sub}. Tu peux compter à partir de ${column.sub} jusqu’à ${column.tp}.` }
 }
 
 /* ---------- Valeurs dérivées ---------- */

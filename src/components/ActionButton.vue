@@ -4,7 +4,7 @@
  * Toute modification de l'apparence d'un bouton se fait ici.
  */
 const props = defineProps({
-    /** primary | success | warning | danger | soft-primary | soft-success | soft-warning */
+    /** primary | success | warning | danger | soft-primary | soft-success | soft-warning | validate */
     variant: { type: String, default: 'primary' },
     /** xs (barre d'outils) | sm (pastille) | md (action) | lg (action principale) | card (accueil) */
     size: { type: String, default: 'md' },
@@ -25,6 +25,10 @@ const VARIANTS = {
     'soft-success': 'bg-emerald-100 hover:bg-emerald-200 text-emerald-800',
     'soft-warning': 'bg-amber-100 hover:bg-amber-200 text-amber-800',
     keypad: 'bg-white border-2 border-indigo-200 hover:bg-indigo-50 text-indigo-700',
+    // Bouton « Valider » : couleur dédiée (vert) pour qu'il ressorte parmi
+    // les autres boutons de l'exercice (tous en teinte douce). À utiliser
+    // avec une taille `md` ou `lg` (le corps du texte est agrandi).
+    validate: 'btn-validate bg-emerald-600 hover:bg-emerald-700 text-white text-lg shadow-lg',
 }
 
 const SIZES = {

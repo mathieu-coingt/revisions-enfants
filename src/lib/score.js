@@ -13,5 +13,8 @@ export const POINTS_BY_LEVEL = {
 /** Points gagnés pour un niveau donné ('cm1' | 'cm2' | 'perso'). */
 export const pointsForLevel = (level) => POINTS_BY_LEVEL[level] ?? POINTS_BY_LEVEL.perso
 
-/** Texte affiché à l'enfant quand il vient de gagner des points. */
-export const pointsGain = (points) => `⭐ +${points} points !`
+/**
+ * Texte affiché à l'enfant quand il vient de gagner des points.
+ * (le trophée est une icône SVG ajoutée par le message qui l'utilise)
+ */
+export const pointsGain = (points) => `+${points} points !`

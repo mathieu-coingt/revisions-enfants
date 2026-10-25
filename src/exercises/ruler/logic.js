@@ -142,23 +142,26 @@ export function buildInstruction(ruler) {
     const rf = (value) => formatRuler(value, ruler.u, ruler.d)
 
     if (ruler.direct && !ruler.done) return 'Écris directement le nombre indiqué par la flèche. Si tu te trompes, on reprend la méthode pas à pas.'
-    if (ruler.done) return `🎉 <b>Bravo !</b> La flèche indique <b>${rf(start + ruler.a * ruler.h)}</b>.`
-    if (current.k === 'N') return `Compte les <b>intervalles</b> (les espaces) entre ${rf(start)} et ${rf(end)}. Attention : on ne compte pas les traits !`
+    if (ruler.done) return `<b>Bravo !</b> La flèche indique <b>${rf(start + ruler.a * ruler.h)}</b>.`
+    if (current.k === 'N') return `Compte les <b>intervalles</b> (les espaces) entre ${rf(start)} et ${rf(end)}. Attention : on compte les espaces, pas les traits (repères) !`
     if (current.k === 'D') return `Quelle est la distance entre les deux nombres ? Calcule <b>${rf(end)} − ${rf(start)}</b>.`
     if (current.k === 'h') return `Les ${ruler.K} intervalles sont égaux. Chacun vaut : <b>${rf(ruler.D)} ÷ ${ruler.K}</b>.`
-    if (current.i === ruler.a) return `Tu y es ! Écris dans le cadre le nombre indiqué par la flèche (trait n°${current.i}).`
-    return `Trait n°${current.i} : ajoute un intervalle au nombre précédent, <b>${rf(current.a - ruler.h)} + ${rf(ruler.h)}</b>.`
+    if (current.i === ruler.a) return `Tu y es ! Écris dans le cadre le nombre indiqué par la flèche (repère n°${current.i}).`
+    return `Repère n°${current.i} : ajoute la valeur d'un intervalle au nombre du repère précédent, <b>${rf(current.a - ruler.h)} + ${rf(ruler.h)}</b>.`
 }
 
-/** Message d'indice correspondant à l'étape courante. */
+/**
+ * Message d'indice correspondant à l'étape courante.
+ * L'indice donne une **méthode**, jamais la réponse : il ne doit contenir ni
+ * le nombre d'intervalles (étape N), ni le résultat du calcul.
+ */
 export function buildHint(ruler) {
     const current = ruler.steps[ruler.i]
-    const rf = (value) => formatRuler(value, ruler.u, ruler.d)
     const hints = {
-        N: 'Pose ton doigt sur le premier trait et compte les sauts jusqu’au dernier.',
+        N: 'Compte les espaces (les intervalles) entre les deux nombres : avance d’un espace à la fois, du premier nombre jusqu’au dernier. Ne compte pas les traits !',
         D: 'Soustrais le plus petit nombre au plus grand, en alignant les virgules.',
-        h: `Partage la distance en parts égales : cherche ? tel que ${ruler.K} × ? = ${rf(ruler.D)}.`,
-        t: 'Ajoute la valeur d’un intervalle au nombre du trait précédent.',
+        h: 'Partage la distance en parts égales : la valeur d’un intervalle, c’est la distance ÷ le nombre d’intervalles.',
+        t: 'Ajoute la valeur d’un intervalle au nombre du repère précédent.',
     }
-    return '💡 ' + hints[current.k]
+    return '' + hints[current.k]
 }

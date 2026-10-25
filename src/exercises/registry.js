@@ -26,10 +26,12 @@ import {
 export const EXERCISES = {
     division: {
         view: 'division',
+        title: 'Divisions posées',
+        icon: 'divide',
         intro: 'Prêt à t’entraîner à poser des divisions comme un champion ?',
         levels: [
-            { id: 'cm1', label: '🟢 Niveau CM1', hint: 'Diviseur à 1 chiffre', variant: 'success', hintClass: 'bg-emerald-700' },
-            { id: 'cm2', label: '🔵 Niveau CM2', hint: 'Diviseur à 2 chiffres', variant: 'primary', hintClass: 'bg-indigo-700' },
+            { id: 'cm1', label: 'Niveau CM1', hint: 'Diviseur à 1 chiffre', variant: 'success', hintClass: 'bg-emerald-700' },
+            { id: 'cm2', label: 'Niveau CM2', hint: 'Diviseur à 2 chiffres', variant: 'primary', hintClass: 'bg-indigo-700' },
         ],
         startLevel: division.startLevel,
         custom: {
@@ -43,10 +45,12 @@ export const EXERCISES = {
     },
     ruler: {
         view: 'ruler',
+        title: 'Droites graduées',
+        icon: 'ruler',
         intro: 'Prêt à t’entraîner à lire une droite graduée ?',
         levels: [
-            { id: 'cm1', label: '🟢 Niveau CM1', hint: 'Petites graduations', variant: 'success', hintClass: 'bg-emerald-700' },
-            { id: 'cm2', label: '🔵 Niveau CM2', hint: 'Grandes graduations', variant: 'primary', hintClass: 'bg-indigo-700' },
+            { id: 'cm1', label: 'Niveau CM1', hint: 'Petites graduations', variant: 'success', hintClass: 'bg-emerald-700' },
+            { id: 'cm2', label: 'Niveau CM2', hint: 'Grandes graduations', variant: 'primary', hintClass: 'bg-indigo-700' },
         ],
         startLevel: ruler.startLevel,
         custom: {
@@ -60,10 +64,12 @@ export const EXERCISES = {
     },
     subs: {
         view: 'subs',
+        title: 'Soustractions posées',
+        icon: 'minus',
         intro: 'Prêt à t’entraîner à poser des soustractions ?',
         levels: [
-            { id: 'cm1', label: '🟢 Niveau CM1', hint: 'Nombres à 4 chiffres', variant: 'success', hintClass: 'bg-emerald-700' },
-            { id: 'cm2', label: '🔵 Niveau CM2', hint: 'Nombres à 5 ou 6 chiffres', variant: 'primary', hintClass: 'bg-indigo-700' },
+            { id: 'cm1', label: 'Niveau CM1', hint: 'Nombres à 4 chiffres', variant: 'success', hintClass: 'bg-emerald-700' },
+            { id: 'cm2', label: 'Niveau CM2', hint: 'Nombres à 5 ou 6 chiffres', variant: 'primary', hintClass: 'bg-indigo-700' },
         ],
         startLevel: subtraction.startLevel,
         custom: {

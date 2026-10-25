@@ -7,8 +7,10 @@
 import { computed, ref } from 'vue'
 import ActionButton from './ActionButton.vue'
 import FormModal from './FormModal.vue'
+import IconGlyph from './IconGlyph.vue'
 import { appState, goTo } from '../stores/app'
 import { EXERCISES } from '../exercises/registry'
+import { pointsForLevel } from '../lib/score'
 
 const customOpen = ref(false)
 
@@ -29,7 +31,12 @@ const startCustom = (values) => {
 
 <template>
     <div class="bg-white rounded-3xl shadow-xl p-8 text-center max-w-xl mx-auto border-4 border-[var(--card-border)]">
-        <button @click="goTo('home')" class="block mb-3 text-sm text-slate-400 hover:text-indigo-600 font-semibold">🏠 Accueil</button>
+        <div class="mb-5">
+            <span class="inline-flex items-center gap-2 rounded-2xl bg-indigo-100 px-4 py-2 text-lg font-bold text-indigo-700">
+                <IconGlyph :name="exercise.icon" size-class="w-6 h-6" />
+                {{ exercise.title }}
+            </span>
+        </div>
         <h2 class="text-3xl font-bold text-indigo-700 mb-4">Choisis ton niveau</h2>
         <p class="text-slate-500 mb-8">{{ exercise.intro }}</p>
         <div class="grid grid-cols-1 gap-4 mb-2">
@@ -41,12 +48,24 @@ const startCustom = (values) => {
                 class="gap-3 flex-wrap"
                 @click="startLevel(level)"
             >
+                <IconGlyph name="dot" size-class="w-4 h-4" />
                 <span>{{ level.label }}</span>
                 <span class="text-sm px-2 py-0.5 rounded-lg opacity-80" :class="level.hintClass">{{ level.hint }}</span>
+                <span class="inline-flex items-center gap-1 text-sm font-bold px-2 py-0.5 rounded-lg bg-slate-800 text-amber-300">
+                    <IconGlyph name="trophy" size-class="w-3.5 h-3.5" />
+                    +{{ pointsForLevel(level.id) }} points
+                </span>
             </ActionButton>
             <ActionButton variant="warning" size="tile" class="gap-3 flex-wrap" @click="customOpen = true">
-                <span>✏️ Mode personnalisé</span>
+                <span class="inline-flex items-center gap-2">
+                    <IconGlyph name="pencil" size-class="w-4 h-4" />
+                    Mode personnalisé
+                </span>
                 <span class="text-sm bg-amber-700 px-2 py-0.5 rounded-lg opacity-80">{{ exercise.custom.hint }}</span>
+                <span class="inline-flex items-center gap-1 text-sm font-bold px-2 py-0.5 rounded-lg bg-slate-800 text-amber-300">
+                    <IconGlyph name="trophy" size-class="w-3.5 h-3.5" />
+                    +{{ pointsForLevel('perso') }} points
+                </span>
             </ActionButton>
         </div>
     </div>

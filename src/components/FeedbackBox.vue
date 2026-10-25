@@ -1,9 +1,13 @@
 <script setup>
 /**
  * Message de retour (succès / erreur / indice).
- * Le préfixe emoji rend le message marquant :
- * 👍 succès, ❌ erreur de réponse, pas de préfixe pour l'indice (il porte déjà 💡).
+ *
+ * L'icône rend le message marquant (style unifié avec le reste de l'app) :
+ * coche (succès), croix (erreur de réponse), ampoule (indice).
+ * Un message peut imposer sa propre icône (`msg.icon`, ex. trophée du score).
  */
+import IconGlyph from './IconGlyph.vue'
+
 defineProps({
     msg: { type: Object, default: null },
 })
@@ -15,11 +19,12 @@ const TYPES = {
     hint: 'bg-amber-100 text-amber-800',
 }
 
-const PREFIX = {
-    ok: '👍',
-    warn: '❌',
-    bad: '❌',
-    hint: '',
+/** Icône par défaut pour chaque type de message. */
+const ICONS = {
+    ok: 'circle-check',
+    warn: 'circle-x',
+    bad: 'circle-x',
+    hint: 'lightbulb',
 }
 </script>
 
@@ -30,7 +35,7 @@ const PREFIX = {
         class="mt-3 p-4 rounded-xl text-lg font-bold flex items-start gap-2"
         :class="TYPES[msg.type] || TYPES.warn"
     >
-        <span v-if="PREFIX[msg.type]" class="shrink-0">{{ PREFIX[msg.type] }}</span>
+        <IconGlyph :name="msg.icon || ICONS[msg.type] || 'circle-x'" size-class="w-6 h-6 shrink-0" />
         <span v-html="msg.text"></span>
     </div>
 </template>

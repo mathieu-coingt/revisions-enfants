@@ -18,7 +18,7 @@ defineProps({
         <slot />
 
         <!-- Pied de carte « pleine largeur » : le contenu va jusqu'au contour
-             de la carte (utilisé par le bandeau « 🧭 La méthode »). -->
+             de la carte (utilisé par le bandeau « La méthode »). -->
         <div v-if="$slots.footer" class="-mx-5 -mb-5 mt-5">
             <slot name="footer" />
         </div>

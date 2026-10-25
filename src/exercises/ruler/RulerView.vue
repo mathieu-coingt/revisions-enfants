@@ -4,6 +4,7 @@ import ExerciseCard from '../../components/ExerciseCard.vue'
 import ExerciseToolbar from '../../components/ExerciseToolbar.vue'
 import ActionBar from '../../components/ActionBar.vue'
 import ActionButton from '../../components/ActionButton.vue'
+import IconGlyph from '../../components/IconGlyph.vue'
 import StepChips from '../../components/StepChips.vue'
 import InstructionBox from '../../components/InstructionBox.vue'
 import FeedbackBox from '../../components/FeedbackBox.vue'
@@ -22,7 +23,7 @@ const METHOD_STEPS = [
     '<b>Compte</b> les intervalles (les espaces, pas les traits).',
     '<b>Distance</b> : grand nombre − petit nombre.',
     '<b>Intervalle</b> : distance ÷ nombre d’intervalles.',
-    '<b>Gradue</b> : ajoute un intervalle de trait en trait jusqu’à la flèche.',
+    '<b>Gradue</b> : ajoute un intervalle de repère en repère jusqu’à la flèche.',
 ]
 
 const Rl = ruler.state
@@ -35,7 +36,7 @@ const instruction = computed(() => ruler.instruction())
 const badge = computed(() => (Rl.custom ? 'Perso' : (Rl.lv === 'cm1' ? 'CM1' : 'CM2')))
 const keys = computed(() => ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', ',', '⌫'].filter(key => key !== ',' || Rl.d))
 const logHtml = computed(() => (Rl.log.length
-    ? Rl.log.map(line => `<div>✏️ ${line}</div>`).join('')
+    ? Rl.log.map(line => `<div>${line}</div>`).join('')
     : '<span class="text-slate-400">Ton cahier de brouillon…</span>'))
 
 /* ---------- Exercices liés ---------- */
@@ -101,13 +102,28 @@ useKeypad({
 
         <ActionBar>
             <template v-if="Rl.done">
-                <ActionButton variant="success" size="lg" grow @click="ruler.newRuler">Nouvelle droite 🚀</ActionButton>
+                <ActionButton variant="success" size="lg" grow @click="ruler.newRuler">
+                    <IconGlyph name="rocket" size-class="w-5 h-5" />
+                    Encore une droite
+                </ActionButton>
             </template>
             <template v-else>
-                <ActionButton variant="primary" size="md" grow @click="ruler.check">✔︎ Valider</ActionButton>
-                <ActionButton variant="soft-warning" size="md" @click="ruler.showHint">💡 Indice</ActionButton>
-                <ActionButton v-if="!Rl.direct && Rl.steps[Rl.i]?.k === 'D'" variant="soft-success" size="md" @click="poseSubtraction">✏️ Poser la soustraction</ActionButton>
-                <ActionButton variant="soft-success" size="md" @click="ruler.toggleDirect">{{ Rl.direct ? '↩︎ Méthode pas à pas' : '⚡ Je connais la réponse' }}</ActionButton>
+                <ActionButton variant="validate" size="md" grow @click="ruler.check">
+                    <IconGlyph name="check-solid" size-class="w-[18px] h-[18px]" />
+                    Valider
+                </ActionButton>
+                <ActionButton variant="soft-warning" size="md" @click="ruler.showHint">
+                    <IconGlyph name="lightbulb" size-class="w-[18px] h-[18px]" />
+                    Indice
+                </ActionButton>
+                <ActionButton v-if="!Rl.direct && Rl.steps[Rl.i]?.k === 'D'" variant="soft-success" size="md" @click="poseSubtraction">
+                    <IconGlyph name="pencil" size-class="w-[18px] h-[18px]" />
+                    Poser la soustraction
+                </ActionButton>
+                <ActionButton variant="soft-success" size="md" @click="ruler.toggleDirect">
+                    <IconGlyph :name="Rl.direct ? 'arrow-left' : 'zap'" size-class="w-[18px] h-[18px]" />
+                    {{ Rl.direct ? 'Méthode pas à pas' : 'Je connais la réponse' }}
+                </ActionButton>
             </template>
         </ActionBar>
 

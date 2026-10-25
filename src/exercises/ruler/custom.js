@@ -4,7 +4,7 @@ export const customFields = [
     { id: 'deb', label: 'Début de la droite', value: '', placeholder: 'ex. 9,4' },
     { id: 'fin', label: 'Fin de la droite', value: '', placeholder: 'ex. 10,4' },
     { id: 'n', label: 'Nombre d’intervalles', value: '', placeholder: 'ex. 10' },
-    { id: 'a', label: 'Numéro du trait indiqué par la flèche', value: '', placeholder: 'ex. 4' },
+    { id: 'a', label: 'Numéro du repère indiqué par la flèche', value: '', placeholder: 'ex. 4' },
 ]
 
 export const decimalsOf = (raw) => {

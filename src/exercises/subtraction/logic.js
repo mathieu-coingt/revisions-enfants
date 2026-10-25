@@ -102,7 +102,7 @@ export function buildInstruction(state) {
         const result = state.a - state.b
         // `state.a` / `state.b` sont des nombres mis à l'échelle (× 10^dp)
         const fmt = (value) => formatNum(value / 10 ** state.dp, state.dp)
-        return `🎉 <b>Bravo !</b> ${fmt(state.a)} − ${fmt(state.b)} = <b>${fmt(result)}</b>.<br>Vérification : ${fmt(result)} + ${fmt(state.b)} = ${fmt(state.a)} ✅`
+        return `<b>Bravo !</b> ${fmt(state.a)} − ${fmt(state.b)} = <b>${fmt(result)}</b>.<br>Vérification : ${fmt(result)} + ${fmt(state.b)} = ${fmt(state.a)}`
     }
 
     if (state.ph === 'c') {

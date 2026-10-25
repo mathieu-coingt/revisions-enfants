@@ -2,6 +2,7 @@
 import { reactive, watch } from 'vue'
 import ModalShell from './ModalShell.vue'
 import ActionButton from './ActionButton.vue'
+import IconGlyph from './IconGlyph.vue'
 
 /**
  * Modale de formulaire générique (remplace les 2 modales duplications
@@ -60,8 +61,14 @@ const submit = () => {
             <p v-if="error.message" class="text-sm font-semibold text-rose-600">{{ error.message }}</p>
         </div>
         <div class="flex gap-3 mt-5">
-            <ActionButton variant="neutral" size="md" grow @click="$emit('close')">Annuler</ActionButton>
-            <ActionButton variant="warning" size="md" grow @click="submit">{{ submitLabel }}</ActionButton>
+            <ActionButton variant="danger" size="md" grow @click="$emit('close')">
+                <IconGlyph name="arrow-left" size-class="w-[18px] h-[18px]" />
+                Annuler
+            </ActionButton>
+            <ActionButton variant="success" size="md" grow @click="submit">
+                <IconGlyph name="rocket" size-class="w-[18px] h-[18px]" />
+                {{ submitLabel }}
+            </ActionButton>
         </div>
     </ModalShell>
 </template>

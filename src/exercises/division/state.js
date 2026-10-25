@@ -101,7 +101,7 @@ function advance(phase, msg) {
             const points = pointsForLevel(scoreLevel())
             addScore(points)
             state.scored = true
-            state.msg = { type: 'ok', text: `${msg} ${pointsGain(points)}` }
+            state.msg = { type: 'ok', icon: 'trophy', text: `${msg} ${pointsGain(points)}` }
         }
     }
 }
@@ -174,10 +174,10 @@ export function showHint() {
     state.msg = {
         type: 'hint',
         text: state.phase === 'q'
-            ? `💡 Dans la table de ${divisor}, cherche le plus grand résultat qui ne dépasse pas ${step.w}.`
+            ? `Dans la table de ${divisor}, cherche le plus grand résultat qui ne dépasse pas ${step.w}.`
             : state.phase === 'p'
-                ? `💡 Cherche la ligne « ${step.q} × ${divisor} » : la table d’aide peut t’aider.`
-                : `💡 Pose la soustraction ${step.w} − ${step.p}. Le reste doit être plus petit que ${divisor}.`,
+                ? `Cherche la ligne « ${step.q} × ${divisor} » : la table d’aide peut t’aider.`
+                : `Pose la soustraction ${step.w} − ${step.p}. Le reste doit être plus petit que ${divisor}.`,
     }
 }
 
