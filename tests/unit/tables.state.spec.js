@@ -76,8 +76,7 @@ describe('tables — bonnes et mauvaises réponses', () => {
         answer(product)
         expect(tables.state.runScore).toBe(10)
         expect(tables.state.results).toHaveLength(1)
-        expect(tables.state.results[0].status).toBe('correct')
-        expect(tables.state.results[0].answer).toBe(product)
+        expect(tables.state.results[0].attempts).toEqual([{ value: product, status: 'correct' }])
     })
 
     it('retire 5 points, mémorise la mauvaise réponse et vide la saisie', () => {
@@ -103,7 +102,12 @@ describe('tables — bonnes et mauvaises réponses', () => {
         answer(product)
         expect(tables.state.mistakes).toEqual([])
         expect(tables.state.results).toHaveLength(1)
-        expect(tables.state.results[0].status).toBe('correct')
+        // La ligne conserve toutes les saisies, dans l'ordre.
+        expect(tables.state.results[0].attempts).toEqual([
+            { value: product + 1, status: 'wrong' },
+            { value: product + 2, status: 'wrong' },
+            { value: product, status: 'correct' },
+        ])
     })
 
     it('refuse une saisie vide', () => {
@@ -120,8 +124,19 @@ describe('tables — passer une multiplication', () => {
         tables.pass()
         expect(tables.state.runScore).toBe(18)
         expect(tables.state.results).toHaveLength(1)
-        expect(tables.state.results[0].status).toBe('skipped')
+        // La ligne se termine par un passage.
+        expect(tables.state.results[0].attempts).toEqual([{ value: null, status: 'skipped' }])
         expect(tables.state.question.key).not.toBe(before)
+    })
+
+    it('conserve les erreurs dans la ligne d’une multiplication passée', () => {
+        const wrong = tables.state.question.product + 1
+        answer(wrong)
+        tables.pass()
+        expect(tables.state.results[0].attempts).toEqual([
+            { value: wrong, status: 'wrong' },
+            { value: null, status: 'skipped' },
+        ])
     })
 
     it('ne descend jamais sous 0 après un passage', () => {
@@ -186,13 +201,14 @@ describe('tables — fin de partie', () => {
         expect(appState.score).toBe(0)
     })
 
-    it('compte la multiplication en cours comme sans réponse', () => {
+    it('termine la multiplication en cours par un passage', () => {
         vi.useFakeTimers()
         tables.startLevel('facile', { mode: 'one', table: 7 })
         tables.state.remaining = 1
         vi.advanceTimersByTime(1000)
         const last = tables.state.results[tables.state.results.length - 1]
-        expect(last.status).toBe('unanswered')
+        // Une ligne se termine toujours par un succès ou un passage.
+        expect(last.attempts).toEqual([{ value: null, status: 'skipped' }])
     })
 
     it('crédite les points une seule fois', () => {

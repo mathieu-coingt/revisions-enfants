@@ -187,6 +187,32 @@ h1, h2, h3, .font-title, .paper { font-family: 'Fredoka', 'Nunito', system-ui, s
 :root[data-theme="dark"] .bg-white.text-amber-700 { color: #fcd34d; }
 
 /* ---------------------------------------------------------------------------
+   Récapitulatif des tables de multiplication.
+   Le fond de la ligne porte le résultat de la multiplication :
+   - `recap-first` : réussie **du premier coup** → vert plein ;
+   - `recap-retry` : réussie **après une erreur** → vert faible ;
+   - `recap-skip`  : multiplication **passée** → gris.
+   Les saisies sont des pastilles : `recap-answer-ok` (succès), `-ko` (erreur,
+   **barrée** : `line-through`), `-skip` (passage). Ces classes dédiées
+   permettent de garder un écart visible entre le vert plein et le vert faible
+   dans les deux thèmes.
+   --------------------------------------------------------------------------- */
+.recap-first { background-color: #a7f3d0; color: #065f46; }
+.recap-retry { background-color: #ecfdf5; color: #047857; }
+.recap-skip { background-color: #f1f5f9; color: #334155; }
+.recap-answer-ok { background-color: #059669; color: #ffffff; }
+/* La saisie en erreur est barrée : elle est ratée, c'est visible d'un coup d'œil. */
+.recap-answer-ko { background-color: #ffe4e6; color: #be123c; text-decoration: line-through; }
+.recap-answer-skip { background-color: #e2e8f0; color: #475569; }
+
+:root[data-theme="dark"] .recap-first { background-color: #047857; color: #ecfdf5; }
+:root[data-theme="dark"] .recap-retry { background-color: #123528; color: #6ee7b7; }
+:root[data-theme="dark"] .recap-skip { background-color: #2b2f5e; color: #e2e8f0; }
+:root[data-theme="dark"] .recap-answer-ok { background-color: #34d399; color: #052e16; }
+:root[data-theme="dark"] .recap-answer-ko { background-color: #4c1d24; color: #fda4af; }
+:root[data-theme="dark"] .recap-answer-skip { background-color: #334155; color: #e2e8f0; }
+
+/* ---------------------------------------------------------------------------
    Feuille à carreaux : les cases de saisie (fond ambre « surligneur ») et la
    zone de saisie des tables sont trop lumineuses en thème sombre → on les
    assombrit en gardant le contraste texte / fond.

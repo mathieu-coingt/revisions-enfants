@@ -38,6 +38,13 @@ export const state = reactive({
     entry: '',
     /** Mauvaises réponses déjà données pour la multiplication en cours. */
     mistakes: [],
+    /**
+     * Saisies de la multiplication en cours, dans l'ordre : `{ value, status }`
+     * avec `status` = 'correct' (succès) | 'wrong' (erreur).
+     * La dernière saisie d'une multiplication journalisée est toujours
+     * 'correct' ou 'skipped' (voir `logCurrent`).
+     */
+    attempts: [],
     /** Points de la partie (objectif : GOAL). */
     runScore: 0,
     /** Journal des multiplications proposées (récapitulatif final). */
@@ -117,6 +124,7 @@ export function startLevel(level, setup = {}) {
     state.runScore = 0
     state.entry = ''
     state.mistakes = []
+    state.attempts = []
     state.msg = null
     state.remaining = durationFor(state.level)
     state.lastResult = null
@@ -141,6 +149,7 @@ export function abandon() {
     state.question = null
     state.entry = ''
     state.mistakes = []
+    state.attempts = []
     state.results = []
     state.runScore = 0
     state.remaining = 0
@@ -159,6 +168,7 @@ function nextQuestion() {
     state.question = pickQuestion({ mode: state.mode, table: state.table }, state.question)
     state.entry = ''
     state.mistakes = []
+    state.attempts = []
     state.msg = null
     state.logged = false
     state.locked = false
@@ -167,18 +177,25 @@ function nextQuestion() {
     state.lastResult = null
 }
 
-/** Journalise la multiplication en cours (multiplication non réussie). */
+/**
+ * Journalise la multiplication en cours.
+ *
+ * La ligne conserve **toutes les saisies** dans l'ordre (erreurs comprises).
+ * Une ligne se termine toujours par un succès ou un passage :
+ * - `status = 'correct'` : la dernière saisie est la bonne réponse ;
+ * - `status = 'skipped'` : la multiplication a été passée (on ajoute la
+ *   saisie « passée » à la suite des erreurs éventuellement commises).
+ */
 const logCurrent = (status) => {
     if (!state.question || state.logged) return
     state.logged = true
+    const attempts = state.attempts.map((a) => ({ ...a }))
+    if (status === 'skipped') attempts.push({ value: null, status: 'skipped' })
     state.results.push({
         a: state.question.a,
         b: state.question.b,
         product: state.question.product,
-        answer: state.entry !== ''
-            ? Number(state.entry)
-            : (state.mistakes.length ? state.mistakes[state.mistakes.length - 1] : null),
-        status,
+        attempts,
     })
 }
 
@@ -187,9 +204,10 @@ export function endRun(won = state.runScore >= GOAL) {
     clearTimers()
 
     if (state.phase === 'play' && state.question) {
-        // La multiplication en cours est comptabilisée : elle a été ratée si
-        // l'enfant a répondu faux, sinon elle est restée sans réponse.
-        logCurrent(state.mistakes.length ? 'wrong' : 'unanswered')
+        // La multiplication en cours est comptabilisée : elle n'a pas été
+        // réussie → la ligne se termine par un passage (les erreurs déjà
+        // commises restent visibles dans la ligne).
+        logCurrent('skipped')
     }
 
     state.phase = 'over'
@@ -247,14 +265,9 @@ export function submit() {
         // Bonne réponse : +10 points, la bonne réponse s'affiche avec un
         // « bounce » puis la multiplication suivante arrive toute seule.
         state.runScore = scoreAfter(state.runScore, true)
-        state.results.push({
-            a: state.question.a,
-            b: state.question.b,
-            product: state.question.product,
-            answer: value,
-            status: 'correct',
-        })
-        state.logged = true
+        // La saisie est journalisée : la ligne se termine en succès.
+        state.attempts.push({ value, status: 'correct' })
+        logCurrent('correct')
         state.entry = String(value)
         state.mistakes = []
         state.locked = true
@@ -280,6 +293,7 @@ export function submit() {
     // éviter de la ressaisir, le champ est vidé et l'enfant peut réessayer.
     state.runScore = scoreAfter(state.runScore, false)
     state.mistakes.push(value)
+    state.attempts.push({ value, status: 'wrong' })
     state.entry = ''
     state.bounce = true
     state.anim++

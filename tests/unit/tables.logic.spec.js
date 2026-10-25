@@ -9,8 +9,11 @@ import {
     TABLES,
     durationFor,
     formatTime,
+    hasError,
+    isFirstTry,
     pickQuestion,
     pointsFor,
+    rowStatus,
     scoreAfter,
     summarize,
 } from '../../src/exercises/tables/logic'
@@ -143,23 +146,41 @@ describe('tables — helpers', () => {
 
     it('compte les résultats de la partie', () => {
         const results = [
-            { status: 'correct' },
-            { status: 'correct' },
-            { status: 'wrong' },
-            { status: 'skipped' },
-            { status: 'unanswered' },
+            // Réussie du premier coup.
+            { attempts: [{ value: 24, status: 'correct' }] },
+            // Réussie après deux erreurs.
+            { attempts: [{ value: 25, status: 'wrong' }, { value: 26, status: 'wrong' }, { value: 24, status: 'correct' }] },
+            // Passée après une erreur.
+            { attempts: [{ value: 25, status: 'wrong' }, { value: null, status: 'skipped' }] },
+            // Passée sans réponse.
+            { attempts: [{ value: null, status: 'skipped' }] },
         ]
         const stats = summarize(results, 100)
-        expect(stats.total).toBe(5)
+        expect(stats.total).toBe(4)
         expect(stats.correct).toBe(2)
-        expect(stats.wrong).toBe(1)
-        expect(stats.skipped).toBe(1)
-        expect(stats.unanswered).toBe(1)
+        expect(stats.firstTry).toBe(1)
+        expect(stats.skipped).toBe(2)
+        expect(stats.errors).toBe(3)
         expect(stats.success).toBe(true)
     })
 
     it('échoue si l’objectif n’est pas atteint', () => {
-        expect(summarize([{ status: 'correct' }], 90).success).toBe(false)
+        expect(summarize([{ attempts: [{ value: 24, status: 'correct' }] }], 90).success).toBe(false)
+    })
+
+    it('détermine le statut final d’une ligne (dernière saisie)', () => {
+        expect(rowStatus({ attempts: [{ value: 24, status: 'correct' }] })).toBe('correct')
+        expect(rowStatus({ attempts: [{ value: 25, status: 'wrong' }, { value: 24, status: 'correct' }] })).toBe('correct')
+        expect(rowStatus({ attempts: [{ value: 25, status: 'wrong' }, { value: null, status: 'skipped' }] })).toBe('skipped')
+    })
+
+    it('détecte les erreurs et les réussites du premier coup', () => {
+        const firstTry = { attempts: [{ value: 24, status: 'correct' }] }
+        const withError = { attempts: [{ value: 25, status: 'wrong' }, { value: 24, status: 'correct' }] }
+        expect(hasError(firstTry)).toBe(false)
+        expect(hasError(withError)).toBe(true)
+        expect(isFirstTry(firstTry)).toBe(true)
+        expect(isFirstTry(withError)).toBe(false)
     })
 
     it('passe à la multiplication suivante après une bonne réponse', () => {

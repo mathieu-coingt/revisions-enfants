@@ -6,8 +6,8 @@
  *   réponse au pavé numérique (ou au clavier physique). Les mauvaises
  *   réponses sont mémorisées et affichées en rouge ; une bonne réponse
  *   déclenche un « bounce » puis le passage automatique à la suivante.
- * - Phase `over` : récapitulatif de la partie (multiplication, réponse donnée,
- *   bonne réponse si elle a été ratée) et verdict.
+ * - Phase `over` : récapitulatif de la partie (multiplication et saisies
+ *   données dans l'ordre, colorées selon leur statut) et verdict.
  */
 import { computed, onUnmounted } from 'vue'
 import ExerciseCard from '../../components/ExerciseCard.vue'
@@ -19,7 +19,7 @@ import StatusBox from '../../components/StatusBox.vue'
 import Keypad from '../../components/Keypad.vue'
 import { appState, openLevelChoice } from '../../stores/app'
 import { useKeypad } from '../../lib/useKeypad'
-import { GOAL, PASS_PENALTY, formatTime, summarize } from '../tables/logic'
+import { GOAL, PASS_PENALTY, formatTime, hasError, rowStatus, summarize } from '../tables/logic'
 import * as tables from '../tables/state'
 
 const S = tables.state
@@ -39,25 +39,31 @@ const instruction = computed(() => {
 /** Ligne du récapitulatif. */
 const recapRows = computed(() => S.results)
 
-const statusLabel = (status) => ({
-    correct: 'bonne réponse',
-    wrong: 'mauvaise réponse',
-    skipped: 'passée',
-    unanswered: 'sans réponse',
-}[status] || status)
+/**
+ * Fond d'une ligne du récapitulatif :
+ * - multiplication réussie **du premier coup** : vert plein ;
+ * - multiplication réussie **après une erreur** : vert faible ;
+ * - multiplication **passée** : gris.
+ */
+const rowClass = (row) => {
+    if (rowStatus(row) === 'correct') {
+        return hasError(row) ? 'recap-retry' : 'recap-first'
+    }
+    return 'recap-skip'
+}
 
 /**
- * Ligne du récapitulatif.
- * - bonne réponse : fond vert **discret** (emerald-50), texte emerald-800 ;
- * - mauvaise réponse : rose (erreur) ;
- * - passée / sans réponse : gris.
+ * Pastille d'une saisie : la couleur porte le statut de la saisie
+ * (succès = vert plein, erreur = rose, passage = gris).
  */
-const rowClass = (status) => ({
-    correct: 'bg-emerald-50 text-emerald-700',
-    wrong: 'bg-rose-100 text-rose-700',
-    skipped: 'bg-slate-100 text-slate-700',
-    unanswered: 'bg-slate-100 text-slate-700',
-}[status] || 'bg-slate-100 text-slate-700')
+const attemptClass = (status) => ({
+    correct: 'recap-answer-ok',
+    wrong: 'recap-answer-ko',
+    skipped: 'recap-answer-skip',
+}[status] || 'recap-answer-skip')
+
+/** Libellé d'une saisie : le nombre donné, ou « Passée » pour un passage. */
+const attemptLabel = (attempt) => (attempt.status === 'skipped' ? 'Passée' : attempt.value)
 
 /* ---------- Clavier ---------- */
 
@@ -185,8 +191,8 @@ onUnmounted(() => tables.abandon())
                     {{ S.runScore }} points sur {{ GOAL }}
                 </p>
                 <p class="font-semibold mt-1">
-                    {{ stats.correct }} bonne{{ stats.correct > 1 ? 's' : '' }} réponse{{ stats.correct > 1 ? 's' : '' }}
-                    · {{ stats.wrong }} erreur{{ stats.wrong > 1 ? 's' : '' }}
+                    {{ stats.correct }} réuss{{ stats.correct > 1 ? 'ies' : 'ie' }}
+                    · {{ stats.firstTry }} du premier coup
                     · {{ stats.skipped }} passée{{ stats.skipped > 1 ? 's' : '' }}
                 </p>
             </div>
@@ -198,18 +204,21 @@ onUnmounted(() => tables.abandon())
                 <li
                     v-for="(row, index) in recapRows"
                     :key="`${row.a}x${row.b}-${index}`"
-                    class="flex flex-wrap items-center gap-2 rounded-xl px-3 py-2 font-bold"
-                    :class="rowClass(row.status)"
+                    class="flex flex-wrap items-center gap-2 rounded-xl px-3 py-2"
+                    :class="rowClass(row)"
+                    data-testid="tables-recap-row"
                 >
-                    <span class="font-mono">{{ row.a }} × {{ row.b }} = {{ row.answer === null ? '?' : row.answer }}</span>
-                    <span
-                        v-if="row.status === 'wrong' || row.status === 'skipped' || row.status === 'unanswered'"
-                        class="ml-auto inline-flex items-center gap-2 text-base"
-                    >
-                        <span class="opacity-80">{{ statusLabel(row.status) }}</span>
-                        <span v-if="row.status === 'wrong'" class="px-2 py-0.5 rounded-lg bg-white font-mono">
-                            {{ row.product }}
-                        </span>
+                    <span class="font-mono font-bold">{{ row.a }} × {{ row.b }} =</span>
+                    <!-- Les saisies données, dans l'ordre : la couleur porte
+                         le statut (succès / erreur / passage). -->
+                    <span class="flex flex-wrap items-center gap-2">
+                        <span
+                            v-for="(attempt, attemptIndex) in row.attempts"
+                            :key="`${attempt.value}-${attemptIndex}`"
+                            class="px-2 py-0.5 rounded-lg font-mono font-bold"
+                            :class="attemptClass(attempt.status)"
+                            data-testid="tables-recap-answer"
+                        >{{ attemptLabel(attempt) }}</span>
                     </span>
                 </li>
             </ul>

@@ -35,6 +35,12 @@ async function currentProduct(page) {
     return Number(match[1]) * Number(match[2])
 }
 
+/** Lit les points de la partie. */
+async function currentScore(page) {
+    const text = await page.getByTestId('tables-score').innerText()
+    return Number(text.match(/(\d+)/)[1])
+}
+
 /** Saisit une réponse au clavier physique puis valide (Entrée). */
 async function answer(page, value) {
     // Le focus ne doit pas être sur un bouton : « Entrée » y déclencherait
@@ -235,6 +241,73 @@ test.describe('tables de multiplication — fin de partie', () => {
         await expect(page.getByTestId('tables-recap').locator('li')).toHaveCount(10)
         // Les points gagnés rejoignent le score global.
         await expect(scorePill(page)).toContainText('10')
+    })
+
+    test('affiche les saisies de chaque multiplication dans le récapitulatif', async ({ page }) => {
+        test.setTimeout(120_000)
+        await startGame(page, { table: 7 })
+
+        const question = page.getByTestId('tables-question')
+
+        // 1) Une multiplication ratée puis réussie.
+        const firstText = await question.innerText()
+        const product = await currentProduct(page)
+        await answer(page, product + 1)
+        await answer(page, product)
+        await expect(page.getByTestId('tables-score')).toContainText('10 / 100 points')
+        // La multiplication suivante arrive toute seule (1 s plus tard).
+        await expect(question).not.toHaveText(firstText, { timeout: 4000 })
+
+        // 2) Une multiplication ratée puis passée.
+        await answer(page, (await currentProduct(page)) + 1)
+        await page.getByRole('button', { name: 'Passer', exact: true }).click()
+
+        // 3) Des réussites du premier coup jusqu'à l'objectif (100 points).
+        for (let i = 0; i < 20 && (await currentScore(page)) < 100; i++) {
+            const text = await question.innerText()
+            await answer(page, await currentProduct(page))
+            // Soit la multiplication suivante arrive, soit l'objectif est
+            // atteint (la partie s'arrête alors).
+            await expect(async () => {
+                expect((await currentScore(page)) >= 100 || (await question.innerText()) !== text).toBe(true)
+            }).toPass({ timeout: 6000 })
+        }
+
+        await expect(page.getByTestId('tables-verdict')).toBeVisible()
+
+        const rows = page.getByTestId('tables-recap-row')
+        await expect(rows).toHaveCount(12)
+
+        // Ligne 1 : ratée puis réussie → vert faible, les deux saisies dans
+        // l'ordre (l'erreur en rose, le succès en vert plein).
+        const firstRow = rows.nth(0)
+        await expect(firstRow).toHaveClass(/recap-retry/)
+        // La multiplication est suivie du signe « = » (les saisies suivent).
+        await expect(firstRow).toContainText(/×\s+\d+\s*=/)
+        const firstBadges = firstRow.getByTestId('tables-recap-answer')
+        await expect(firstBadges).toHaveCount(2)
+        await expect(firstBadges.nth(0)).toHaveText(String(product + 1))
+        await expect(firstBadges.nth(0)).toHaveClass(/recap-answer-ko/)
+        await expect(firstBadges.nth(1)).toHaveText(String(product))
+        await expect(firstBadges.nth(1)).toHaveClass(/recap-answer-ok/)
+
+        // Ligne 2 : ratée puis passée → gris, la ligne se termine par « Passée ».
+        const secondRow = rows.nth(1)
+        await expect(secondRow).toHaveClass(/recap-skip/)
+        const secondBadges = secondRow.getByTestId('tables-recap-answer')
+        await expect(secondBadges).toHaveCount(2)
+        await expect(secondBadges.nth(1)).toHaveText('Passée')
+        await expect(secondBadges.nth(1)).toHaveClass(/recap-answer-skip/)
+
+        // Ligne 3 : réussie du premier coup → vert plein, une seule saisie.
+        const thirdRow = rows.nth(2)
+        await expect(thirdRow).toHaveClass(/recap-first/)
+        await expect(thirdRow.getByTestId('tables-recap-answer')).toHaveCount(1)
+
+        // Bilan : réussies, réussites du premier coup, passages.
+        await expect(page.getByTestId('tables-verdict')).toContainText('11 réussies')
+        await expect(page.getByTestId('tables-verdict')).toContainText('10 du premier coup')
+        await expect(page.getByTestId('tables-verdict')).toContainText('1 passée')
     })
 
     test('permet de rejouer une partie après le récapitulatif', async ({ page }) => {

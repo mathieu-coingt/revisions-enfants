@@ -89,21 +89,54 @@ export function formatTime(seconds) {
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 }
 
+/* ---------------------------------------------------------------------------
+   Journal des multiplications
+   ---------------------------------------------------------------------------
+   Une multiplication est journalisée avec la **liste ordonnée de ses
+   saisies** : `{ value, status }` où `status` vaut :
+
+   - `correct` : la bonne réponse (succès) ;
+   - `wrong`   : une erreur (l'enfant est invité à réessayer) ;
+   - `skipped` : la multiplication a été passée.
+
+   Une ligne se termine **toujours** par un succès ou un passage : il n'existe
+   pas de ligne qui se termine « en erreur ».
+   --------------------------------------------------------------------------- */
+
+/** Statut final d'une ligne du récapitulatif : le statut de sa dernière saisie. */
+export function rowStatus(row) {
+    const attempts = row?.attempts ?? []
+    return attempts.length ? attempts[attempts.length - 1].status : 'skipped'
+}
+
+/** La multiplication a-t-elle donné lieu à au moins une erreur ? */
+export function hasError(row) {
+    return (row?.attempts ?? []).some((a) => a.status === 'wrong')
+}
+
+/** La multiplication a-t-elle été réussie du premier coup (aucune erreur) ? */
+export function isFirstTry(row) {
+    return rowStatus(row) === 'correct' && !hasError(row)
+}
+
 /**
  * Statistiques d'une partie à partir du journal des multiplications.
  * `success` = l'objectif de points a été atteint.
  */
 export function summarize(results = [], runScore = 0) {
-    const correct = results.filter((r) => r.status === 'correct').length
-    const wrong = results.filter((r) => r.status === 'wrong').length
-    const skipped = results.filter((r) => r.status === 'skipped').length
-    const unanswered = results.filter((r) => r.status === 'unanswered').length
+    const correct = results.filter((r) => rowStatus(r) === 'correct').length
+    const skipped = results.filter((r) => rowStatus(r) === 'skipped').length
+    const firstTry = results.filter((r) => isFirstTry(r)).length
+    const errors = results.reduce(
+        (total, r) => total + (r.attempts ?? []).filter((a) => a.status === 'wrong').length,
+        0,
+    )
     return {
         total: results.length,
         correct,
-        wrong,
         skipped,
-        unanswered,
+        firstTry,
+        errors,
         runScore,
         success: runScore >= GOAL,
     }
