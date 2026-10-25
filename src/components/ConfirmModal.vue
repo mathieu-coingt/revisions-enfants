@@ -21,7 +21,7 @@ defineEmits(['close', 'confirm'])
 </script>
 
 <template>
-    <ModalShell :open="open" panel-class="max-w-md" @close="$emit('close')">
+    <ModalShell :open="open" panel-class="max-w-md border-amber-200" @close="$emit('close')">
         <h3 class="text-xl font-bold text-indigo-700 mb-3">{{ title }}</h3>
         <p v-if="message" class="text-slate-600 mb-6">{{ message }}</p>
         <slot />

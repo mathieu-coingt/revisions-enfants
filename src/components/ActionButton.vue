@@ -19,13 +19,15 @@ const VARIANTS = {
     primary: 'bg-indigo-600 hover:bg-indigo-700 text-white',
     success: 'bg-emerald-500 hover:bg-emerald-600 text-white',
     warning: 'bg-amber-500 hover:bg-amber-600 text-white',
-    danger: 'bg-rose-500 hover:bg-rose-600 text-white',
-    // Rose vif (CTA « tables de multiplication » sur l'accueil) : distinct de
-    // `danger`, réservé aux actions destructrices (annulation).
+    // Action destructive (annulation, abandon) : rose **profond**, pour ne pas
+    // être confondu avec le rose vif du CTA « Encore une partie ».
+    danger: 'bg-rose-600 hover:bg-rose-700 text-white',
+    // Rose vif : réservé aux CTA (tables de multiplication sur l'accueil,
+    // « Encore une partie »). L'app garde « erreur = rose ».
     rose: 'bg-rose-500 hover:bg-rose-600 text-white',
     neutral: 'bg-slate-200 hover:bg-slate-300 text-slate-900',
     'soft-primary': 'bg-indigo-100 hover:bg-indigo-200 text-indigo-700',
-    'soft-success': 'bg-emerald-100 hover:bg-emerald-200 text-emerald-800',
+    'soft-success': 'bg-emerald-100 hover:bg-emerald-200 text-emerald-700',
     'soft-warning': 'bg-amber-100 hover:bg-amber-200 text-amber-800',
     keypad: 'bg-white border-2 border-indigo-200 hover:bg-indigo-50 text-indigo-700',
     // Bouton « Valider » : couleur dédiée (vert) pour qu'il ressorte parmi
@@ -35,8 +37,10 @@ const VARIANTS = {
 }
 
 const SIZES = {
-    xs: 'text-xs px-3 py-1.5 rounded-full',
-    sm: 'text-sm px-4 py-1.5 rounded-full shadow',
+    // Les tailles « tactiles » (xs / sm / key) sont plus hautes sur petit
+    // écran (`sm:` = 640 px) : 40 px de haut minimum pour un doigt d'enfant.
+    xs: 'text-xs px-3 py-2 sm:py-1.5 rounded-full',
+    sm: 'text-sm px-3 sm:px-4 py-2 sm:py-1.5 rounded-full shadow',
     md: 'px-4 py-3 rounded-xl shadow',
     lg: 'py-3 rounded-xl shadow-lg',
     tile: 'p-4 rounded-2xl text-lg',
@@ -48,7 +52,7 @@ const SIZES = {
     // CTA de l'accueil : icône au-dessus du libellé, **padding vertical 40 px**
     // (haut et bas). Pas de format carré → les cartes restent compactes.
     home: 'w-full px-4 py-10 rounded-2xl text-base sm:text-lg shadow-lg transform hover:-translate-y-1 flex-col gap-3',
-    key: 'text-xl py-2 rounded-xl shadow-sm',
+    key: 'text-xl py-3 sm:py-2 rounded-xl shadow-sm',
 }
 </script>
 
@@ -57,7 +61,7 @@ const SIZES = {
         :type="type"
         :title="title || undefined"
         :aria-label="ariaLabel || title || undefined"
-        class="inline-flex items-center justify-center gap-2 font-bold transition"
+        class="relative inline-flex items-center justify-center gap-2 font-bold transition btn-press"
         :class="[VARIANTS[variant], SIZES[size], { 'flex-1': grow }]"
     >
         <slot />

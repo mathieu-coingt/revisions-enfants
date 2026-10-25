@@ -55,7 +55,7 @@ export const EXERCISES = {
         ],
         startLevel: ruler.startLevel,
         custom: {
-            title: 'Ma droite graduée',
+            title: 'Créer ta droite graduée',
             hint: 'Choisis ta droite',
             fields: rulerFields,
             validate: validateRuler,
@@ -74,7 +74,7 @@ export const EXERCISES = {
         ],
         startLevel: subtraction.startLevel,
         custom: {
-            title: 'Ma soustraction',
+            title: 'Créer ta soustraction',
             hint: 'Choisis tes nombres',
             fields: subsFields,
             validate: validateSubs,
@@ -85,7 +85,7 @@ export const EXERCISES = {
     tables: {
         view: 'tables',
         title: 'Tables de multiplication',
-        icon: 'multiplication',
+        icon: 'table',
         intro: 'Prêt à réviser tes tables de multiplication ?',
         // Cet exercice a son propre écran de préparation : d'abord les tables
         // à réviser, puis le niveau (durée de la partie + points gagnés).

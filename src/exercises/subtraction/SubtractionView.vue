@@ -16,7 +16,7 @@ import PaperRow from '../../components/PaperRow.vue'
 import { appState } from '../../stores/app'
 import { useKeypad } from '../../lib/useKeypad'
 import { useViewportWidth } from '../../lib/useViewport'
-import { computeCellWidth } from '../../lib/paper'
+import { computeCellWidth, availablePaperWidth } from '../../lib/paper'
 import * as subtraction from '../subtraction/state'
 import * as division from '../division/state'
 import * as ruler from '../ruler/state'
@@ -41,11 +41,10 @@ const paper = computed(() => subtraction.paper())
 const instruction = computed(() => subtraction.instruction())
 const badge = computed(() => (Sb.custom && !Sb.ret ? 'Perso' : (Sb.lv === 'cm1' ? 'CM1' : 'CM2')))
 
-const cellWidth = computed(() => computeCellWidth(
-    Math.min(viewportWidth.value - 60, 900),
-    paper.value.columnsCount,
-    { min: 30 },
-))
+const cellWidth = computed(() => {
+    const available = availablePaperWidth(viewportWidth.value)
+    return computeCellWidth(available, paper.value.columnsCount, { min: available < 420 ? 24 : 30 })
+})
 
 /* ---------- Retour vers l'exercice d'origine ---------- */
 
@@ -88,15 +87,17 @@ useKeypad({
         <StepChips :labels="STEP_LABELS" :current="Sb.ph === 'c' ? 0 : 1" :done="Sb.done" />
 
         <div class="overflow-x-auto pb-1">
-            <PaperSheet :cell-width="cellWidth" :columns="paper.columnsCount">
-                <PaperRow v-for="(row, index) in paper.rows" :key="index" :items="row.items" :ul="row.ul">
-                    <template #input="{ item }">
-                        <div class="cin" :style="`grid-column:${item.col}`">
-                            <span>{{ item.text }}</span><i class="caret"></i>
-                        </div>
-                    </template>
-                </PaperRow>
-            </PaperSheet>
+            <div class="flex justify-center min-w-max">
+                <PaperSheet :cell-width="cellWidth" :columns="paper.columnsCount">
+                    <PaperRow v-for="(row, index) in paper.rows" :key="index" :items="row.items" :ul="row.ul">
+                        <template #input="{ item }">
+                            <div class="cin" :style="`grid-column:${item.col}`">
+                                <span>{{ item.text }}</span><i class="caret"></i>
+                            </div>
+                        </template>
+                    </PaperRow>
+                </PaperSheet>
+            </div>
         </div>
 
         <InstructionBox :html="instruction" />
@@ -134,7 +135,7 @@ useKeypad({
                 </ActionButton>
                 <ActionButton variant="soft-warning" size="md" @click="subtraction.showHint">
                     <IconGlyph name="lightbulb" size-class="w-[18px] h-[18px]" />
-                    Indice
+                    <span class="label-compact">Indice</span>
                 </ActionButton>
             </template>
         </ActionBar>
@@ -145,7 +146,7 @@ useKeypad({
 
         <FormModal
             :open="customOpen"
-            title="Ma soustraction"
+            title="Créer ta soustraction"
             :fields="customFields"
             :validate="validateCustom"
             @close="customOpen = false"

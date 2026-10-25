@@ -27,14 +27,16 @@ defineEmits(['new', 'custom', 'secondary'])
 <template>
     <ActionButton variant="soft-warning" size="xs" @click="$emit('new')">
         <IconGlyph name="rotate-cw" size-class="w-3.5 h-3.5" />
-        {{ newLabel }}
+        <span class="label-compact">{{ newLabel }}</span>
     </ActionButton>
     <ActionButton v-if="showCustom" variant="warning" size="xs" @click="$emit('custom')">
         <IconGlyph name="pencil" size-class="w-3.5 h-3.5" />
-        Mode personnalisé
+        <span class="label-compact">Mode personnalisé</span>
     </ActionButton>
-    <ActionButton variant="soft-primary" size="xs" @click="$emit('secondary')">
+    <!-- L'action secondaire est un CTA : indigo plein, pour ne pas ressembler
+         à la pastille de niveau (indigo clair) ni aux boutons orange. -->
+    <ActionButton variant="primary" size="xs" @click="$emit('secondary')">
         <IconGlyph :name="secondaryIcon" size-class="w-3.5 h-3.5" />
-        {{ secondaryLabel }}
+        <span class="label-compact">{{ secondaryLabel }}</span>
     </ActionButton>
 </template>

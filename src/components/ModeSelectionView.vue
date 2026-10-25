@@ -62,15 +62,15 @@ const startCustom = (values) => {
 </script>
 
 <template>
-    <div class="bg-white rounded-3xl shadow-xl p-8 text-center max-w-xl mx-auto border-4 border-[var(--card-border)]">
+    <div class="bg-white rounded-3xl shadow-xl p-5 sm:p-8 text-center w-full max-w-[var(--col)] mx-auto border-4 border-[var(--card-border)]">
         <div class="mb-5">
-            <span class="inline-flex items-center gap-2 rounded-2xl bg-indigo-100 px-4 py-2 text-lg font-bold text-indigo-700">
+            <span class="inline-flex items-center gap-2 rounded-2xl bg-indigo-100 px-4 py-2 text-base sm:text-lg font-bold text-indigo-700">
                 <IconGlyph :name="exercise.icon" size-class="w-6 h-6" />
                 {{ exercise.title }}
             </span>
         </div>
-        <h2 class="text-3xl font-bold text-indigo-700 mb-4">{{ exercise.setupTitle || 'Choisis ton niveau' }}</h2>
-        <p class="text-slate-500 mb-8">{{ exercise.intro }}</p>
+        <h2 class="text-2xl sm:text-3xl font-bold text-indigo-700 mb-4">{{ exercise.setupTitle || 'Choisis ton niveau' }}</h2>
+        <p class="text-slate-500 mb-6 sm:mb-8">{{ exercise.intro }}</p>
 
         <!-- Sections de choix (optionnelles) -->
         <div v-for="section in exercise.sections || []" :key="section.id" class="mb-6">

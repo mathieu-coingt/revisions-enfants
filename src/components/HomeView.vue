@@ -12,7 +12,7 @@ const CARDS = [
     { key: 'division', label: 'Divisions posées', icon: 'divide', variant: 'primary', action: () => openLevelChoice('division') },
     { key: 'ruler', label: 'Droites graduées', icon: 'ruler', variant: 'success', action: () => openLevelChoice('ruler') },
     { key: 'subs', label: 'Soustractions posées', icon: 'minus', variant: 'warning', action: () => openLevelChoice('subs') },
-    { key: 'tables', label: 'Tables de multiplication', icon: 'multiplication', variant: 'rose', action: () => openLevelChoice('tables') },
+    { key: 'tables', label: 'Tables de multiplication', icon: 'table', variant: 'rose', action: () => openLevelChoice('tables') },
 ]
 
 /** true pour la dernière carte quand le nombre total est impair. */
@@ -20,11 +20,11 @@ const lastOdd = computed(() => CARDS.length % 2 === 1)
 </script>
 
 <template>
-    <div class="bg-white rounded-3xl shadow-xl p-8 text-center border-4 border-[var(--card-border)]">
-        <h2 class="text-3xl font-bold text-indigo-700 mb-2">Que veux-tu travailler ?</h2>
+    <div class="bg-white rounded-3xl shadow-xl p-5 sm:p-8 text-center border-4 border-[var(--card-border)] w-full max-w-[var(--col)] mx-auto">
+        <h2 class="text-2xl sm:text-3xl font-bold text-indigo-700 mb-2">Que veux-tu travailler ?</h2>
         <p class="text-slate-500 mb-6">Choisis un exercice.</p>
         <!-- 2 cartes par ligne -->
-        <div class="grid grid-cols-2 gap-3 sm:gap-4 max-w-2xl mx-auto">
+        <div class="grid grid-cols-2 gap-3 sm:gap-4">
             <ActionButton
                 v-for="(card, index) in CARDS"
                 :key="card.key"

@@ -42,7 +42,7 @@ const submit = () => {
 </script>
 
 <template>
-    <ModalShell :open="open" panel-class="max-w-sm" @close="$emit('close')">
+    <ModalShell :open="open" panel-class="max-w-sm border-amber-200" @close="$emit('close')">
         <h3 class="text-xl font-bold text-amber-700 mb-4">{{ title }}</h3>
         <div class="space-y-4">
             <div v-for="field in fields" :key="field.id">
@@ -53,8 +53,7 @@ const submit = () => {
                     :inputmode="field.inputmode || 'decimal'"
                     :value="values[field.id]"
                     :placeholder="field.placeholder || ''"
-                    style="color:#1e1b4b;background:#fff"
-                    class="w-full border-2 border-slate-200 rounded-xl px-4 py-2 font-bold text-lg focus:outline-none focus:border-amber-500"
+                    class="form-input w-full border-2 rounded-xl px-4 py-2 font-bold text-lg focus:outline-none focus:border-amber-500"
                     @input="values[field.id] = $event.target.value"
                 />
             </div>

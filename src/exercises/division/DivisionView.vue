@@ -17,7 +17,7 @@ import PaperRow from '../../components/PaperRow.vue'
 import { appState } from '../../stores/app'
 import { useKeypad } from '../../lib/useKeypad'
 import { useViewportWidth } from '../../lib/useViewport'
-import { computeCellWidth } from '../../lib/paper'
+import { computeCellWidth, availablePaperWidth } from '../../lib/paper'
 import * as division from '../division/state'
 import * as subtraction from '../subtraction/state'
 import { customFields, parseCustom, validateCustom } from '../division/custom'
@@ -40,11 +40,14 @@ const viewportWidth = useViewportWidth()
 
 const paper = computed(() => division.paper())
 
-const cellWidth = computed(() => computeCellWidth(
-    Math.min(viewportWidth.value - 60, 900),
-    paper.value.cols + paper.value.rowsCount,
-    { min: 28 },
-))
+const cellWidth = computed(() => {
+    const available = availablePaperWidth(viewportWidth.value)
+    return computeCellWidth(
+        available,
+        paper.value.cols + paper.value.rowsCount,
+        { min: available < 420 ? 24 : 28 },
+    )
+})
 
 const instruction = computed(() => division.instruction())
 const LEVEL_LABEL = { cm1: 'CM1', cm2: 'CM2', custom: 'Perso' }
@@ -106,28 +109,30 @@ useKeypad({
         <StepChips :labels="STEP_LABELS" :current="division.currentStep()" :done="G.done" />
 
         <div class="overflow-x-auto pb-1">
-            <PaperSheet :cell-width="cellWidth" :columns="paper.cols" :rows-count="paper.rowsCount">
-                <PaperRow v-for="(row, index) in paper.rows" :key="index" :items="row.items" :ul="row.ul">
-                    <template #input="{ item }">
-                        <div class="cin" :class="{ rtl: G.phase === 'r' }" :style="inputStyle(item)">
-                            <template v-if="G.phase === 'r'">
-                                <span v-for="(slot, slotIndex) in slotsFor(item.span)" :key="slotIndex" class="slot" :class="{ on: slot.on }">{{ slot.char }}</span>
-                            </template>
-                            <template v-else>
-                                <span>{{ G.entry }}</span><i class="caret"></i>
-                            </template>
+            <div class="flex justify-center min-w-max">
+                <PaperSheet :cell-width="cellWidth" :columns="paper.cols" :rows-count="paper.rowsCount">
+                    <PaperRow v-for="(row, index) in paper.rows" :key="index" :items="row.items" :ul="row.ul">
+                        <template #input="{ item }">
+                            <div class="cin" :class="{ rtl: G.phase === 'r' }" :style="inputStyle(item)">
+                                <template v-if="G.phase === 'r'">
+                                    <span v-for="(slot, slotIndex) in slotsFor(item.span)" :key="slotIndex" class="slot" :class="{ on: slot.on }">{{ slot.char }}</span>
+                                </template>
+                                <template v-else>
+                                    <span>{{ G.entry }}</span><i class="caret"></i>
+                                </template>
+                            </div>
+                        </template>
+                    </PaperRow>
+
+                    <template #right>
+                        <div class="divisor">{{ G.divisor }}</div>
+                        <div class="qrow">
+                            <div v-for="(char, charIndex) in quotientChars" :key="charIndex" class="cell">{{ char }}</div>
+                            <div v-if="!G.done && G.phase === 'q'" class="cin"><span>{{ G.entry }}</span><i class="caret"></i></div>
                         </div>
                     </template>
-                </PaperRow>
-
-                <template #right>
-                    <div class="divisor">{{ G.divisor }}</div>
-                    <div class="qrow">
-                        <div v-for="(char, charIndex) in quotientChars" :key="charIndex" class="cell">{{ char }}</div>
-                        <div v-if="!G.done && G.phase === 'q'" class="cin"><span>{{ G.entry }}</span><i class="caret"></i></div>
-                    </div>
-                </template>
-            </PaperSheet>
+                </PaperSheet>
+            </div>
         </div>
 
         <InstructionBox :html="instruction" />
@@ -161,10 +166,11 @@ useKeypad({
                 </ActionButton>
                 <ActionButton variant="soft-warning" size="md" @click="division.showHint">
                     <IconGlyph name="lightbulb" size-class="w-[18px] h-[18px]" />
-                    Indice
+                    <span class="label-compact">Indice</span>
                 </ActionButton>
                 <ActionButton variant="soft-primary" size="md" title="Table de multiplication" aria-label="Table de multiplication" @click="tableOpen = true">
-                    <IconGlyph name="multiplication" size-class="w-[18px] h-[18px]" />
+                    <IconGlyph name="table" size-class="w-6 h-6 sm:w-5 sm:h-5" />
+                    <span class="label-compact">Table</span>
                 </ActionButton>
             </template>
         </ActionBar>

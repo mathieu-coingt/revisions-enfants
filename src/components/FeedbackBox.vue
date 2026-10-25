@@ -5,6 +5,10 @@
  * L'icône rend le message marquant (style unifié avec le reste de l'app) :
  * coche (succès), croix (erreur de réponse), ampoule (indice).
  * Un message peut imposer sa propre icône (`msg.icon`, ex. trophée du score).
+ *
+ * La typographie est **uniforme** (`text-base`, comme le `StatusBox` des
+ * tables) : le retour a la même taille que le reste de l'interface, seule la
+ * couleur et l'icône portent l'état.
  */
 import IconGlyph from './IconGlyph.vue'
 
@@ -32,10 +36,10 @@ const ICONS = {
     <div
         v-if="msg"
         data-testid="feedback"
-        class="mt-3 p-4 rounded-xl text-lg font-bold flex items-start gap-2"
+        class="mt-3 p-4 rounded-2xl text-base leading-relaxed flex items-start gap-2 max-w-[var(--col)] mx-auto"
         :class="TYPES[msg.type] || TYPES.warn"
     >
-        <IconGlyph :name="msg.icon || ICONS[msg.type] || 'circle-x'" size-class="w-6 h-6 shrink-0" />
+        <IconGlyph :name="msg.icon || ICONS[msg.type] || 'circle-x'" size-class="w-5 h-5 shrink-0" />
         <span v-html="msg.text"></span>
     </div>
 </template>

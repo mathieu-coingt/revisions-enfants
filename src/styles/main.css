@@ -9,6 +9,11 @@
     /* Contour des cartes d'exercice : assez contrasté avec le fond global
        (indigo-50) pour que la carte « se détache » de l'écran. */
     --card-border: #a5b4fc;
+    /* Largeur de la colonne de lecture : toutes les zones de l'app (cartes,
+       consigne, pavé numérique, CTA) partagent cette largeur. Unique source de
+       vérité → `max-w-[var(--col)]` dans les composants.
+       Doit rester synchronisé avec `READING_COLUMN` (src/lib/paper.js). */
+    --col: 940px;
 }
 
 html { scroll-padding-top: env(safe-area-inset-top, 0px); }
@@ -18,10 +23,79 @@ body { font-family: 'Nunito', system-ui, sans-serif; }
 h1, h2, h3, .font-title, .paper { font-family: 'Fredoka', 'Nunito', system-ui, sans-serif; }
 
 /* ---------------------------------------------------------------------------
+   Retour tactile des boutons.
+   Chaque bouton s'enfonce brièvement quand on appuie (clic ou touch) : sans
+   ce retour, l'enfant n'a aucun signe que sa frappe a été prise en compte.
+   Le pavé numérique (`Keypad`) utilise un état plus marqué (`.key-press`).
+   --------------------------------------------------------------------------- */
+/* La propriété `scale` est utilisée (et non `transform`) : elle compose avec
+   les `transform` de Tailwind (`hover:-translate-y-1`) sans les écraser. */
+.btn-press, .key-press {
+    transition-property: color, background-color, border-color, opacity, box-shadow, scale, filter;
+    transition-duration: 150ms;
+}
+
+.btn-press:active {
+    scale: 0.97;
+    filter: brightness(0.95);
+}
+
+/* Touche du pavé numérique enfoncée : échelle + luminosité. */
+.key-press.key-press {
+    scale: 0.9;
+    filter: brightness(0.86);
+}
+
+/* ---------------------------------------------------------------------------
+   Libellés « icône seule » sur petit écran.
+   Sur un téléphone, les libellés des boutons secondaires (Accueil, Nouvelle
+   division, Mode personnalisé, Recommencer, Indice…) masquent le texte et ne
+   gardent que l'icône : la barre d'outils tient sur une seule ligne.
+
+   Le texte **reste dans l'arbre d'accessibilité** (position absolue + clip,
+   comme `sr-only`) : le nom accessible du bouton est conservé (lecteur
+   d'écran, tests E2E) même quand le libellé n'est plus affiché.
+   --------------------------------------------------------------------------- */
+.label-compact {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+@media (min-width: 640px) {
+    .label-compact {
+        position: static;
+        width: auto;
+        height: auto;
+        margin: 0;
+        overflow: visible;
+        clip-path: none;
+    }
+}
+
+/* Champs de saisie des formulaires (modales) : le fond clair « en dur » de
+   la version précédente rendait le formulaire illisible en mode sombre. */
+.form-input {
+    background-color: #ffffff;
+    color: #1e1b4b;
+    border-color: #e2e8f0;
+}
+
+/* ---------------------------------------------------------------------------
    Mode sombre : Equivalent des classes Tailwind utilisees dans l'application.
    Le declencheur est l'attribut `data-theme="dark"` pose sur <html> par
    `src/lib/theme.js` (et par le script inline de `index.html` avant le
    premier rendu) : la CSS ne depend plus de `prefers-color-scheme`.
+
+   La liste est **fermee** : toute nouvelle classe de couleur utilisee dans un
+   composant doit receive une regle explicite ici, sinon elle reste lisible
+   en clair sur fond sombre (ou l'inverse).
    --------------------------------------------------------------------------- */
 :root[data-theme="dark"] {
     color-scheme: dark;
@@ -29,17 +103,62 @@ h1, h2, h3, .font-title, .paper { font-family: 'Fredoka', 'Nunito', system-ui, s
 }
 :root[data-theme="dark"] body { background-color: #12142b; color: #e2e8f0; }
 :root[data-theme="dark"] #app { background-color: #12142b; }
+
+/* --- Surfaces (fonds) --- */
 :root[data-theme="dark"] .bg-white { background-color: #1e2142; }
 :root[data-theme="dark"] .bg-slate-100 { background-color: #2b2f5e; }
+:root[data-theme="dark"] .bg-slate-200 { background-color: #334155; }
+:root[data-theme="dark"] .bg-slate-800 { background-color: #0f172a; }
 :root[data-theme="dark"] .bg-indigo-50,
 :root[data-theme="dark"] .bg-indigo-50\/70 { background-color: #262a57; }
 :root[data-theme="dark"] .bg-indigo-100 { background-color: #333a7a; }
-:root[data-theme="dark"] .hover\:bg-indigo-200:hover { background-color: #3f478f; }
+:root[data-theme="dark"] .bg-indigo-600 { background-color: #4f46e5; }
+:root[data-theme="dark"] .bg-emerald-50 { background-color: #123528; }
+:root[data-theme="dark"] .bg-emerald-100 { background-color: #14432f; }
+:root[data-theme="dark"] .bg-emerald-600 { background-color: #059669; }
+:root[data-theme="dark"] .bg-amber-100 { background-color: #4a3b12; }
+:root[data-theme="dark"] .bg-rose-100 { background-color: #4c1d24; }
+:root[data-theme="dark"] .bg-sky-100 { background-color: #0c3557; }
+
+/* --- Textes --- */
+:root[data-theme="dark"] .text-slate-900,
 :root[data-theme="dark"] .text-slate-700,
 :root[data-theme="dark"] .text-slate-600 { color: #e2e8f0; }
 :root[data-theme="dark"] .text-slate-500 { color: #cbd5e1; }
+:root[data-theme="dark"] .text-slate-400 { color: #a3b1c6; }
 :root[data-theme="dark"] .text-indigo-700,
 :root[data-theme="dark"] .text-indigo-600 { color: #a5b4fc; }
+:root[data-theme="dark"] .text-emerald-700,
+:root[data-theme="dark"] .text-emerald-800 { color: #6ee7b7; }
+:root[data-theme="dark"] .text-amber-800,
+:root[data-theme="dark"] .text-amber-900 { color: #fcd34d; }
+:root[data-theme="dark"] .text-rose-700,
+:root[data-theme="dark"] .text-rose-600 { color: #fda4af; }
+:root[data-theme="dark"] .text-sky-900 { color: #bae6fd; }
+
+/* --- Bordures --- */
+:root[data-theme="dark"] .border-indigo-100 { border-color: #3f478f; }
+:root[data-theme="dark"] .border-indigo-200 { border-color: #4f46e5; }
+:root[data-theme="dark"] .border-amber-200 { border-color: #92400e; }
+:root[data-theme="dark"] .border-amber-400 { border-color: #fbbf24; }
+:root[data-theme="dark"] .border-slate-200 { border-color: #3b3f78; }
+/* Bloc de statut (succès / erreur) : bordures des fonds vert et rose. */
+:root[data-theme="dark"] .border-emerald-200 { border-color: #065f46; }
+:root[data-theme="dark"] .border-rose-200 { border-color: #9f1239; }
+
+/* --- Survol (les fonds clairs « soft-* » s'assombrissent) --- */
+:root[data-theme="dark"] .hover\:bg-indigo-200:hover { background-color: #3f478f; }
+:root[data-theme="dark"] .hover\:bg-indigo-50:hover { background-color: #2f3570; }
+:root[data-theme="dark"] .hover\:bg-emerald-200:hover { background-color: #1c5c42; }
+:root[data-theme="dark"] .hover\:bg-amber-200:hover { background-color: #5c4a1a; }
+:root[data-theme="dark"] .hover\:bg-slate-300:hover { background-color: #475569; }
+
+/* --- Champs de formulaire --- */
+:root[data-theme="dark"] .form-input {
+    background-color: #12142b;
+    color: #e2e8f0;
+    border-color: #3b3f78;
+}
 :root[data-theme="dark"] input[type="number"] { background-color: #12142b; color: #e2e8f0; border-color: #3b3f78; }
 
 /* Pastille de score de l'en-tête : le fond ambre clair « criait » sur l'en-tête
@@ -57,22 +176,48 @@ h1, h2, h3, .font-title, .paper { font-family: 'Fredoka', 'Nunito', system-ui, s
    Jeu des tables de multiplication : couleurs des réponses (vert / rouge /
    gris), barre de progression et animation « bounce ».
    --------------------------------------------------------------------------- */
-:root[data-theme="dark"] .bg-emerald-100 { background-color: #14432f; }
-:root[data-theme="dark"] .bg-emerald-50 { background-color: #123528; }
-:root[data-theme="dark"] .text-emerald-800 { color: #6ee7b7; }
-:root[data-theme="dark"] .text-emerald-700 { color: #6ee7b7; }
-:root[data-theme="dark"] .bg-rose-100 { background-color: #4c1d24; }
-:root[data-theme="dark"] .text-rose-700 { color: #fda4af; }
 /* Bloc de verdict « Bravo ! » : fond bleu ciel, texte bleu foncé. */
 :root[data-theme="dark"] .bg-sky-100 { background-color: #0c3557; }
 :root[data-theme="dark"] .text-sky-900 { color: #bae6fd; }
 :root[data-theme="dark"] .bg-emerald-600 { background-color: #059669; }
 :root[data-theme="dark"] .bg-indigo-600 { background-color: #4f46e5; }
 :root[data-theme="dark"] .border-indigo-200 { border-color: #4f46e5; }
-:root[data-theme="dark"] .bg-slate-800 { background-color: #0f172a; }
 /* Pastille « −2 » du bouton « Passer » (fond blanc → sombre en thème sombre) :
    le texte ambre doit rester lisible. */
 :root[data-theme="dark"] .bg-white.text-amber-700 { color: #fcd34d; }
+
+/* ---------------------------------------------------------------------------
+   Feuille à carreaux : les cases de saisie (fond ambre « surligneur ») et la
+   zone de saisie des tables sont trop lumineuses en thème sombre → on les
+   assombrit en gardant le contraste texte / fond.
+   --------------------------------------------------------------------------- */
+:root[data-theme="dark"] .cin {
+    background-color: #4a3b12;
+    color: #fcd34d;
+    border-bottom-color: #fbbf24;
+}
+:root[data-theme="dark"] .cin .caret { background-color: #fcd34d; }
+:root[data-theme="dark"] .slot.on { background-color: #78350f; }
+:root[data-theme="dark"] .cin.standalone {
+    background-color: #4a3b12;
+    color: #fcd34d;
+    border-color: #92400e;
+    border-bottom-color: #fbbf24;
+}
+:root[data-theme="dark"] .cin.standalone.ok {
+    background-color: #14532d;
+    color: #a7f3d0;
+    border-color: #059669;
+    border-bottom-color: #10b981;
+}
+:root[data-theme="dark"] .cin.standalone.ok .caret { background-color: #a7f3d0; }
+:root[data-theme="dark"] .cin.standalone.bad {
+    background-color: #4c1d24;
+    color: #fecaca;
+    border-color: #ef4444;
+    border-bottom-color: #ef4444;
+}
+:root[data-theme="dark"] .cin.standalone.bad .caret { background-color: #fecaca; }
 
 /* « Bounce » de la réponse saisie (bonne ou mauvaise réponse). */
 @keyframes bounce-in {
@@ -83,6 +228,32 @@ h1, h2, h3, .font-title, .paper { font-family: 'Fredoka', 'Nunito', system-ui, s
 }
 .bounce { animation: bounce-in 0.45s ease; }
 
+/* ---------------------------------------------------------------------------
+   Orientation : l'application est pensée pour le **portrait**. Sur un
+   smartphone en paysage (écran bas), on invite à tourner l'appareil plutôt
+   que d'afficher une interface écrasée.
+   --------------------------------------------------------------------------- */
+.rotate-hint { display: none; }
+
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 1023px) {
+    .rotate-hint {
+        display: flex;
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        padding: 1.5rem;
+        background-color: #eef2ff;
+        color: #312e81;
+    }
+    :root[data-theme="dark"] .rotate-hint { background-color: #12142b; color: #e0e7ff; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .bounce { animation: none; }
+    .btn-press:active { scale: none; }
+    .key-press.key-press { scale: none; }
 }

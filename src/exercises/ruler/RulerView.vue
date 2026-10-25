@@ -85,7 +85,11 @@ useKeypad({
 
         <StepChips :labels="STEP_LABELS" :current="ruler.currentStep()" :done="Rl.done" />
 
-        <div class="paper text-slate-700" style="--cw:28px;width:100%" v-html="svg"></div>
+        <!-- La droite garde une largeur minimale (les nombres doivent rester
+             lisibles) : sur téléphone, le tracé défile horizontalement. -->
+        <div class="overflow-x-auto pb-1">
+            <div class="paper text-slate-700 min-w-[520px]" style="--cw:28px;width:100%" v-html="svg"></div>
+        </div>
 
         <div class="font-mono text-sm bg-indigo-50 rounded-xl p-3 mt-2 min-h-[3rem]" v-html="logHtml"></div>
 
@@ -114,7 +118,7 @@ useKeypad({
                 </ActionButton>
                 <ActionButton variant="soft-warning" size="md" @click="ruler.showHint">
                     <IconGlyph name="lightbulb" size-class="w-[18px] h-[18px]" />
-                    Indice
+                    <span class="label-compact">Indice</span>
                 </ActionButton>
                 <ActionButton v-if="!Rl.direct && Rl.steps[Rl.i]?.k === 'D'" variant="soft-success" size="md" @click="poseSubtraction">
                     <IconGlyph name="pencil" size-class="w-[18px] h-[18px]" />
@@ -122,7 +126,7 @@ useKeypad({
                 </ActionButton>
                 <ActionButton variant="soft-success" size="md" @click="ruler.toggleDirect">
                     <IconGlyph :name="Rl.direct ? 'arrow-left' : 'zap'" size-class="w-[18px] h-[18px]" />
-                    {{ Rl.direct ? 'Méthode pas à pas' : 'Je connais la réponse' }}
+                    <span class="label-compact">{{ Rl.direct ? 'Méthode pas à pas' : 'Je connais la réponse' }}</span>
                 </ActionButton>
             </template>
         </ActionBar>
@@ -133,7 +137,7 @@ useKeypad({
 
         <FormModal
             :open="customOpen"
-            title="Ma droite graduée"
+            title="Créer ta droite graduée"
             :fields="customFields"
             :validate="validateCustom"
             @close="customOpen = false"

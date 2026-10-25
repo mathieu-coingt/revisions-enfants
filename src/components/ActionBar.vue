@@ -3,7 +3,7 @@
 </script>
 
 <template>
-    <div class="mt-3 flex flex-wrap gap-2">
+    <div data-testid="action-bar" class="mt-3 flex flex-wrap gap-2 max-w-[var(--col)] mx-auto">
         <slot />
     </div>
 </template>

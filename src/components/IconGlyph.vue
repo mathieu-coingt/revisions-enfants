@@ -47,8 +47,18 @@ const GLYPHS = {
     zap: 'M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z',
     compass: 'M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20ZM16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76Z',
     book: 'M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20',
-    // Multiplication : le signe « × » (croix)
-    multiplication: 'M6 6l12 12M18 6 6 18',
+    // Table de multiplication : une **grille 3 × 3** (9 cases), comme la
+    // table affichée dans la modale. Un « × » (fin ou épais) ou un « ×N »
+    // se confondait avec l'icône « Fermer » quand le CTA ne montrait que
+    // l'icône (téléphone) ; la grille ne peut pas être prise pour une croix.
+    'table': [
+        // le cadre
+        { d: 'M3 4h18v15H3z', fill: false, width: 2.2 },
+        // les colonnes
+        { d: 'M9 4v15M15 4v15', fill: false, width: 1.6 },
+        // les lignes
+        { d: 'M3 9h18M3 14h18', fill: false, width: 1.6 },
+    ],
     // Tirage au hasard : flèches qui se croisent (tous les exercices mélangés)
     random: 'M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5',
     // Chrono de la partie « tables de multiplication »
@@ -117,6 +127,8 @@ const parts = computed(() => {
             stroke: part.fill ? 'none' : 'currentColor',
             // opacité de la partie (barres inactives des niveaux)
             opacity: part.opacity ?? 1,
+            // épaisseur du trait (défaut : 2)
+            width: part.width ?? 2,
         }))
     }
     const filled = FILLED.includes(props.name)
@@ -125,6 +137,7 @@ const parts = computed(() => {
         fill: filled ? 'currentColor' : 'none',
         stroke: filled ? 'none' : 'currentColor',
         opacity: 1,
+        width: 2,
     }]
 })
 </script>
@@ -147,6 +160,7 @@ const parts = computed(() => {
             :d="part.d"
             :fill="part.fill"
             :stroke="part.stroke"
+            :stroke-width="part.width"
             :opacity="part.opacity"
         />
     </svg>

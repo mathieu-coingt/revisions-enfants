@@ -14,7 +14,7 @@ defineProps({
 
 <template>
     <div
-        class="paper mx-auto"
+        class="paper"
         :style="`--cw:${cellWidth}px;--cols:${columns};--rc:${rowsCount ?? columns}`"
     >
         <div class="flex items-stretch">
