@@ -1,6 +1,7 @@
 import { reactive } from 'vue'
 import { addScore, goTo } from '../../stores/app'
 import { pointsForLevel, pointsGain } from '../../lib/score'
+import { fireConfetti } from '../../lib/confetti'
 import { rnd } from '../../lib/random'
 import { ORD, buildInstruction, buildPaper, generateSteps } from './logic'
 
@@ -97,6 +98,8 @@ function advance(phase, msg) {
     state.msg = { type: 'ok', text: msg }
     if (phase === 'done') {
         state.done = true
+        // Félicitations : des confettis sautent pour la réussite.
+        fireConfetti()
         if (!state.scored) {
             const points = pointsForLevel(scoreLevel())
             addScore(points)

@@ -1,5 +1,6 @@
 import { reactive } from 'vue'
 import { addScore, goTo } from '../../stores/app'
+import { fireConfetti } from '../../lib/confetti'
 import { pointsForLevel, pointsGain } from '../../lib/score'
 import { rnd } from '../../lib/random'
 import { buildHint, buildInstruction, buildSvg, createRuler, formatRuler } from './logic'
@@ -94,6 +95,8 @@ export function check() {
     if (state.direct) {
         if (Math.round(value * state.u) === state.s + state.a * state.h) {
             state.done = true
+            // Félicitations : des confettis sautent pour la réussite.
+            fireConfetti()
             const points = pointsForLevel(scoreLevel())
             addScore(points)
             state.log.push('Réponse trouvée directement')
@@ -134,6 +137,8 @@ export function check() {
     state.msg = { type: 'ok', text: 'Correct !' }
     if (state.i >= state.steps.length) {
         state.done = true
+        // Félicitations : des confettis sautent pour la réussite.
+        fireConfetti()
         const points = pointsForLevel(scoreLevel())
         addScore(points)
         state.msg = { type: 'ok', icon: 'trophy', text: `Tu as trouvé le bon nombre ! ${pointsGain(points)}` }

@@ -1,5 +1,6 @@
 import { reactive } from 'vue'
 import { addScore, goTo } from '../../stores/app'
+import { fireConfetti } from '../../lib/confetti'
 import { pointsForLevel, pointsGain } from '../../lib/score'
 import { rnd } from '../../lib/random'
 import { buildColumns, buildInstruction, buildPaper, columnPhase } from './logic'
@@ -173,6 +174,10 @@ export function check() {
 
     if (state.j >= state.resLen) {
         state.done = true
+        // Félicitations : des confettis sautent pour la réussite — sauf si la
+        // soustraction est une étape d'un autre exercice (division, droite
+        // graduée) : c'est alors cet exercice-là qui fêtera la victoire.
+        if (!state.ret) fireConfetti()
         if (state.ret) {
             // Exercice ouvert depuis un autre exercice : aucun point, aucun gain annoncé.
             state.msg = { type: 'ok', text: 'La soustraction est terminée !' }

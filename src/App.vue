@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import AppHeader from './components/AppHeader.vue'
 import AppVersion from './components/AppVersion.vue'
+import ConfettiBurst from './components/ConfettiBurst.vue'
 import HomeView from './components/HomeView.vue'
 import ModeSelectionView from './components/ModeSelectionView.vue'
 import IconGlyph from './components/IconGlyph.vue'
@@ -16,6 +17,9 @@ const view = computed(() => appState.view)
 
 <template>
     <AppHeader :score="appState.score" :show-home="view !== 'home'" @home="goTo('home')" @reset="resetScore" />
+
+    <!-- Félicitations : les confettis partent de chaque réussite d'exercice. -->
+    <ConfettiBurst />
 
     <!-- Zone de travail : largeur maximale de 1200 px sur grand écran, afin que
          rien ne s'étire sur un écran large (le contenu garde ses colonnes). -->

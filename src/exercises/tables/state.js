@@ -1,6 +1,7 @@
 import { reactive } from 'vue'
 import { addScore } from '../../stores/app'
 import { pointsGain } from '../../lib/score'
+import { fireConfetti } from '../../lib/confetti'
 import {
     AUTO_ADVANCE_MS,
     BAD,
@@ -217,6 +218,8 @@ export function endRun(won = state.runScore >= GOAL) {
 
     if (won) {
         const points = pointsFor(state.level)
+        // Félicitations : des confettis sautent pour la victoire.
+        fireConfetti()
         if (!state.scored) {
             addScore(points)
             state.scored = true
