@@ -57,6 +57,7 @@ src/
   lib/useViewport.js      useViewportWidth() — largeur de fenêtre réactive
   lib/paper.js            computeCellWidth() — taille d'une case
   lib/score.js            POINTS_BY_LEVEL + pointsForLevel() + pointsGain() — barème des points
+  lib/confetti.js         confettiState { burst } + fireConfetti() — compteur réactif des félicitations
   lib/version.js          APP_VERSION (version de package.json, affichée en pied de page)
   lib/pwa.js              registerServiceWorker() (service worker, prod uniquement)
   lib/theme.js            THEME_KEY + themeState + initTheme() + toggleTheme() — thème clair/sombre
@@ -66,7 +67,7 @@ src/
   exercises/<nom>/        logic.js (PUR) + state.js (état) + custom.js (formulaire) + <Nom>View.vue
 ```
 
-Composants generics : `ActionButton`, `ActionBar`, `ExerciseToolbar`, `ExerciseCard`, `StepChips`, `InstructionBox`, `FeedbackBox`, `StatusBox`, `Keypad`, `MethodBox`, `ModalShell`, `FormModal`, `ConfirmModal`, `TableModal`, `PaperSheet`, `PaperRow`, `AppHeader`, `AppIcon`, `IconGlyph`, `AppVersion`, `ThemeToggle`, `HomeView`, `ModeSelectionView`.
+Composants generics : `ActionButton`, `ActionBar`, `ExerciseToolbar`, `ExerciseCard`, `StepChips`, `InstructionBox`, `FeedbackBox`, `StatusBox`, `Keypad`, `MethodBox`, `ModalShell`, `FormModal`, `ConfirmModal`, `TableModal`, `PaperSheet`, `PaperRow`, `AppHeader`, `AppIcon`, `IconGlyph`, `AppVersion`, `ThemeToggle`, `ConfettiBurst`, `HomeView`, `ModeSelectionView`.
 
 ### Règles (à ne pas contourner)
 
@@ -120,6 +121,16 @@ Composants generics : `ActionButton`, `ActionBar`, `ExerciseToolbar`, `ExerciseC
 - **Retour tactile du pavé numérique** : `Keypad.vue` applique la classe `key-press` à la touche enfoncée (clic, touch ou clavier physique) pendant au moins 140 ms, et déclenche `navigator.vibrate(12)` sur un appui tactile. Le clavier physique est écouté par le composant lui-même (les touches s'allument aussi).
 - **Formulaires des modales** : les champs portent la classe `form-input` (fond clair / sombre gérés dans `main.css`) — ne plus mettre de couleur « en dur » en style inline.
 
+### Félicitations (confettis)
+
+- **Les confettis sont une couche globale, pas un composant d'exercice** : `ConfettiBurst.vue` est monté **une seule fois** dans `App.vue` (juste après `<AppHeader>`) et reste dans le DOM sur toutes les vues.
+- **Déclenchement par un compteur réactif unique** : `src/lib/confetti.js` expose `confettiState` (`reactive({ burst: 0 })`) et `fireConfetti()`. Un exercice appelle `fireConfetti()` au moment de sa réussite ; le composant observe `confettiState.burst` (`watch`) et lance les salves. **Ne jamais créer de canvas par exercice** ni appeler la lib directement depuis un `state.js`.
+- **Lib utilisée** : [`canvas-confetti`](https://www.npmjs.com/package/canvas-confetti) (v1.9.4, sans dépendance). Le site `confettijs.org` n'est que la démo.
+- **Canvas fourni par nous** : `confetti.create(el, { resize: true, disableForReducedMotion: true })` sur notre `<canvas>` (`data-testid="confetti"`, `:data-burst="confettiState.burst"`, `aria-hidden="true"`, `fixed inset-0 w-full h-full pointer-events-none z-[45]`). Le canvas de la lib n'est donc **pas** créé en mode global : il reste dans le DOM (utile pour les tests). `z-[45]` le place sous les modales (`z-50`) et l'invite « tourne ton téléphone » (`z-100`).
+- **Garde `getContext('2d')`** : si le contexte 2D est absent (jsdom, navigateur sans canvas), le composant n'instancie rien → pas d'erreur.
+- **Points de déclenchement** : division (`phase === 'done'`), droite graduée (réponse directe trouvée **ou** toutes les étapes franchies), soustraction (`state.j >= state.resLen` **et** `!state.ret` → une soustraction ouverte depuis la division ou la droite **ne fête pas**, c'est l'exercice parent qui le fait), tables (`endRun(won)` avec `won === true` → uniquement la victoire, pas la défaite).
+- **Test** : `tests/unit/confetti.spec.js` (le compteur s'incrémente au bon moment) + `tests/e2e/confetti.spec.js` (attribut `data-burst` du canvas).
+
 ## Gotchas
 
 - **Mode sombre** : le thème est piloté par l'attribut `data-theme="light|dark"` posé sur `<html>`. `src/lib/theme.js` (`initTheme()` / `toggleTheme()`) gère l'état (mémorisé dans `localStorage`, clé `revisions-enfants:theme` ; sinon préférence système via `matchMedia`), et un **script inline dans `index.html`** pose l'attribut avant le premier rendu (évite le flash blanc). Les styles sont dans `src/styles/main.css` sous les sélecteurs `:root[data-theme="dark"] …`, **répartis en 5 groupes** (surfaces, textes, bordures, survols, champs de formulaire) + les cas particuliers (`.cin`, `.cin.standalone`, `.slot.on`, `.header-score`, `.btn-validate`, `.recap-first`, `.recap-retry`, `.recap-skip`, `.recap-answer-ok`, `.recap-answer-ko`, `.recap-answer-skip` — classes **dédiées** du récapitulatif des tables, hors couche Tailwind). Seule une **liste fermée** de classes Tailwind est surchargée : `.bg-white`, `.bg-slate-100`, `.bg-slate-200`, `.bg-slate-800`, `.bg-indigo-50`, `.bg-indigo-50\/70`, `.bg-indigo-100`, `.bg-indigo-600`, `.bg-emerald-50`, `.bg-emerald-100`, `.bg-emerald-600`, `.bg-amber-100`, `.bg-rose-100`, `.bg-sky-100`, `.text-slate-900`, `.text-slate-700`, `.text-slate-600`, `.text-slate-500`, `.text-slate-400`, `.text-indigo-700`, `.text-indigo-600`, `.text-emerald-700`, `.text-emerald-800`, `.text-amber-800`, `.text-amber-900`, `.text-rose-700`, `.text-rose-600`, `.text-sky-900`, `.border-indigo-100`, `.border-indigo-200`, `.border-amber-200`, `.border-amber-400`, `.border-slate-200`, `.hover\:bg-indigo-200:hover`, `.hover\:bg-indigo-50:hover`, `.hover\:bg-emerald-200:hover`, `.hover\:bg-amber-200:hover`, `.hover\:bg-slate-300:hover`, `.form-input`, `input[type="number"]`, `.bg-white.text-amber-700`, `.btn-validate` : **toute nouvelle classe utilisée dans un composant doit recevoir une règle explicite dans ce bloc**, sinon elle reste lisible en clair sur fond sombre. Le CSS de `main.css`/`paper.css` est hors couche Tailwind → il l'emporte sur les utilitaires.
@@ -142,6 +153,7 @@ Composants generics : `ActionButton`, `ActionBar`, `ExerciseToolbar`, `ExerciseC
 - En Playwright MCP, la page peut servir une **réponse en cache** : forcer `cache-control: no-cache` avant de conclure.
 - **Serveur périmé sur le port 8000** : Playwright réutilise le serveur déjà en écoute (`reuseExistingServer`) ; un vieux `vite preview` (qui sert `dist/`, pas les sources) fait alors échouer **tous** les E2E avec des timeouts. Avant de conclure à un bug : `lsof -nP -iTCP:8000 -sTCP:LISTEN` puis tuer le processus. Même piège côté navigateur : un **service worker** enregistré lors d'une visite en mode preview sert l'ancien bundle (vider les caches + `unregister()`).
 - **Animation `.bounce`** : classes utilitaires dans `src/styles/main.css` (`@keyframes bounce-in` + `.bounce`), avec un garde `prefers-reduced-motion` → elle sert au retour visuel d'une bonne réponse aux tables.
+- **Confettis — `canvas-confetti` et `prefers-reduced-motion`** : l'option `disableForReducedMotion: true` de `confetti.create()` coupe les confettis si l'utilisateur a demandé moins d'animations (réglage système) → ne pas la retirer. Le `z-index` CSS du canvas (`z-[45]`) prime sur le `zIndex` de la lib (100, non appliqué à un canvas utilisateur) : le laisser passer sous les modales.
 - **E2E — « Passer » vs `ThemeToggle`** : l'`aria-label` du basculeur de thème (« Passer en mode sombre ») contient le mot « Passer » → le bouton « Passer » des tables se cible **exactement** : `getByRole('button', { name: 'Passer', exact: true })`, sinon *strict mode violation*.
 - **E2E — captures Playwright MCP** : le MCP écrit les captures à la **racine du projet** quand un nom de fichier est fourni → les déplacer ensuite dans `.ui-screenshots/` (gitignoré).
 
