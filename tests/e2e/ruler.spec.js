@@ -39,7 +39,9 @@ test.describe('droite graduée', () => {
 
         await expect(instruction(page)).toContainText('Bravo')
         await expect(instruction(page)).toContainText('La flèche indique 9,8')
-        await expect(scorePill(page)).toContainText('10')
+        // Mode personnalisé : 5 points.
+        await expect(feedback(page)).toContainText('+5 points')
+        await expect(scorePill(page)).toContainText('5')
     })
 
     test('accepte une réponse directe quand on connaît le résultat', async ({ page }) => {
@@ -48,6 +50,7 @@ test.describe('droite graduée', () => {
         await validate(page)
 
         await expect(instruction(page)).toContainText('Bravo')
-        await expect(scorePill(page)).toContainText('10')
+        await expect(feedback(page)).toContainText('+5 points')
+        await expect(scorePill(page)).toContainText('5')
     })
 })

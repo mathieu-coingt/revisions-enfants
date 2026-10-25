@@ -42,7 +42,9 @@ test.describe('soustraction posée', () => {
         await expect(instruction(page)).toContainText('Bravo')
         // Le résultat est formaté à la française : « 5 034 » (espace fine insécable).
         await expect(instruction(page)).toContainText(/Vérification : 5\s034 \+ 287 = 5\s321/)
-        await expect(scorePill(page)).toContainText('10')
+        // Mode personnalisé : 5 points.
+        await expect(feedback(page)).toContainText('+5 points')
+        await expect(scorePill(page)).toContainText('5')
     })
 
     test('permet de recommencer sans changer de niveau', async ({ page }) => {

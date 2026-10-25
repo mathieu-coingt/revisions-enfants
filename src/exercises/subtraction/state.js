@@ -1,5 +1,6 @@
 import { reactive } from 'vue'
 import { addScore, goTo } from '../../stores/app'
+import { pointsForLevel, pointsGain } from '../../lib/score'
 import { rnd } from '../../lib/random'
 import { buildColumns, buildInstruction, buildPaper, columnPhase } from './logic'
 
@@ -172,8 +173,15 @@ export function check() {
 
     if (state.j >= state.resLen) {
         state.done = true
-        if (!state.ret) addScore(10)
-        state.msg = { type: 'ok', text: 'La soustraction est terminée !' }
+        if (state.ret) {
+            // Exercice ouvert depuis un autre exercice : aucun point, aucun gain annoncé.
+            state.msg = { type: 'ok', text: 'La soustraction est terminée !' }
+        } else {
+            // Niveau retenu pour le barème des points ('cm1' | 'cm2' | 'perso').
+            const points = pointsForLevel(state.custom ? 'perso' : state.lv)
+            addScore(points)
+            state.msg = { type: 'ok', text: `La soustraction est terminée ! ${pointsGain(points)}` }
+        }
     } else {
         state.ph = columnPhase(state.cols, state.j)
     }

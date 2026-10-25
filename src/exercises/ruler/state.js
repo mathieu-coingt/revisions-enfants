@@ -1,5 +1,6 @@
 import { reactive } from 'vue'
 import { addScore, goTo } from '../../stores/app'
+import { pointsForLevel, pointsGain } from '../../lib/score'
 import { rnd } from '../../lib/random'
 import { buildHint, buildInstruction, buildSvg, createRuler, formatRuler } from './logic'
 
@@ -64,6 +65,9 @@ export function restart() {
 
 /* ---------- Interactions ---------- */
 
+/** Niveau retenu pour le barème des points ('cm1' | 'cm2' | 'perso'). */
+const scoreLevel = () => (state.custom ? 'perso' : state.lv)
+
 export function keyIn(key) {
     if (state.done) return
     if (key === '⌫') {
@@ -90,10 +94,11 @@ export function check() {
     if (state.direct) {
         if (Math.round(value * state.u) === state.s + state.a * state.h) {
             state.done = true
-            addScore(10)
+            const points = pointsForLevel(scoreLevel())
+            addScore(points)
             state.log.push('Réponse trouvée directement')
             state.entry = ''
-            state.msg = { type: 'ok', text: 'Tu connaissais la bonne réponse !' }
+            state.msg = { type: 'ok', text: `Tu connaissais la bonne réponse ! ${pointsGain(points)}` }
         } else {
             state.direct = false
             state.entry = ''
@@ -129,8 +134,9 @@ export function check() {
     state.msg = { type: 'ok', text: 'Correct !' }
     if (state.i >= state.steps.length) {
         state.done = true
-        addScore(10)
-        state.msg = { type: 'ok', text: 'Tu as trouvé le bon nombre !' }
+        const points = pointsForLevel(scoreLevel())
+        addScore(points)
+        state.msg = { type: 'ok', text: `Tu as trouvé le bon nombre ! ${pointsGain(points)}` }
     }
 }
 

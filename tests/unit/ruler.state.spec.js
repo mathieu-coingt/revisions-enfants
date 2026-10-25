@@ -5,6 +5,18 @@ import { appState } from '../../src/stores/app'
 /** 9,4 → 10,4, 10 intervalles, flèche sur le trait n°4. */
 const CUSTOM = { d: 1, u: 10, s: 94, N: 10, h: 1, a: 4, big: false }
 
+/** Répond à toutes les étapes de la droite courante (valeurs calculées). */
+const solveRuler = () => {
+    for (let guard = 0; guard < 50 && !ruler.state.done; guard++) {
+        const step = ruler.state.steps[ruler.state.i]
+        const answer = step.k === 'N'
+            ? String(step.a)
+            : String(step.a / ruler.state.u).replace('.', ',')
+        for (const char of answer) ruler.keyIn(char)
+        ruler.check()
+    }
+}
+
 beforeEach(() => {
     appState.score = 0
     appState.view = 'home'
@@ -87,7 +99,36 @@ describe('droite graduée — validation pas à pas', () => {
         expect(ruler.state.done).toBe(true)
         expect(ruler.state.i).toBe(ruler.state.steps.length)
         expect(ruler.state.log.length).toBe(7)
+        expect(appState.score).toBe(5)
+    })
+})
+
+describe('droite graduée — barème des points', () => {
+    it('gagne 10 points en CM1', () => {
+        ruler.startLevel('cm1')
+        solveRuler()
+
+        expect(ruler.state.done).toBe(true)
         expect(appState.score).toBe(10)
+        expect(ruler.state.msg.text).toContain('+10 points')
+    })
+
+    it('gagne 15 points en CM2', () => {
+        ruler.startLevel('cm2')
+        solveRuler()
+
+        expect(ruler.state.done).toBe(true)
+        expect(appState.score).toBe(15)
+        expect(ruler.state.msg.text).toContain('+15 points')
+    })
+
+    it('gagne 5 points en mode personnalisé', () => {
+        ruler.start(CUSTOM)
+        solveRuler()
+
+        expect(ruler.state.done).toBe(true)
+        expect(appState.score).toBe(5)
+        expect(ruler.state.msg.text).toContain('+5 points')
     })
 })
 
@@ -106,7 +147,7 @@ describe('droite graduée — mode « je connais la réponse »', () => {
         for (const char of '9,8') ruler.keyIn(char)
         ruler.check()
         expect(ruler.state.done).toBe(true)
-        expect(appState.score).toBe(10)
+        expect(appState.score).toBe(5)
     })
 })
 

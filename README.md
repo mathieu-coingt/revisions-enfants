@@ -17,7 +17,7 @@ Application **100 % client-side** (SPA **Vue 3 + Vite 8 + Tailwind v4**) : aucun
 - **Choix du niveau** : écran « Choisis ton niveau » avant chaque exercice (jamais de tirage aléatoire du niveau).
 - **✏️ Mode personnalisé** : « mon exercice » — on saisit ses propres nombres et la nouvelle consigne conserve la forme du calcul personnalisé.
 - **🧭 La méthode** : bandeau qui rappelle la méthode étape par étape.
-- **Score** : +10 points par exercice réussi, persisté dans le `localStorage` (clé `revisions-enfants:score`), réinitialisable depuis l'en-tête.
+- **Score** : barème par niveau — **CM1 = 10 points**, **CM2 = 15 points**, **mode personnalisé = 5 points** (annoncé dans le message de réussite). Persisté dans le `localStorage` (clé `revisions-enfants:score`), réinitialisable depuis l'en-tête.
 - **Clavier** : pavé numérique tactile + saisie clavier (chiffres, `⌫`, `Entrée`).
 - **Mode sombre** : suit la préférence système, avec échappement possible (`data-theme="light"`).
 - **Responsive** : utilisable sur mobile, tablette et desktop.
@@ -63,7 +63,7 @@ tests/e2e/       playwright (chromium) — parcours réels dans le navigateur
 
 - **Prérequis E2E** : `npx playwright install chromium` (une seule fois).
 - Le serveur de test est lancé automatiquement par Playwright (`npm run dev` sur `:8000`) → ne pas lancer `dev` en parallèle.
-- État actuel : **115 tests unitaires + 23 tests E2E**, tous verts (`npm test` ≈ 8 s).
+- État actuel : **132 tests unitaires + 26 tests E2E**, tous verts (`npm test` ≈ 12 s).
 
 ## Architecture
 
@@ -74,7 +74,7 @@ src/
   App.vue                  AppHeader + <main> + une vue selon appState.view (v-if)
   styles/main.css          @import "tailwindcss" + variables + bloc mode sombre
   styles/paper.css         feuille à carreaux (.paper/.wrow/.cell/.cin/.slot…)
-  lib/                     format.js, random.js, useKeypad.js, useViewport.js, paper.js, version.js
+  lib/                     format.js, random.js, useKeypad.js, useViewport.js, paper.js, score.js, version.js
   stores/app.js            appState { view, target, score } + goTo() / addScore() / resetScore()
   components/              briques génériques réutilisées (ActionButton, Keypad, PaperSheet, …)
   exercises/registry.js    catalogue des exercices (niveaux, libellés, formulaire perso)

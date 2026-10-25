@@ -2,6 +2,18 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import * as subtraction from '../../src/exercises/subtraction/state'
 import { appState } from '../../src/stores/app'
 
+/** Répond à toutes les colonnes de la soustraction courante. */
+const solveSubtraction = () => {
+    for (let guard = 0; guard < 20 && !subtraction.state.done; guard++) {
+        const column = subtraction.state.cols[subtraction.state.j]
+        if (subtraction.state.ph === 'c') {
+            subtraction.choice(column.need ? false : true)
+        }
+        subtraction.keyIn(String(column.r))
+        subtraction.check()
+    }
+}
+
 beforeEach(() => {
     appState.score = 0
     appState.view = 'home'
@@ -94,7 +106,36 @@ describe('soustraction — saisie du résultat', () => {
         }
         expect(subtraction.state.done).toBe(true)
         expect(subtraction.state.res).toEqual(expected)
+        expect(appState.score).toBe(5)
+    })
+})
+
+describe('soustraction — barème des points', () => {
+    it('gagne 10 points en CM1', () => {
+        subtraction.startLevel('cm1')
+        solveSubtraction()
+
+        expect(subtraction.state.done).toBe(true)
         expect(appState.score).toBe(10)
+        expect(subtraction.state.msg.text).toContain('+10 points')
+    })
+
+    it('gagne 15 points en CM2', () => {
+        subtraction.startLevel('cm2')
+        solveSubtraction()
+
+        expect(subtraction.state.done).toBe(true)
+        expect(appState.score).toBe(15)
+        expect(subtraction.state.msg.text).toContain('+15 points')
+    })
+
+    it('gagne 5 points en mode personnalisé', () => {
+        subtraction.start({ a: 523, b: 47, dp: 0 })
+        solveSubtraction()
+
+        expect(subtraction.state.done).toBe(true)
+        expect(appState.score).toBe(5)
+        expect(subtraction.state.msg.text).toContain('+5 points')
     })
 })
 

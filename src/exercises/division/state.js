@@ -1,5 +1,6 @@
 import { reactive } from 'vue'
 import { addScore, goTo } from '../../stores/app'
+import { pointsForLevel, pointsGain } from '../../lib/score'
 import { rnd } from '../../lib/random'
 import { ORD, buildInstruction, buildPaper, generateSteps } from './logic'
 
@@ -86,6 +87,9 @@ export const restartDivision = () => initDivision(state.dividend, state.divisor,
 
 const setMsg = (type, text) => { state.msg = { type, text } }
 
+/** Niveau retenu pour le barème des points ('cm1' | 'cm2' | 'perso'). */
+const scoreLevel = () => (state.mode === 'custom' ? 'perso' : state.mode)
+
 function advance(phase, msg) {
     state.phase = phase
     state.hint = false
@@ -94,8 +98,10 @@ function advance(phase, msg) {
     if (phase === 'done') {
         state.done = true
         if (!state.scored) {
-            addScore(10)
+            const points = pointsForLevel(scoreLevel())
+            addScore(points)
             state.scored = true
+            state.msg = { type: 'ok', text: `${msg} ${pointsGain(points)}` }
         }
     }
 }

@@ -2,9 +2,19 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import * as division from '../../src/exercises/division/state'
 import { appState } from '../../src/stores/app'
 
+/** Réponses de 846 ÷ 4 (quotient 211, reste 2). */
+const solveDivision = () => {
+    const answers = ['2', '8', '0', '1', '4', '0', '1', '4', '2']
+    for (const answer of answers) {
+        division.keyIn(answer)
+        division.checkStep()
+        if (division.state.phase === 'b') division.bringDown()
+    }
+}
+
 beforeEach(() => {
     appState.score = 0
-    division.initDivision(846, 4)
+    division.initDivision(846, 4, 'cm1')
 })
 
 describe('division — démarrage', () => {
@@ -99,18 +109,40 @@ describe('division — saisie et validation', () => {
     })
 
     it('termine le calcul et attribue les points une seule fois', () => {
-        const answers = ['2', '8', '0', '1', '4', '0', '1', '4', '2']
-        for (const answer of answers) {
-            division.keyIn(answer)
-            division.checkStep()
-            if (division.state.phase === 'b') division.bringDown()
-        }
+        solveDivision()
+
         expect(division.state.done).toBe(true)
         expect(division.state.quotient).toBe('211')
         expect(appState.score).toBe(10)
 
         division.checkStep()
         expect(appState.score).toBe(10)
+    })
+})
+
+describe('division — barème des points', () => {
+    it('gagne 10 points en CM1', () => {
+        division.initDivision(846, 4, 'cm1')
+        solveDivision()
+
+        expect(appState.score).toBe(10)
+        expect(division.state.msg.text).toContain('+10 points')
+    })
+
+    it('gagne 15 points en CM2', () => {
+        division.initDivision(846, 4, 'cm2')
+        solveDivision()
+
+        expect(appState.score).toBe(15)
+        expect(division.state.msg.text).toContain('+15 points')
+    })
+
+    it('gagne 5 points en mode personnalisé', () => {
+        division.initDivision(846, 4, 'custom')
+        solveDivision()
+
+        expect(appState.score).toBe(5)
+        expect(division.state.msg.text).toContain('+5 points')
     })
 })
 
