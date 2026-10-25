@@ -15,8 +15,7 @@ import ExerciseToolbar from '../../components/ExerciseToolbar.vue'
 import ActionBar from '../../components/ActionBar.vue'
 import ActionButton from '../../components/ActionButton.vue'
 import IconGlyph from '../../components/IconGlyph.vue'
-import InstructionBox from '../../components/InstructionBox.vue'
-import FeedbackBox from '../../components/FeedbackBox.vue'
+import StatusBox from '../../components/StatusBox.vue'
 import Keypad from '../../components/Keypad.vue'
 import { appState, openLevelChoice } from '../../stores/app'
 import { useKeypad } from '../../lib/useKeypad'
@@ -54,7 +53,7 @@ const statusLabel = (status) => ({
  * - passée / sans réponse : gris.
  */
 const rowClass = (status) => ({
-    correct: 'bg-emerald-50 text-emerald-800',
+    correct: 'bg-emerald-50 text-emerald-700',
     wrong: 'bg-rose-100 text-rose-700',
     skipped: 'bg-slate-100 text-slate-700',
     unanswered: 'bg-slate-100 text-slate-700',
@@ -91,7 +90,7 @@ onUnmounted(() => tables.abandon())
         <!-- ================= Partie en cours ================= -->
         <template v-if="S.phase === 'play'">
             <!-- Chrono + objectif -->
-            <div class="flex flex-wrap items-center gap-3 bg-indigo-50/70 border-2 border-indigo-100 rounded-2xl p-3">
+            <div class="flex flex-wrap items-center gap-3 bg-indigo-50/70 border-2 border-indigo-100 rounded-2xl p-3 max-w-[var(--col)] mx-auto">
                 <span class="inline-flex items-center gap-2 text-2xl font-bold font-mono text-indigo-700" data-testid="tables-timer">
                     <IconGlyph name="clock" size-class="w-6 h-6" />
                     {{ formatTime(S.remaining) }}
@@ -104,7 +103,7 @@ onUnmounted(() => tables.abandon())
                     <IconGlyph name="target" size-class="w-5 h-5" />
                     {{ S.runScore }} / {{ GOAL }} points
                 </span>
-                <span class="flex-1 min-w-32 h-3 rounded-full bg-slate-100 overflow-hidden">
+                <span class="flex-1 min-w-32 h-3 rounded-full bg-slate-200 overflow-hidden">
                     <span
                         class="block h-full rounded-full transition-all duration-300"
                         :class="goalReached ? 'bg-emerald-600' : 'bg-indigo-600'"
@@ -118,7 +117,10 @@ onUnmounted(() => tables.abandon())
                 <p class="text-5xl sm:text-6xl font-bold text-indigo-700 font-mono" data-testid="tables-question">{{ tables.questionLabel() }} =</p>
             </div>
 
-            <!-- Réponse saisie + mauvaises réponses mémorisées -->
+            <!-- Réponse saisie + mauvaises réponses mémorisées.
+                 La zone des erreurs garde une hauteur réservée : les pastilles
+                 rouges apparaissent (et disparaissent) sans décaler le reste
+                 de l'écran (pavé numérique, boutons). -->
             <div class="mt-4 flex flex-col items-center gap-2">
                 <span
                     :key="`entry-${S.anim}`"
@@ -126,17 +128,19 @@ onUnmounted(() => tables.abandon())
                     :class="{ ok: S.lastResult === 'ok', bad: S.lastResult === 'bad', bounce: S.bounce }"
                     data-testid="tables-entry"
                 ><span>{{ S.entry }}</span><i class="caret"></i></span>
-                <div v-if="S.mistakes.length" class="flex flex-wrap gap-2 justify-center" data-testid="tables-mistakes">
-                    <span
-                        v-for="(mistake, index) in S.mistakes"
-                        :key="`${mistake}-${index}`"
-                        class="px-3 py-1 rounded-xl bg-rose-100 text-rose-700 font-bold font-mono"
-                    >{{ mistake }}</span>
+                <div class="min-h-8 flex flex-wrap gap-2 justify-center items-start">
+                    <div v-if="S.mistakes.length" class="flex flex-wrap gap-2 justify-center" data-testid="tables-mistakes">
+                        <span
+                            v-for="(mistake, index) in S.mistakes"
+                            :key="`${mistake}-${index}`"
+                            class="px-3 py-1 rounded-xl bg-rose-100 text-rose-700 font-bold font-mono"
+                        >{{ mistake }}</span>
+                    </div>
                 </div>
             </div>
 
-            <InstructionBox :html="instruction" />
-            <FeedbackBox :msg="S.msg" />
+            <!-- Consigne / retour : un seul bloc, la hauteur ne bouge jamais -->
+            <StatusBox :html="instruction" :msg="S.msg" />
 
             <div class="mt-3">
                 <Keypad @key="tables.keyIn" />
@@ -154,7 +158,7 @@ onUnmounted(() => tables.abandon())
                     @click="tables.pass"
                 >
                     <IconGlyph name="arrow-right" size-class="w-[18px] h-[18px]" />
-                    Passer
+                    <span class="label-compact">Passer</span>
                     <!-- Coût du passage : affiché à l'enfant pour l'inciter à répondre -->
                     <span aria-hidden="true" class="px-1.5 py-0.5 rounded-lg bg-white text-xs font-bold text-amber-700">
                         −{{ Math.abs(PASS_PENALTY) }}
@@ -166,26 +170,28 @@ onUnmounted(() => tables.abandon())
         <!-- ================= Récapitulatif ================= -->
         <template v-else>
             <!-- Verdict : le bleu ciel célèbre l'objectif atteint ; le rose
-                 clair signale l'échec (convention « erreur = rose » de l'app). -->
+                 clair signale l'échec (convention « erreur = rose » de l'app).
+                 Typographie uniforme (text-base) : la couleur porte l'état,
+                 pas une taille de texte différente. -->
             <div
-                class="rounded-2xl p-4 text-center"
+                class="rounded-2xl p-4 text-center text-base leading-relaxed"
                 :class="S.won ? 'bg-sky-100 text-sky-900' : 'bg-rose-100 text-rose-700'"
                 data-testid="tables-verdict"
             >
-                <p class="text-2xl font-bold">
+                <p class="font-bold">
                     {{ S.won ? 'Bravo ! Objectif atteint !' : 'Terminé !' }}
                 </p>
-                <p class="text-lg font-bold mt-1">
+                <p class="font-bold mt-1">
                     {{ S.runScore }} points sur {{ GOAL }}
                 </p>
-                <p class="text-base font-semibold mt-1">
+                <p class="font-semibold mt-1">
                     {{ stats.correct }} bonne{{ stats.correct > 1 ? 's' : '' }} réponse{{ stats.correct > 1 ? 's' : '' }}
                     · {{ stats.wrong }} erreur{{ stats.wrong > 1 ? 's' : '' }}
                     · {{ stats.skipped }} passée{{ stats.skipped > 1 ? 's' : '' }}
                 </p>
             </div>
 
-            <FeedbackBox :msg="S.msg" />
+            <StatusBox :msg="S.msg" />
 
             <h3 class="mt-4 text-lg font-bold text-slate-700">Tes multiplications</h3>
             <ul class="mt-2 space-y-2" data-testid="tables-recap">
@@ -198,7 +204,7 @@ onUnmounted(() => tables.abandon())
                     <span class="font-mono">{{ row.a }} × {{ row.b }} = {{ row.answer === null ? '?' : row.answer }}</span>
                     <span
                         v-if="row.status === 'wrong' || row.status === 'skipped' || row.status === 'unanswered'"
-                        class="ml-auto inline-flex items-center gap-2 text-sm"
+                        class="ml-auto inline-flex items-center gap-2 text-base"
                     >
                         <span class="opacity-80">{{ statusLabel(row.status) }}</span>
                         <span v-if="row.status === 'wrong'" class="px-2 py-0.5 rounded-lg bg-white font-mono">

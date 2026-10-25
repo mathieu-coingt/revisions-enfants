@@ -3,7 +3,9 @@ import { addScore } from '../../stores/app'
 import { pointsGain } from '../../lib/score'
 import {
     AUTO_ADVANCE_MS,
+    BAD,
     GOAL,
+    GOOD,
     LEVELS,
     PASS_PENALTY,
     SELECTABLE_TABLES,
@@ -201,7 +203,9 @@ export function endRun(won = state.runScore >= GOAL) {
             addScore(points)
             state.scored = true
         }
-        state.msg = { type: 'ok', icon: 'trophy', text: `Objectif atteint ! ${pointsGain(points)}` }
+        // Le bloc de statut montre le gain ; le verdict (« Bravo ! Objectif
+        // atteint ! ») est affiché juste au-dessus, dans son propre bloc.
+        state.msg = { type: 'ok', icon: 'trophy', text: pointsGain(points) }
     } else {
         state.msg = { type: 'warn', text: `Le temps est écoulé : ${state.runScore} points sur ${GOAL}.` }
     }
@@ -257,7 +261,7 @@ export function submit() {
         state.bounce = true
         state.anim++
         state.lastResult = 'ok'
-        state.msg = { type: 'ok', text: 'Correct !' }
+        state.msg = { type: 'ok', text: `Correct ! +${GOOD} points.` }
 
         if (advanceTimer) clearTimeout(advanceTimer)
         advanceTimer = setTimeout(() => {
@@ -280,7 +284,7 @@ export function submit() {
     state.bounce = true
     state.anim++
     state.lastResult = 'bad'
-    state.msg = { type: 'warn', text: 'Pas tout à fait : -5 points. Réessaie !' }
+    state.msg = { type: 'warn', text: `Pas tout à fait : ${BAD} points. Réessaie !` }
 }
 
 /** Passe la multiplication proposée (pénalité : PASS_PENALTY points). */
@@ -288,9 +292,10 @@ export function pass() {
     if (state.phase !== 'play' || !state.question) return
     logCurrent('skipped')
     state.runScore = applyDelta(state.runScore, PASS_PENALTY)
+    // Le bloc de statut repart de la consigne : la multiplication suivante
+    // démarre sur un écran neutre (le coût du passage est déjà indiqué sur
+    // le bouton « Passer » et visible sur la barre de points).
     nextQuestion()
-    // Le message rappelle la pénalité (l'enfant doit être incité à répondre).
-    state.msg = { type: 'warn', text: `Multiplication passée : ${PASS_PENALTY} points.` }
 }
 
 /* ---------- Valeurs dérivées ---------- */
