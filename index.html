@@ -20,6 +20,32 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
     <script>
+        /* Hauteur de la **zone visible** (viewport visuel) : la coquille de
+           l'application doit occuper exactement l'espace affiché (barre d'URL
+           du navigateur comprise), et pas `100vh` — sur mobile, `100vh` est la
+           hauteur *barre d'URL masquée*, plus grande que la zone visible : la
+           page débordait alors (scroll global) et le numéro de version
+           passait sous la ligne de flottaison.
+
+           Le calcul est fait avant le premier rendu (pas de clignotement), et
+           recalculé à chaque redimensionnement / changement d'orientation. */
+        (function () {
+            var set = function () {
+                var vv = window.visualViewport
+                // Pendant un zoom (pincer), la hauteur visuelle change : on
+                // ne touche à rien, la mise en page reste à l'échelle.
+                if (vv && vv.scale && vv.scale !== 1) return
+                var h = (vv && vv.height) || window.innerHeight
+                if (h) document.documentElement.style.setProperty('--app-h', h + 'px')
+            }
+            set()
+            window.addEventListener('resize', set)
+            window.addEventListener('orientationchange', function () { setTimeout(set, 100) })
+            if (window.visualViewport) window.visualViewport.addEventListener('resize', set)
+        })()
+    </script>
+
+    <script>
         /* Thème appliqué avant le premier rendu (pas de « flash » clair) :
            même logique que `src/lib/theme.js`. */
         (function () {

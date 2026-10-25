@@ -32,13 +32,18 @@
    donc **toujours visibles**, en bas de l'écran, sans défilement, quel que
    soit le thème, la taille de l'écran ou la barre d'URL du navigateur.
 
+   La hauteur vient de la variable CSS `--app-h`, calculée **en JavaScript**
+   (script inline dans `index.html`) depuis le viewport visuel
+   (`window.visualViewport.height`) : c'est la seule mesure de la zone
+   réellement affichée qui fonctionne partout (les navigateurs sans `dvh`),
+   dans un onglet comme dans une PWA installée. Repli `100vh`.
+
    Les gouttières « safe area » (encoche, barre d'accueil) sont **à
    l'intérieur** de la coquille (`box-sizing: border-box`) : elles ne créent
    plus de zone défilable fantôme en bas de page.
    --------------------------------------------------------------------------- */
 #app {
-    height: 100vh;      /* repli : navigateurs sans `dvh` (iOS < 15.4…) */
-    height: 100dvh;     /* viewport dynamique : suit la barre d'URL mobile */
+    height: var(--app-h, 100vh);
     padding-top: env(safe-area-inset-top, 0px);
     padding-bottom: env(safe-area-inset-bottom, 0px);
 }

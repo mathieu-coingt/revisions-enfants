@@ -13,26 +13,33 @@
  *   - ressources (assets Vite hachés) : cache d'abord + revalidation en
  *     arrière-plan → affichage instantané, fichiers vets au chargement suivant.
  *
- * Le nom du cache est dérivé du **contenu de ce fichier** : il change donc
- * automatiquement à chaque modification du service worker (et le cache
- * précédent est purgé à l'activation). Pas de `skipWaiting()` : la nouvelle
- * version ne prend effet que lorsque l'application est entièrement fermée,
- * ce qui évite qu'un client charge un asset purgé entre-temps.
+ * Le nom du cache est **versionné** : `__APP_VERSION__` est remplacé par la
+ * version de l'application au moment du build (plugin `app-version` de
+ * `vite.config.js`). Chaque release a donc son propre cache, le précédent est
+ * purgé à l'activation, et le fichier du service worker change → le
+ * navigateur réinstalle le service worker. Sans cela, une PWA installée
+ * pouvait continuer de servir la coquille (et les assets) de la release
+ * précédente.
+ *
+ * `/version.json` (version déployée) n'est **jamais** mis en cache : c'est
+ * lui qui permet à l'app de détecter une release et de se recharger.
+ *
+ * Pas de `skipWaiting()` : la nouvelle version du service worker ne prend
+ * effet que lorsque l'application est entièrement fermée, ce qui évite qu'un
+ * client charge un asset purgé entre-temps. (La mise à jour du **bundle**,
+ * elle, est forcée par `src/lib/update.js`.)
  *
  * Les requêtes vers d'autres origines (Google Fonts) ne sont pas mises en cache.
  */
 
-/** Nom du cache courant : hash du contenu du service worker. */
+/** Préfixe commun à tous les caches de l'application. */
 const CACHE_PREFIX = 'revisions-enfants-'
 
-const hashString = (str) => {
-    let h = 0x811c9dc5
-    for (let i = 0; i < str.length; i++) {
-        h ^= str.charCodeAt(i)
-        h = Math.imul(h, 0x01000193)
-    }
-    return (h >>> 0).toString(36)
-}
+/** Version de l'application (injectée au build). */
+const APP_VERSION = '__APP_VERSION__'
+
+/** Nom du cache courant : **un cache par release**. */
+const CACHE_NAME = `${CACHE_PREFIX}v${APP_VERSION}`
 
 /** Ressources statiques à conserver (favicon, manifeste…). */
 const STATIC_ASSETS = [
@@ -45,17 +52,6 @@ const STATIC_ASSETS = [
     '/icon-512.png',
     '/site.webmanifest',
 ]
-
-/** Calcule le nom du cache à partir du contenu de ce fichier. */
-const currentCacheName = async () => {
-    try {
-        const response = await fetch('/sw.js', { cache: 'no-cache' })
-        const source = await response.text()
-        return `${CACHE_PREFIX}${hashString(source)}`
-    } catch {
-        return `${CACHE_PREFIX}fallback`
-    }
-}
 
 /**
  * Met en cache la coquille applicative : le HTML courant et les assets
@@ -75,9 +71,8 @@ const precacheShell = async (cacheName) => {
 self.addEventListener('install', (event) => {
     event.waitUntil(
         (async () => {
-            const cacheName = await currentCacheName()
             try {
-                await precacheShell(cacheName)
+                await precacheShell(CACHE_NAME)
             } catch (err) {
                 // Un shell incomplet ne doit pas empêcher l'installation.
                 console.warn('Précache incomplet :', err)
@@ -89,10 +84,9 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
     event.waitUntil(
         (async () => {
-            const cacheName = await currentCacheName()
             const keys = await caches.keys()
             await Promise.all(
-                keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== cacheName).map((key) => caches.delete(key)),
+                keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME).map((key) => caches.delete(key)),
             )
             await self.clients.claim()
         })(),
@@ -106,13 +100,17 @@ self.addEventListener('fetch', (event) => {
     const url = new URL(request.url)
     if (url.origin !== self.location.origin) return
 
+    // `version.json` (version déployée) : jamais mis en cache, il sert
+    // précisément à savoir si l'app doit se recharger.
+    if (url.pathname === '/version.json') return
+
     // Navigation : réseau d'abord, index.html en secours (mode hors-ligne).
     if (request.mode === 'navigate') {
         event.respondWith(
             fetch(request)
                 .then((response) => {
                     const copy = response.clone()
-                    caches.open(currentCacheName()).then((cache) => cache.put('/index.html', copy))
+                    caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', copy))
                     return response
                 })
                 // `ignoreVary` : le serveur peut répondre `Vary: Accept-Encoding`,
@@ -129,7 +127,7 @@ self.addEventListener('fetch', (event) => {
                 .then((response) => {
                     if (response && response.ok && response.type === 'basic') {
                         const copy = response.clone()
-                        caches.open(currentCacheName()).then((cache) => cache.put(request, copy))
+                        caches.open(CACHE_NAME).then((cache) => cache.put(request, copy))
                     }
                     return response
                 })
