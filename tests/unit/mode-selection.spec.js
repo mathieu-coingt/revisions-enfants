@@ -39,6 +39,21 @@ describe('écran « Choisis ton niveau »', () => {
         }
     })
 
+    it('donne au « Mode personnalisé » une couleur distincte de celle des niveaux', () => {
+        for (const key of ['division', 'ruler', 'subs', 'add']) {
+            const wrapper = mountView(key)
+            const buttons = wrapper.findAll('button')
+            const custom = buttons.find(button => button.text().includes('Mode personnalisé'))
+            expect(custom.classes()).toContain('bg-purple-600')
+            for (const button of buttons.filter(b => b !== custom)) {
+                expect(button.classes()).not.toContain('bg-purple-600')
+            }
+            // Le niveau « Difficile » reste orange, il ne se confond plus avec le mode personnalisé.
+            const hard = buttons.find(button => button.text().includes('Difficile'))
+            if (hard) expect(hard.classes()).toContain('bg-amber-500')
+        }
+    })
+
     it('affiche le barème des trois niveaux du jeu des tables', () => {
         const wrapper = mountView('tables')
         const text = wrapper.text()
