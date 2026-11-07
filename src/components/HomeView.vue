@@ -9,11 +9,11 @@ import { openLevelChoice } from '../stores/app'
  * seul sur sa ligne et reste centré horizontalement (voir `lastOdd`).
  */
 const CARDS = [
+    { key: 'add', label: 'Additions posées', icon: 'plus', variant: 'sky', action: () => openLevelChoice('add') },
+    { key: 'subs', label: 'Soustractions posées', icon: 'minus', variant: 'warning', action: () => openLevelChoice('subs') },
+    { key: 'tables', label: 'Tables de multiplication', icon: 'table', variant: 'rose', action: () => openLevelChoice('tables') },
     { key: 'division', label: 'Divisions posées', icon: 'divide', variant: 'primary', action: () => openLevelChoice('division') },
     { key: 'ruler', label: 'Droites graduées', icon: 'ruler', variant: 'success', action: () => openLevelChoice('ruler') },
-    { key: 'subs', label: 'Soustractions posées', icon: 'minus', variant: 'warning', action: () => openLevelChoice('subs') },
-    { key: 'add', label: 'Additions posées', icon: 'plus', variant: 'sky', action: () => openLevelChoice('add') },
-    { key: 'tables', label: 'Tables de multiplication', icon: 'table', variant: 'rose', action: () => openLevelChoice('tables') },
 ]
 
 /** true pour la dernière carte quand le nombre total est impair. */
