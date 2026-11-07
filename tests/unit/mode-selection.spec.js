@@ -61,4 +61,12 @@ describe('écran « Choisis ton niveau »', () => {
         const wrapper = mountView('ruler')
         expect(wrapper.text()).toContain(EXERCISES.ruler.title)
     })
+
+    it('affiche le barème propre des additions posées', () => {
+        const text = mountView('add').text()
+        expect(text).toContain('Additions posées')
+        expect(text).toMatch(/Facile.*\+5 points/)
+        expect(text).toMatch(/Moyen.*\+10 points/)
+        expect(text).toMatch(/Difficile.*\+15 points/)
+    })
 })

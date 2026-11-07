@@ -37,6 +37,15 @@ describe('catalogue des exercices', () => {
         expect(section.options[1].children.options.map((o) => o.id)).toEqual(['2', '3', '4', '5', '6', '7', '8', '9'])
     })
 
+    it('propose les trois niveaux des additions posées et un mode personnalisé', () => {
+        const exercise = EXERCISES.add
+        expect(exercise.view).toBe('add')
+        expect(exercise.icon).toBe('plus')
+        expect(exercise.levels.map((l) => l.id)).toEqual(['facile', 'moyen', 'difficile'])
+        expect(typeof exercise.startLevel).toBe('function')
+        expect(exercise.custom.title).toBe('Créer ton addition')
+    })
+
     it('n’a pas de mode personnalisé pour le jeu des tables', () => {
         expect(EXERCISES.tables.custom).toBeUndefined()
     })

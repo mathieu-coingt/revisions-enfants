@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { POINTS_BY_LEVEL, pointsForLevel, pointsGain } from '../../src/lib/score'
+import { POINTS_BY_EXERCISE, POINTS_BY_LEVEL, pointsForLevel, pointsGain } from '../../src/lib/score'
 
 describe('barème des points', () => {
     it('attribue 10 points au CM1 et 15 points au CM2', () => {
@@ -31,6 +31,19 @@ describe('barème des points', () => {
             moyen: 15,
             difficile: 20,
         })
+    })
+
+    it('applique le barème propre aux additions posées (5 / 10 / 15)', () => {
+        expect(pointsForLevel('facile', 'add')).toBe(5)
+        expect(pointsForLevel('moyen', 'add')).toBe(10)
+        expect(pointsForLevel('difficile', 'add')).toBe(15)
+        expect(pointsForLevel('perso', 'add')).toBe(5)
+        expect(POINTS_BY_EXERCISE.add).toEqual({ facile: 5, moyen: 10, difficile: 15 })
+    })
+
+    it('garde le barème des tables quand l’exercice n’a pas de barème propre', () => {
+        expect(pointsForLevel('facile', 'tables')).toBe(10)
+        expect(pointsForLevel('cm2', 'division')).toBe(15)
     })
 
     it('annonce le gain de points', () => {
