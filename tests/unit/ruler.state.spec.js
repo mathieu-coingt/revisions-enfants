@@ -151,10 +151,64 @@ describe('droite graduée — mode « je connais la réponse »', () => {
     })
 })
 
+describe('droite graduée — comparaison sans arrondi', () => {
+    it('refuse une réponse directe qui n’est juste qu’une fois arrondie', () => {
+        // Réponse attendue : 9,8 → 9,82 et 9,77 arrondissaient à 9,8.
+        for (const wrong of ['9,82', '9,77']) {
+            ruler.start(CUSTOM)
+            ruler.toggleDirect()
+            for (const char of wrong) ruler.keyIn(char)
+            ruler.check()
+            expect(ruler.state.done).toBe(false)
+        }
+    })
+
+    it('accepte une réponse juste écrite avec des zéros en plus', () => {
+        ruler.toggleDirect()
+        for (const char of '9,80') ruler.keyIn(char)
+        ruler.check()
+        expect(ruler.state.done).toBe(true)
+    })
+
+    it('refuse une étape pas à pas qui n’est juste qu’une fois arrondie', () => {
+        for (const char of '10') ruler.keyIn(char)
+        ruler.check()
+        expect(ruler.state.steps[ruler.state.i].k).toBe('D')
+        // Distance attendue : 1 (10,4 − 9,4) → 1,04 ne doit pas passer.
+        for (const char of '1,04') ruler.keyIn(char)
+        ruler.check()
+        expect(ruler.state.msg.type).toBe('warn')
+        expect(ruler.state.steps[ruler.state.i].k).toBe('D')
+    })
+})
+
 describe('droite graduée — retour de la soustraction', () => {
     it('pré-remplit la distance', () => {
         ruler.resumeFromSubs()
         expect(ruler.state.entry).toBe('1')
         expect(appState.view).toBe('ruler')
+    })
+
+    it('pré-remplit une distance ≥ 1000 sans séparateur de milliers et la valide', () => {
+        // 1 000 → 3 000 en 10 intervalles : distance 2 000.
+        ruler.start({ d: 0, u: 1, s: 1000, N: 10, h: 200, a: 4, big: true })
+        for (const char of '10') ruler.keyIn(char)
+        ruler.check()
+        expect(ruler.state.steps[ruler.state.i].k).toBe('D')
+
+        ruler.resumeFromSubs()
+        expect(ruler.state.entry).toBe('2000')
+        ruler.check()
+        expect(ruler.state.msg.type).toBe('ok')
+        expect(ruler.state.steps[ruler.state.i].k).toBe('h')
+    })
+
+    it('accepte une saisie contenant un séparateur de milliers', () => {
+        ruler.start({ d: 0, u: 1, s: 1000, N: 10, h: 200, a: 4, big: true })
+        for (const char of '10') ruler.keyIn(char)
+        ruler.check()
+        ruler.state.entry = '2 000'
+        ruler.check()
+        expect(ruler.state.msg.type).toBe('ok')
     })
 })

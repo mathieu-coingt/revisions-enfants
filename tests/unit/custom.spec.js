@@ -71,6 +71,40 @@ describe('formulaire « mon exercice » — droite graduée', () => {
     })
 })
 
+describe('formulaire « mon exercice » — lecture stricte des nombres', () => {
+    it('ignore les séparateurs de milliers (espace, espace fine)', () => {
+        expect(validateDivision({ dividend: '5 321', divisor: '4' })).toBeNull()
+        expect(parseDivision({ dividend: '5 321', divisor: '4' })).toEqual({ dividend: 5321, divisor: 4 })
+        expect(parseSubs({ a: '12 345', b: '287' })).toEqual({ a: 12345, b: 287 })
+        expect(parseRuler({ deb: '1 000', fin: '3 000', n: '10', a: '4' })).toMatchObject({ s: 1000, h: 200 })
+    })
+
+    it('refuse les virgules et les caractères parasites au lieu de les tronquer', () => {
+        expect(validateDivision({ dividend: '12,5', divisor: '4' })).toContain('entiers')
+        expect(validateDivision({ dividend: '846abc', divisor: '4' })).toContain('entiers')
+        expect(validateSubs({ a: '5321', b: '28,7' })).toContain('entiers')
+        expect(validateSubs({ a: '53x21', b: '287' })).toContain('entiers')
+        expect(validateRuler({ deb: '12abc', fin: '13', n: '10', a: '5' })).toContain('nombres positifs')
+        expect(validateRuler({ deb: '9,4', fin: '10,4', n: '10,5', a: '4' })).toContain('entier entre 2 et 20')
+    })
+
+    it('refuse une droite négative (pas de touche « − » au pavé)', () => {
+        expect(validateRuler({ deb: '-5', fin: '5', n: '10', a: '3' })).toContain('nombres positifs')
+    })
+
+    it('refuse une droite dont les réponses ne tiennent pas au pavé (9 caractères)', () => {
+        expect(validateRuler({ deb: '1000000000', fin: '2000000000', n: '10', a: '5' })).toContain('trop grands')
+        expect(validateRuler({ deb: '123456,7', fin: '123457,7', n: '10', a: '5' })).toBeNull()
+        expect(validateRuler({ deb: '123456,789', fin: '123457,789', n: '10', a: '5' })).toContain('trop grands')
+    })
+
+    it('ouvre le pavé numérique sur téléphone pour tous les champs', () => {
+        for (const field of [...divisionFields, ...rulerFields, ...subsFields]) {
+            expect(field.inputmode).toMatch(/^(numeric|decimal)$/)
+        }
+    })
+})
+
 describe('formulaire « mon exercice » — champs vierges', () => {
     it('ne pré-remplit aucun champ', () => {
         for (const fields of [divisionFields, rulerFields, subsFields]) {

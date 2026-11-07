@@ -47,6 +47,32 @@ test.describe('soustraction posée', () => {
         await expect(scorePill(page)).toContainText('5')
     })
 
+    test('lit un nombre écrit avec un séparateur de milliers dans le formulaire', async ({ page }) => {
+        // « 5 321 » était lu 5 par parseInt : la soustraction devenait impossible.
+        await openHome(page)
+        await page.getByRole('button', { name: /Soustractions posées/ }).click()
+        await openCustomExercise(page, { a: '5 321', b: '287' })
+
+        for (const column of COLUMNS) {
+            if (column.need) {
+                await page.getByRole('button', { name: /ajoute 10/ }).click()
+            } else if (await page.getByRole('button', { name: /Oui, je peux/ }).count()) {
+                await page.getByRole('button', { name: /Oui, je peux/ }).click()
+            }
+            await typeAnswer(page, column.digit)
+            await validate(page)
+        }
+        await expect(instruction(page)).toContainText(/Vérification : 5\s034 \+ 287 = 5\s321/)
+    })
+
+    test('refuse un nombre à virgule dans le formulaire', async ({ page }) => {
+        await openHome(page)
+        await page.getByRole('button', { name: /Soustractions posées/ }).click()
+        await openCustomExercise(page, { a: '5321', b: '28,7' })
+
+        await expect(page.getByText(/nombres entiers/)).toBeVisible()
+    })
+
     test('permet de recommencer sans changer de niveau', async ({ page }) => {
         await page.getByRole('button', { name: /Recommencer/ }).click()
 

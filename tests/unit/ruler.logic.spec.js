@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { createRuler, buildSvg, buildInstruction, buildHint, formatRuler } from '../../src/exercises/ruler/logic'
+import { createRuler, buildSvg, buildInstruction, buildHint, formatRuler, boxWidth, boxFontSize } from '../../src/exercises/ruler/logic'
 
 /** Scénario déterministe : 9,4 → 10,4 avec 10 intervalles, flèche sur le trait n°4. */
 const CUSTOM = { d: 1, u: 10, s: 94, N: 10, h: 1, a: 4, big: false }
@@ -96,9 +96,18 @@ describe('buildSvg', () => {
             const ruler = createRuler()
             const svg = buildSvg(ruler)
             const x = (index) => 40 + index * (520 / ruler.K)
-            // les deux nombres affichés : un rectangle centré sur x(0) et x(K)
-            expect(svg).toContain(`<rect x="${x(0) - 32}" y="70"`)
-            expect(svg).toContain(`<rect x="${x(ruler.K) - 32}" y="70"`)
+            // les deux nombres affichés : un cadre (largeur selon le nombre) centré
+            // sur x(0) et x(K), ramené dans le dessin s'il déborde
+            const rects = [...svg.matchAll(/<rect x="([\d.]+)" y="70" width="([\d.]+)"/g)]
+                .map(([, rx, w]) => ({ left: Number(rx), w: Number(w) }))
+            expect(rects).toHaveLength(2)
+            rects.forEach(({ left, w }, k) => {
+                const cx = x(k === 0 ? 0 : ruler.K)
+                const expected = Math.min(Math.max(cx, w / 2 + 2), 620 - w / 2 - 2)
+                expect(left + w / 2).toBeCloseTo(expected)
+                expect(left).toBeGreaterThanOrEqual(0)
+                expect(left + w).toBeLessThanOrEqual(620)
+            })
             // la flèche : un trait vertical centré sur x(a), entre les deux
             expect(svg).toContain(`<line x1="${x(ruler.a)}" y1="56"`)
             expect(x(ruler.a)).toBeGreaterThan(x(0))
@@ -141,5 +150,17 @@ describe('buildInstruction / buildHint', () => {
             // ni la distance, ni la valeur d'un intervalle
             expect(buildHint(ruler)).not.toMatch(/\d/)
         }
+    })
+})
+
+describe('cadres des nombres (boxWidth / boxFontSize)', () => {
+    it('garde la police standard jusqu’à 6 chiffres et la réduit au-delà', () => {
+        expect(boxFontSize('999 999')).toBe(17)
+        expect(boxFontSize('1 000 000')).toBe(14)
+    })
+
+    it('élargit le cadre avec la longueur du nombre', () => {
+        expect(boxWidth('12')).toBeLessThan(boxWidth('12 345'))
+        expect(boxWidth('1 000 000', 14)).toBeLessThan(boxWidth('1 000 000', 17))
     })
 })
