@@ -7,6 +7,7 @@
 import * as division from './division/state'
 import * as ruler from './ruler/state'
 import * as subtraction from './subtraction/state'
+import * as addition from './addition/state'
 import * as tables from './tables/state'
 import {
     customFields as divisionFields,
@@ -23,6 +24,11 @@ import {
     parseCustom as parseSubs,
     validateCustom as validateSubs,
 } from './subtraction/custom'
+import {
+    customFields as addFields,
+    parseCustom as parseAdd,
+    validateCustom as validateAdd,
+} from './addition/custom'
 
 export const EXERCISES = {
     division: {
@@ -80,6 +86,27 @@ export const EXERCISES = {
             validate: validateSubs,
             parse: parseSubs,
             start: subtraction.startCustom,
+        },
+    },
+    add: {
+        view: 'add',
+        title: 'Additions posées',
+        icon: 'plus',
+        intro: 'Prêt à t’entraîner à poser des additions ?',
+        // Barème propre (cf. POINTS_BY_EXERCISE.add) : 5 / 10 / 15 points.
+        levels: [
+            { id: 'facile', label: 'Facile', hint: 'Dizaines uniquement', variant: 'success', hintClass: 'bg-emerald-700', icon: 'bars-1' },
+            { id: 'moyen', label: 'Moyen', hint: 'Centaines et milliers', variant: 'primary', hintClass: 'bg-indigo-700', icon: 'bars-2' },
+            { id: 'difficile', label: 'Difficile', hint: 'Jusqu’à 99 000', variant: 'warning', hintClass: 'bg-amber-700', icon: 'bars-3' },
+        ],
+        startLevel: addition.startLevel,
+        custom: {
+            title: 'Créer ton addition',
+            hint: 'Choisis tes nombres',
+            fields: addFields,
+            validate: validateAdd,
+            parse: parseAdd,
+            start: addition.startCustom,
         },
     },
     tables: {

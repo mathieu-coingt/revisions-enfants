@@ -1,7 +1,7 @@
 <script setup>
 /**
  * Écran générique de préparation d'un exercice : affiché avant chaque
- * exercice (division, droite graduée, soustraction, tables de multiplication).
+ * exercice (division, droite graduée, soustraction, addition, tables de multiplication).
  *
  * Le contenu vient du catalogue `src/exercises/registry.js` :
  * - `sections` : groupes de choix (ex. « toutes les tables » / « une table »)
@@ -146,7 +146,7 @@ const startCustom = (values) => {
                     <span class="text-sm px-2 py-0.5 rounded-lg opacity-80" :class="level.hintClass">{{ level.hint }}</span>
                     <span class="inline-flex items-center gap-1 text-sm font-bold px-2 py-0.5 rounded-lg bg-slate-800 text-amber-300">
                         <IconGlyph name="trophy" size-class="w-3.5 h-3.5" />
-                        +{{ pointsForLevel(level.id) }} points
+                        +{{ pointsForLevel(level.id, appState.target) }} points
                     </span>
                 </ActionButton>
             </div>

@@ -9,6 +9,7 @@ import IconGlyph from './components/IconGlyph.vue'
 import DivisionView from './exercises/division/DivisionView.vue'
 import RulerView from './exercises/ruler/RulerView.vue'
 import SubtractionView from './exercises/subtraction/SubtractionView.vue'
+import AdditionView from './exercises/addition/AdditionView.vue'
 import TablesView from './exercises/tables/TablesView.vue'
 import { appState, goTo, resetScore } from './stores/app'
 
@@ -48,6 +49,7 @@ watch(view, () => {
         <DivisionView v-else-if="view === 'division'" />
         <RulerView v-else-if="view === 'ruler'" />
         <SubtractionView v-else-if="view === 'subs'" />
+        <AdditionView v-else-if="view === 'add'" />
         <TablesView v-else-if="view === 'tables'" />
     </main>
 

@@ -12,6 +12,7 @@ const CARDS = [
     { key: 'division', label: 'Divisions posées', icon: 'divide', variant: 'primary', action: () => openLevelChoice('division') },
     { key: 'ruler', label: 'Droites graduées', icon: 'ruler', variant: 'success', action: () => openLevelChoice('ruler') },
     { key: 'subs', label: 'Soustractions posées', icon: 'minus', variant: 'warning', action: () => openLevelChoice('subs') },
+    { key: 'add', label: 'Additions posées', icon: 'plus', variant: 'sky', action: () => openLevelChoice('add') },
     { key: 'tables', label: 'Tables de multiplication', icon: 'table', variant: 'rose', action: () => openLevelChoice('tables') },
 ]
 

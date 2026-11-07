@@ -4,7 +4,7 @@
  * Toute modification de l'apparence d'un bouton se fait ici.
  */
 const props = defineProps({
-    /** primary | success | warning | danger | rose | soft-primary | soft-success | soft-warning | validate */
+    /** primary | success | warning | danger | rose | sky | soft-primary | soft-success | soft-warning | validate */
     variant: { type: String, default: 'primary' },
     /** xs (barre d'outils) | sm (pastille) | md (action) | lg (action principale) | card | home (CTA d'accueil) */
     size: { type: String, default: 'md' },
@@ -25,6 +25,8 @@ const VARIANTS = {
     // Rose vif : réservé aux CTA (tables de multiplication sur l'accueil,
     // « Encore une partie »). L'app garde « erreur = rose ».
     rose: 'bg-rose-500 hover:bg-rose-600 text-white',
+    // Bleu ciel : carte « Additions posées » de l'accueil.
+    sky: 'bg-sky-600 hover:bg-sky-700 text-white',
     neutral: 'bg-slate-200 hover:bg-slate-300 text-slate-900',
     'soft-primary': 'bg-indigo-100 hover:bg-indigo-200 text-indigo-700',
     'soft-success': 'bg-emerald-100 hover:bg-emerald-200 text-emerald-700',
