@@ -132,7 +132,7 @@ const startCustom = (values) => {
         <!-- Niveaux -->
         <div v-if="exercise.levels && exercise.levels.length">
             <h3 v-if="exercise.levelsTitle" class="text-lg font-bold text-slate-700 mb-3">{{ exercise.levelsTitle }}</h3>
-            <div class="grid grid-cols-1 gap-4 mb-2">
+            <div class="grid grid-cols-1 gap-4" data-testid="levels">
                 <ActionButton
                     v-for="level in exercise.levels"
                     :key="level.id"
@@ -152,8 +152,15 @@ const startCustom = (values) => {
             </div>
         </div>
 
-        <!-- Mode personnalisé (optionnel) -->
-        <div v-if="exercise.custom" class="grid grid-cols-1 gap-4 mb-2">
+        <!-- Mode personnalisé (optionnel) : même écart (gap-4 = mt-4) que
+             entre deux niveaux, et aucune marge basse (le padding de la carte
+             suffit). -->
+        <div
+            v-if="exercise.custom"
+            class="grid grid-cols-1"
+            :class="{ 'mt-4': exercise.levels && exercise.levels.length }"
+            data-testid="custom-level"
+        >
             <ActionButton variant="purple" size="tile" class="gap-3 flex-wrap" @click="customOpen = true">
                 <span class="inline-flex items-center gap-2">
                     <IconGlyph name="pencil" size-class="w-4 h-4" />
