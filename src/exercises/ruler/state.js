@@ -3,6 +3,8 @@ import { addScore, goTo } from '../../stores/app'
 import { fireConfetti } from '../../lib/confetti'
 import { pointsForLevel, pointsGain } from '../../lib/score'
 import { rnd } from '../../lib/random'
+import { matchesScaled } from '../../lib/number'
+import { MAX_ENTRY_LENGTH } from './custom'
 import { buildHint, buildInstruction, buildSvg, createRuler, formatRuler } from './logic'
 
 /**
@@ -77,7 +79,7 @@ export function keyIn(key) {
         if (state.entry && !state.entry.includes(',') && state.d > 0 && (state.direct || state.steps[state.i]?.k !== 'N')) {
             state.entry += ','
         }
-    } else if (state.entry.length < 9) {
+    } else if (state.entry.length < MAX_ENTRY_LENGTH) {
         state.entry += key
     }
 }
@@ -86,14 +88,16 @@ export function check() {
     if (state.done || !state.steps.length) return
 
     const current = state.steps[state.i]
-    const value = parseFloat(state.entry.replace(',', '.'))
+    // Les espaces (séparateur de milliers, U+202F) sont ignorés : sans cela,
+    // parseFloat('1 200') renverrait 1.
+    const value = parseFloat(state.entry.replace(/\s/g, '').replace(',', '.'))
     if (isNaN(value)) {
         state.msg = { type: 'bad', text: 'Écris un nombre !' }
         return
     }
 
     if (state.direct) {
-        if (Math.round(value * state.u) === state.s + state.a * state.h) {
+        if (matchesScaled(value, state.u, state.s + state.a * state.h)) {
             state.done = true
             // Félicitations : des confettis sautent pour la réussite.
             fireConfetti()
@@ -110,7 +114,8 @@ export function check() {
         return
     }
 
-    const correct = current.k === 'N' ? value === current.a : Math.round(value * state.u) === current.a
+    // Pas d'arrondi : 12,46 n'est pas 12,5 (seules les erreurs de flottants sont tolérées).
+    const correct = current.k === 'N' ? value === current.a : matchesScaled(value, state.u, current.a)
     if (!correct) {
         state.msg = {
             type: 'warn',
@@ -162,7 +167,8 @@ export function toggleDirect() {
 
 /** Retour de la soustraction : la distance est pré-remplie dans le cadre. */
 export function resumeFromSubs() {
-    state.entry = formatRuler(state.D, state.u, state.d)
+    // Saisie brute (sans séparateur de milliers), comme si l'enfant l'avait tapée au pavé.
+    state.entry = formatRuler(state.D, state.u, state.d).replace(/\s/g, '')
     goTo('ruler')
 }
 

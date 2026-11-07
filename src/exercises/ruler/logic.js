@@ -89,6 +89,19 @@ export function createRuler(custom = null, lv = null) {
     return ruler
 }
 
+/** Largeur du dessin de la droite (unités du viewBox). */
+const VIEW_WIDTH = 620
+
+/**
+ * Largeur d'un cadre de nombre (police Fredoka 17 px, gras) : chiffre ≈ 11 px,
+ * espace fine / virgule ≈ 5 px, plus une marge intérieure de 8 px de chaque côté.
+ */
+export const boxWidth = (text, fontSize = 17) =>
+    Math.round([...String(text)].reduce((sum, char) => sum + (/\d|\?/.test(char) ? 11 : 5), 0) * fontSize / 17) + 16
+
+/** Taille de police d'un cadre : réduite au-delà de 6 chiffres (cadres trop larges sinon). */
+export const boxFontSize = (text) => (String(text).replace(/\D/g, '').length > 6 ? 14 : 17)
+
 /** Trace SVG de la droite graduée. */
 export function buildSvg(ruler) {
     if (!ruler.steps.length) return ''
@@ -107,9 +120,15 @@ export function buildSvg(ruler) {
         svg += `<line x1="${x(i)}" y1="${big ? 122 : 128}" x2="${x(i)}" y2="${big ? 158 : 152}" stroke="currentColor" stroke-width="${big ? 4 : 3}"/>`
     }
 
-    const box = (cx, y, w, text, highlighted) =>
-        `<rect x="${cx - w / 2}" y="${y}" width="${w}" height="30" rx="3" fill="${highlighted ? '#fde68a' : 'none'}" stroke="currentColor" stroke-width="2"/>` +
-        `<text x="${cx}" y="${y + 21}" text-anchor="middle" font-size="17" font-weight="700" fill="${highlighted ? '#92400e' : 'currentColor'}">${text}</text>`
+    // Le cadre s'élargit avec le texte (« 1 000 000 » débordait d'un cadre fixe)
+    // et reste dans le dessin : on le décale vers l'intérieur au besoin.
+    const box = (cx, y, minW, text, highlighted) => {
+        const size = boxFontSize(text)
+        const w = Math.max(minW, boxWidth(text, size))
+        const c = Math.min(Math.max(cx, w / 2 + 2), VIEW_WIDTH - w / 2 - 2)
+        return `<rect x="${c - w / 2}" y="${y}" width="${w}" height="30" rx="3" fill="${highlighted ? '#fde68a' : 'none'}" stroke="currentColor" stroke-width="2"/>` +
+            `<text x="${c}" y="${y + 21}" text-anchor="middle" font-size="${size}" font-weight="700" fill="${highlighted ? '#92400e' : 'currentColor'}">${text}</text>`
+    }
 
     svg += box(x(0), 70, 64, rf(ruler.s))
     svg += box(x(K), 70, 64, rf(end))
@@ -129,7 +148,7 @@ export function buildSvg(ruler) {
         svg += `<circle cx="${x(current.i)}" cy="140" r="10" fill="none" stroke="#f59e0b" stroke-width="3"/>`
     }
 
-    return `<svg viewBox="0 0 620 180" class="w-full" font-family="Fredoka, sans-serif">${svg}</svg>`
+    return `<svg viewBox="0 0 ${VIEW_WIDTH} 180" class="w-full" font-family="Fredoka, sans-serif">${svg}</svg>`
 }
 
 /** Consigne correspondant à l'étape courante. */
