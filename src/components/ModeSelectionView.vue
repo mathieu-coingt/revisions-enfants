@@ -154,12 +154,12 @@ const startCustom = (values) => {
 
         <!-- Mode personnalisé (optionnel) -->
         <div v-if="exercise.custom" class="grid grid-cols-1 gap-4 mb-2">
-            <ActionButton variant="warning" size="tile" class="gap-3 flex-wrap" @click="customOpen = true">
+            <ActionButton variant="purple" size="tile" class="gap-3 flex-wrap" @click="customOpen = true">
                 <span class="inline-flex items-center gap-2">
                     <IconGlyph name="pencil" size-class="w-4 h-4" />
                     Mode personnalisé
                 </span>
-                <span class="text-sm bg-amber-700 px-2 py-0.5 rounded-lg opacity-80">{{ exercise.custom.hint }}</span>
+                <span class="text-sm bg-purple-800 px-2 py-0.5 rounded-lg opacity-80">{{ exercise.custom.hint }}</span>
                 <span class="inline-flex items-center gap-1 text-sm font-bold px-2 py-0.5 rounded-lg bg-slate-800 text-amber-300">
                     <IconGlyph name="trophy" size-class="w-3.5 h-3.5" />
                     +{{ pointsForLevel('perso') }} points

@@ -5,8 +5,9 @@ import IconGlyph from './IconGlyph.vue'
 /**
  * Barre d'outils standard d'un exercice :
  * « Nouvel exercice », « Mode personnalisé », puis une action secondaire.
- * Le bouton « Mode personnalisé » reprend le libellé et la couleur orange
- * (`warning`) de l'écran « Choisis ton niveau ».
+ * Le bouton « Mode personnalisé » reprend le libellé et la couleur violette
+ * (`purple`) de l'écran « Choisis ton niveau » — distincte de l'orange du
+ * niveau « Difficile ».
  *
  * L'action secondaire est « Recommencer » par défaut ; un exercice peut la
  * remplacer (ex. « Changer de niveau » pour le jeu de tables).
@@ -29,7 +30,7 @@ defineEmits(['new', 'custom', 'secondary'])
         <IconGlyph name="rotate-cw" size-class="w-3.5 h-3.5" />
         <span class="label-compact">{{ newLabel }}</span>
     </ActionButton>
-    <ActionButton v-if="showCustom" variant="warning" size="xs" @click="$emit('custom')">
+    <ActionButton v-if="showCustom" variant="purple" size="xs" @click="$emit('custom')">
         <IconGlyph name="pencil" size-class="w-3.5 h-3.5" />
         <span class="label-compact">Mode personnalisé</span>
     </ActionButton>

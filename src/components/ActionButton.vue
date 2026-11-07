@@ -27,6 +27,8 @@ const VARIANTS = {
     rose: 'bg-rose-500 hover:bg-rose-600 text-white',
     // Bleu ciel : carte « Additions posées » de l'accueil.
     sky: 'bg-sky-600 hover:bg-sky-700 text-white',
+    // Violet : réservé au « Mode personnalisé » (distinct des niveaux, dont « Difficile » en orange).
+    purple: 'bg-purple-600 hover:bg-purple-700 text-white',
     neutral: 'bg-slate-200 hover:bg-slate-300 text-slate-900',
     'soft-primary': 'bg-indigo-100 hover:bg-indigo-200 text-indigo-700',
     'soft-success': 'bg-emerald-100 hover:bg-emerald-200 text-emerald-700',
