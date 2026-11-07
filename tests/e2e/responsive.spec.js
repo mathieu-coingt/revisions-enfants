@@ -219,4 +219,29 @@ test.describe('mise en page', () => {
         // donc au centre de l’écran.
         expect(Math.round(box.x + box.width / 2)).toBeCloseTo(720, 0)
     })
+
+    test('espace régulièrement les niveaux et le mode personnalisé, sans marge basse', async ({ page }) => {
+        await page.setViewportSize({ width: 1440, height: 900 })
+        await openHome(page)
+        await openExercise(page, /Additions posées/)
+
+        const buttons = page.locator('[data-testid="levels"] button, [data-testid="custom-level"] button')
+        await expect(buttons).toHaveCount(4)
+        const boxes = []
+        for (let i = 0; i < 4; i++) boxes.push(await buttons.nth(i).boundingBox())
+
+        // Même écart entre deux niveaux et entre « Difficile » et « Mode personnalisé ».
+        const gaps = boxes.slice(1).map((b, i) => Math.round(b.y - (boxes[i].y + boxes[i].height)))
+        expect(new Set(gaps).size).toBe(1)
+
+        // Pas de marge sous le dernier bouton : il touche le bas du contenu de la carte.
+        const last = boxes[3]
+        const cardContentBottom = await page.evaluate(() => {
+            const card = document.querySelector('[data-testid="custom-level"]').parentElement
+            const style = getComputedStyle(card)
+            const rect = card.getBoundingClientRect()
+            return rect.bottom - parseFloat(style.paddingBottom) - parseFloat(style.borderBottomWidth)
+        })
+        expect(Math.round(cardContentBottom - (last.y + last.height))).toBe(0)
+    })
 })
