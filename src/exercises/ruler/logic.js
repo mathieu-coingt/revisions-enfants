@@ -10,19 +10,60 @@ import { rnd } from '../../lib/random'
 export const formatRuler = (value, u, d) =>
     formatNum(value / u, value % u === 0 ? 0 : d)
 
+/** Niveaux de la droite graduée. */
+export const RULER_LEVELS = ['facile', 'moyen', 'difficile']
+
+/** Plus grand nombre affiché sur une droite, tous niveaux confondus. */
+export const RULER_MAX = 99000
+
+const pick = (list) => list[rnd(0, list.length - 1)]
+
+/**
+ * Tire les paramètres d'une droite (`d` décimales, unité `u`, début `s`,
+ * `N` intervalles de valeur `h` ; `s` et `h` sont exprimés en 1/u) :
+ * - Facile : nombres entiers, entre 0 et 100 ;
+ * - Moyen : nombres entiers, entre 0 et 1 000 ;
+ * - Difficile : nombres à virgule (1 ou 2 décimales), jusqu'à 99 000.
+ */
+export function drawRuler(level) {
+    const N = pick([2, 4, 5, 10])
+    if (level === 'facile') {
+        const h = pick(N === 10 ? [1, 2, 5, 10] : [1, 2, 5, 10, 20])
+        const D = N * h
+        const s = 10 * rnd(0, Math.floor((100 - D) / 10))
+        return { d: 0, u: 1, h, N, s }
+    }
+    if (level === 'moyen') {
+        const h = pick(N === 10 ? [10, 20, 25, 50, 100] : [10, 20, 25, 50, 100, 200])
+        const D = N * h
+        // Au moins un nombre au-delà de 100 : sinon ce serait le niveau facile.
+        const minS = Math.max(0, Math.ceil((101 - D) / 50))
+        const s = 50 * rnd(minS, Math.floor((1000 - D) / 50))
+        return { d: 0, u: 1, h, N, s }
+    }
+    // Difficile : nombres décimaux, partie entière petite, moyenne ou grande.
+    const d = rnd(1, 2)
+    const u = Math.pow(10, d)
+    const h = d === 1 ? pick([1, 2, 5]) : pick([1, 5, 25, 50])
+    const D = N * h
+    const whole = pick([rnd(1, 99), rnd(100, 999), rnd(1000, RULER_MAX - 1)])
+    const s = Math.min(whole * u + rnd(0, u - 1), RULER_MAX * u - D)
+    return { d, u, h, N, s }
+}
+
 /**
  * Crée un scénario de droite graduée.
- * `custom` : { d, u, s, N, h, a, big } pour un exercice personnalisé.
- * `lv` : niveau imposé ('cm1' | 'cm2') ; sinon tiré au hasard.
+ * `custom` : { d, u, s, N, h, a } pour un exercice personnalisé.
+ * `lv` : niveau imposé ('facile' | 'moyen' | 'difficile') ; sinon tiré au hasard.
  */
 export function createRuler(custom = null, lv = null) {
     const ruler = {
         u: 10, d: 1, s: 0, N: 5, h: 1, D: 0, a: 1, b: 0, K: 5,
         steps: [], i: 0, entry: '', done: false, log: [], msg: null, hint: false,
-        lv: 'cm1', direct: false, custom: false,
+        lv: 'facile', direct: false, custom: false,
     }
 
-    ruler.lv = custom ? (custom.big ? 'cm2' : 'cm1') : (lv || (Math.random() < 0.5 ? 'cm1' : 'cm2'))
+    ruler.lv = custom ? 'perso' : (RULER_LEVELS.includes(lv) ? lv : RULER_LEVELS[rnd(0, 2)])
 
     if (custom) {
         ruler.d = custom.d
@@ -30,28 +71,8 @@ export function createRuler(custom = null, lv = null) {
         ruler.s = custom.s
         ruler.N = custom.N
         ruler.h = custom.h
-    } else if (ruler.lv === 'cm1') {
-        // CM1 : uniquement des nombres entiers (les décimales sont réservées
-        // au niveau CM2).
-        ruler.d = 0
-        ruler.u = 1
-        ruler.h = [10, 50, 100, 250, 500, 1000, 5000, 10000][rnd(0, 7)]
-        ruler.N = [2, 4, 5, 10][rnd(0, 3)]
-        ruler.s = Math.random() < 0.3 ? 0 : rnd(1, 90) * (ruler.h >= 1000 ? 1000 : 10)
-    } else if (Math.random() < 0.5) {
-        // CM2 : nombres décimaux.
-        ruler.d = rnd(1, 2)
-        ruler.u = Math.pow(10, ruler.d)
-        ruler.h = ruler.d === 1 ? [1, 5][rnd(0, 1)] : [1, 5, 25, 50][rnd(0, 3)]
-        ruler.N = [2, 4, 5, 10][rnd(0, 3)]
-        ruler.s = ruler.d === 1 ? rnd(12, 95) : rnd(100, 900)
     } else {
-        ruler.d = 0
-        ruler.u = 1
-        ruler.h = [100, 250, 500, 1000, 2000, 5000, 10000, 20000, 100000][rnd(0, 8)]
-        ruler.N = [2, 4, 5, 6, 10][rnd(0, 4)]
-        const unit = ruler.h >= 1000 ? 1000 : 50
-        ruler.s = Math.random() < 0.3 ? 0 : rnd(1, 40) * unit
+        Object.assign(ruler, drawRuler(ruler.lv))
     }
 
     // Les deux nombres affichés sont toujours aux extrémités de la droite

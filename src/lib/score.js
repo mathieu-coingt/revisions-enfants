@@ -1,17 +1,14 @@
 /**
  * Barème des points : nombre de points gagnés quand un exercice est réussi.
- * - CM1 : 10 points
- * - CM2 : 15 points
- * - « Mon exercice » (badge « Perso ») : 5 points
- * - Jeu des tables de multiplication : Facile 10 / Moyen 15 / Difficile 20
+ * Tous les exercices ont 3 niveaux : Facile / Moyen / Difficile.
+ * - Barème par défaut (tables de multiplication) : 10 / 15 / 20
+ * - « Mode personnalisé » (badge « Perso ») : 5 points
  *
- * Un exercice peut avoir son propre barème (`POINTS_BY_EXERCISE`) : les
- * additions posées utilisent les mêmes noms de niveaux que les tables, mais
- * rapportent Facile 5 / Moyen 10 / Difficile 15.
+ * Un exercice peut avoir son propre barème (`POINTS_BY_EXERCISE`) :
+ * - additions, soustractions, droites graduées : 5 / 10 / 15
+ * - divisions : 10 / 15 / 20
  */
 export const POINTS_BY_LEVEL = {
-    cm1: 10,
-    cm2: 15,
     perso: 5,
     facile: 10,
     moyen: 15,
@@ -21,10 +18,13 @@ export const POINTS_BY_LEVEL = {
 /** Barèmes propres à un exercice (clé = `appState.target`). */
 export const POINTS_BY_EXERCISE = {
     add: { facile: 5, moyen: 10, difficile: 15 },
+    subs: { facile: 5, moyen: 10, difficile: 15 },
+    ruler: { facile: 5, moyen: 10, difficile: 15 },
+    division: { facile: 10, moyen: 15, difficile: 20 },
 }
 
 /**
- * Points gagnés pour un niveau donné ('cm1' | 'cm2' | 'perso' | 'facile'…).
+ * Points gagnés pour un niveau donné ('facile' | 'moyen' | 'difficile' | 'perso').
  * `exercise` (optionnel) sélectionne le barème propre à l'exercice.
  */
 export const pointsForLevel = (level, exercise) =>

@@ -17,6 +17,7 @@ import { appState } from '../../stores/app'
 import { useKeypad } from '../../lib/useKeypad'
 import { useViewportWidth } from '../../lib/useViewport'
 import { computeCellWidth, availablePaperWidth } from '../../lib/paper'
+import { levelBadge } from '../../lib/levels'
 import * as subtraction from '../subtraction/state'
 import * as division from '../division/state'
 import * as ruler from '../ruler/state'
@@ -39,7 +40,7 @@ const viewportWidth = useViewportWidth()
 
 const paper = computed(() => subtraction.paper())
 const instruction = computed(() => subtraction.instruction())
-const badge = computed(() => (Sb.custom && !Sb.ret ? 'Perso' : (Sb.lv === 'cm1' ? 'CM1' : 'CM2')))
+const badge = computed(() => levelBadge(Sb.lv, Sb.custom && !Sb.ret))
 
 const cellWidth = computed(() => {
     const available = availablePaperWidth(viewportWidth.value)

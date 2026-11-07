@@ -18,6 +18,7 @@ import { appState } from '../../stores/app'
 import { useKeypad } from '../../lib/useKeypad'
 import { useViewportWidth } from '../../lib/useViewport'
 import { computeCellWidth, availablePaperWidth } from '../../lib/paper'
+import { levelBadge } from '../../lib/levels'
 import * as division from '../division/state'
 import * as subtraction from '../subtraction/state'
 import { customFields, parseCustom, validateCustom } from '../division/custom'
@@ -50,8 +51,7 @@ const cellWidth = computed(() => {
 })
 
 const instruction = computed(() => division.instruction())
-const LEVEL_LABEL = { cm1: 'CM1', cm2: 'CM2', custom: 'Perso' }
-const badge = computed(() => LEVEL_LABEL[G.mode] || 'CM1')
+const badge = computed(() => levelBadge(G.mode, G.mode === 'custom'))
 const quotientChars = computed(() => G.quotient.split(''))
 
 /** Cases de saisie (phase « reste » : un chiffre par case, de droite à gauche). */

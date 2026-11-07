@@ -37,8 +37,9 @@ export const EXERCISES = {
         icon: 'divide',
         intro: 'Prêt à t’entraîner à poser des divisions comme un champion ?',
         levels: [
-            { id: 'cm1', label: 'Niveau CM1', hint: 'Diviseur à 1 chiffre', variant: 'success', hintClass: 'bg-emerald-700' },
-            { id: 'cm2', label: 'Niveau CM2', hint: 'Diviseur à 2 chiffres', variant: 'primary', hintClass: 'bg-indigo-700' },
+            { id: 'facile', label: 'Facile', hint: 'Jusqu’aux centaines, diviseur à 1 chiffre', variant: 'success', hintClass: 'bg-emerald-700', icon: 'bars-1' },
+            { id: 'moyen', label: 'Moyen', hint: 'Jusqu’aux milliers, diviseur à 2 chiffres', variant: 'primary', hintClass: 'bg-indigo-700', icon: 'bars-2' },
+            { id: 'difficile', label: 'Difficile', hint: 'Jusqu’à 99 000, diviseur à 3 chiffres', variant: 'warning', hintClass: 'bg-amber-700', icon: 'bars-3' },
         ],
         startLevel: division.startLevel,
         custom: {
@@ -56,8 +57,9 @@ export const EXERCISES = {
         icon: 'ruler',
         intro: 'Prêt à t’entraîner à lire une droite graduée ?',
         levels: [
-            { id: 'cm1', label: 'Niveau CM1', hint: 'Petites graduations', variant: 'success', hintClass: 'bg-emerald-700' },
-            { id: 'cm2', label: 'Niveau CM2', hint: 'Grandes graduations', variant: 'primary', hintClass: 'bg-indigo-700' },
+            { id: 'facile', label: 'Facile', hint: 'De 0 à 100, sans virgule', variant: 'success', hintClass: 'bg-emerald-700', icon: 'bars-1' },
+            { id: 'moyen', label: 'Moyen', hint: 'De 0 à 1 000, sans virgule', variant: 'primary', hintClass: 'bg-indigo-700', icon: 'bars-2' },
+            { id: 'difficile', label: 'Difficile', hint: 'Avec des nombres à virgule', variant: 'warning', hintClass: 'bg-amber-700', icon: 'bars-3' },
         ],
         startLevel: ruler.startLevel,
         custom: {
@@ -75,8 +77,9 @@ export const EXERCISES = {
         icon: 'minus',
         intro: 'Prêt à t’entraîner à poser des soustractions ?',
         levels: [
-            { id: 'cm1', label: 'Niveau CM1', hint: 'Nombres à 4 chiffres', variant: 'success', hintClass: 'bg-emerald-700' },
-            { id: 'cm2', label: 'Niveau CM2', hint: 'Nombres à 5 ou 6 chiffres', variant: 'primary', hintClass: 'bg-indigo-700' },
+            { id: 'facile', label: 'Facile', hint: 'Dizaines uniquement', variant: 'success', hintClass: 'bg-emerald-700', icon: 'bars-1' },
+            { id: 'moyen', label: 'Moyen', hint: 'Centaines et milliers', variant: 'primary', hintClass: 'bg-indigo-700', icon: 'bars-2' },
+            { id: 'difficile', label: 'Difficile', hint: 'Jusqu’à 99 000', variant: 'warning', hintClass: 'bg-amber-700', icon: 'bars-3' },
         ],
         startLevel: subtraction.startLevel,
         custom: {

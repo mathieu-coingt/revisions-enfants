@@ -17,6 +17,7 @@ import { appState } from '../../stores/app'
 import { useKeypad } from '../../lib/useKeypad'
 import { useViewportWidth } from '../../lib/useViewport'
 import { computeCellWidth, availablePaperWidth } from '../../lib/paper'
+import { levelBadge } from '../../lib/levels'
 import * as addition from './state'
 import { customFields, parseCustom, validateCustom } from './custom'
 
@@ -29,15 +30,13 @@ const METHOD_STEPS = [
     'Passe à la colonne de gauche, jusqu’à la dernière.',
 ]
 
-const BADGES = { facile: 'Facile', moyen: 'Moyen', difficile: 'Difficile' }
-
 const Ad = addition.state
 const customOpen = ref(false)
 const viewportWidth = useViewportWidth()
 
 const paper = computed(() => addition.paper())
 const instruction = computed(() => addition.instruction())
-const badge = computed(() => (Ad.custom ? 'Perso' : BADGES[Ad.lv]))
+const badge = computed(() => levelBadge(Ad.lv, Ad.custom))
 
 const cellWidth = computed(() => {
     const available = availablePaperWidth(viewportWidth.value)

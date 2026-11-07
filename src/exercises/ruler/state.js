@@ -5,7 +5,7 @@ import { pointsForLevel, pointsGain } from '../../lib/score'
 import { rnd } from '../../lib/random'
 import { matchesScaled } from '../../lib/number'
 import { MAX_ENTRY_LENGTH } from './custom'
-import { buildHint, buildInstruction, buildSvg, createRuler, formatRuler } from './logic'
+import { RULER_LEVELS, buildHint, buildInstruction, buildSvg, createRuler, formatRuler } from './logic'
 
 /**
  * État de l'exercice « droite graduée » + actions.
@@ -27,9 +27,9 @@ export function start(custom = null) {
     Object.assign(state, next)
 }
 
-/** Démarre un exercice de niveau 'cm1' | 'cm2' (choisi à l'écran des niveaux). */
+/** Démarre un exercice de niveau 'facile' | 'moyen' | 'difficile' (choisi à l'écran des niveaux). */
 export function startLevel(level) {
-    sessionLv = level
+    sessionLv = RULER_LEVELS.includes(level) ? level : 'facile'
     start()
 }
 
@@ -50,7 +50,6 @@ export function newRuler() {
             N: state.N,
             h: state.h,
             a: rnd(1, state.N - 1),
-            big: state.lv === 'cm2',
         })
         return
     }
@@ -68,7 +67,7 @@ export function restart() {
 
 /* ---------- Interactions ---------- */
 
-/** Niveau retenu pour le barème des points ('cm1' | 'cm2' | 'perso'). */
+/** Niveau retenu pour le barème des points ('facile' | 'moyen' | 'difficile' | 'perso'). */
 const scoreLevel = () => (state.custom ? 'perso' : state.lv)
 
 export function keyIn(key) {
@@ -101,7 +100,7 @@ export function check() {
             state.done = true
             // Félicitations : des confettis sautent pour la réussite.
             fireConfetti()
-            const points = pointsForLevel(scoreLevel())
+            const points = pointsForLevel(scoreLevel(), 'ruler')
             addScore(points)
             state.log.push('Réponse trouvée directement')
             state.entry = ''
@@ -144,7 +143,7 @@ export function check() {
         state.done = true
         // Félicitations : des confettis sautent pour la réussite.
         fireConfetti()
-        const points = pointsForLevel(scoreLevel())
+        const points = pointsForLevel(scoreLevel(), 'ruler')
         addScore(points)
         state.msg = { type: 'ok', icon: 'trophy', text: `Tu as trouvé le bon nombre ! ${pointsGain(points)}` }
     }

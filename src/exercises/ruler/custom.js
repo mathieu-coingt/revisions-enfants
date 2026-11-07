@@ -67,7 +67,7 @@ export const validateCustom = (values) => {
 
 /** Transforme le formulaire en paramètres de droite graduée. */
 export const parseCustom = (values) => {
-    const { decimals, unit, start, end, distance, intervals, arrow } = readValues(values)
+    const { decimals, unit, start, distance, intervals, arrow } = readValues(values)
 
     return {
         d: decimals,
@@ -76,6 +76,5 @@ export const parseCustom = (values) => {
         N: intervals,
         h: distance / intervals,
         a: arrow,
-        big: decimals > 1 || end >= 100000,
     }
 }

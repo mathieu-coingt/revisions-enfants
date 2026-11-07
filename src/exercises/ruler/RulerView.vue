@@ -13,6 +13,7 @@ import MethodBox from '../../components/MethodBox.vue'
 import FormModal from '../../components/FormModal.vue'
 import { appState } from '../../stores/app'
 import { useKeypad } from '../../lib/useKeypad'
+import { levelBadge } from '../../lib/levels'
 import * as ruler from '../ruler/state'
 import * as subtraction from '../subtraction/state'
 import { customFields, parseCustom, validateCustom } from '../ruler/custom'
@@ -33,7 +34,7 @@ const customOpen = ref(false)
 
 const svg = computed(() => ruler.svg())
 const instruction = computed(() => ruler.instruction())
-const badge = computed(() => (Rl.custom ? 'Perso' : (Rl.lv === 'cm1' ? 'CM1' : 'CM2')))
+const badge = computed(() => levelBadge(Rl.lv, Rl.custom))
 const keys = computed(() => ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', ',', '⌫'].filter(key => key !== ',' || Rl.d))
 const logHtml = computed(() => (Rl.log.length
     ? Rl.log.map(line => `<div>${line}</div>`).join('')

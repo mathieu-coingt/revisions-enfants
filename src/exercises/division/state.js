@@ -19,7 +19,7 @@ export const state = reactive({
     si: 0,
     phase: 'q',
     quotient: '',
-    mode: 'cm1',
+    mode: 'facile',
     done: false,
     scored: false,
     hint: false,
@@ -29,18 +29,29 @@ export const state = reactive({
 
 /* ---------- Démarrage ---------- */
 
-/** Démarre un exercice de niveau 'cm1' | 'cm2' (choisi à l'écran des niveaux). */
+/**
+ * Niveaux de difficulté (bornes incluses) :
+ * - Facile : dividende jusqu'aux centaines, diviseur à 1 chiffre ;
+ * - Moyen : dividende jusqu'aux milliers, diviseur à 2 chiffres ;
+ * - Difficile : dividende jusqu'à 99 000, diviseur à 3 chiffres.
+ */
+export const LEVELS = {
+    facile: { dividend: [100, 999], divisor: [2, 9] },
+    moyen: { dividend: [1000, 9999], divisor: [11, 99] },
+    difficile: { dividend: [10000, 99000], divisor: [101, 999] },
+}
+
+/** Tire une division du niveau demandé. */
+export function drawDivision(level) {
+    const { dividend, divisor } = LEVELS[level] || LEVELS.facile
+    return { dividend: rnd(dividend[0], dividend[1]), divisor: rnd(divisor[0], divisor[1]) }
+}
+
+/** Démarre un exercice de niveau 'facile' | 'moyen' | 'difficile' (choisi à l'écran des niveaux). */
 export function startLevel(mode) {
-    let dividend
-    let divisor
-    if (mode === 'cm1') {
-        divisor = rnd(2, 9)
-        dividend = rnd(100, 9999)
-    } else {
-        divisor = rnd(11, 98)
-        dividend = rnd(1000, 99999)
-    }
-    initDivision(dividend, divisor, mode)
+    const level = LEVELS[mode] ? mode : 'facile'
+    const { dividend, divisor } = drawDivision(level)
+    initDivision(dividend, divisor, level)
 }
 
 /** Démarre un exercice « mon exercice » (nombres choisis par l'enfant). */
@@ -64,7 +75,7 @@ export function initDivision(dividend, divisor, mode = state.mode) {
 
 /**
  * Nouvelle division : on reste sur le niveau choisi au départ.
- * - CM1 / CM2 : on rejoue le même niveau.
+ * - Facile / Moyen / Difficile : on rejoue le même niveau.
  * - Perso : on garde la « forme » du calcul personnalisé (même nombre de
  *   chiffres pour le dividende et le diviseur).
  */
@@ -88,7 +99,7 @@ export const restartDivision = () => initDivision(state.dividend, state.divisor,
 
 const setMsg = (type, text) => { state.msg = { type, text } }
 
-/** Niveau retenu pour le barème des points ('cm1' | 'cm2' | 'perso'). */
+/** Niveau retenu pour le barème des points ('facile' | 'moyen' | 'difficile' | 'perso'). */
 const scoreLevel = () => (state.mode === 'custom' ? 'perso' : state.mode)
 
 function advance(phase, msg) {
@@ -101,7 +112,7 @@ function advance(phase, msg) {
         // Félicitations : des confettis sautent pour la réussite.
         fireConfetti()
         if (!state.scored) {
-            const points = pointsForLevel(scoreLevel())
+            const points = pointsForLevel(scoreLevel(), 'division')
             addScore(points)
             state.scored = true
             state.msg = { type: 'ok', icon: 'trophy', text: `${msg} ${pointsGain(points)}` }

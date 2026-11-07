@@ -10,7 +10,8 @@ import { buildColumns, buildInstruction, buildPaper, columnPhase } from './logic
  * L'état vit dans le module pour survivre aux changements de vue.
  */
 export const state = reactive({
-    lv: 'cm1',
+    /** 'facile' | 'moyen' | 'difficile' */
+    lv: 'facile',
     a: 0,
     b: 0,
     L: 0,
@@ -29,46 +30,46 @@ export const state = reactive({
     ret: null,
 })
 
+/**
+ * Bornes de chaque niveau (mêmes niveaux que les additions posées) :
+ * - facile    : nombres à 2 chiffres (dizaines uniquement), sans retenue
+ * - moyen     : centaines et milliers (≤ 9 999), au moins 1 retenue
+ * - difficile : jusqu'à 99 000, au moins 2 retenues
+ */
+export const LEVELS = {
+    facile: { a: [20, 99], b: [10, 98], borrows: 0, exact: true },
+    moyen: { a: [1000, 9999], b: [100, 9998], borrows: 1 },
+    difficile: { a: [10000, 99000], b: [1000, 98999], borrows: 2 },
+}
+
+/** Nombre de colonnes où il faut emprunter (retenue). */
+const borrowsCount = (cols) => cols.filter(column => column.need).length
+
+/** Tire une soustraction du niveau demandé (b < a, nombre de retenues voulu). */
+export function drawSubtraction(level) {
+    const bounds = LEVELS[level] || LEVELS.facile
+    for (let guard = 0; guard < 1000; guard++) {
+        const a = rnd(bounds.a[0], bounds.a[1])
+        const b = rnd(bounds.b[0], Math.min(bounds.b[1], a - 1))
+        const borrows = borrowsCount(buildColumns(a, b, 0))
+        if (bounds.exact ? borrows === bounds.borrows : borrows >= bounds.borrows) return { a, b }
+    }
+    return { a: bounds.a[1], b: bounds.b[0] }
+}
+
 /* ---------- Démarrage ---------- */
 
-/**
- * Niveau retenu pour la session : tiré UNE seule fois (à la première
- * ouverture de l'exercice) puis jamais changé, pour que « Nouvelle
- * soustraction » reste au même niveau.
- */
-let sessionLv = null
+/** Niveau de la session : « Nouvelle soustraction » le rejoue. */
+let sessionLv = 'facile'
 
 export function start(custom = null) {
     state.dp = (custom && custom.dp) || 0
     state.ret = null
     state.custom = !!custom
-    if (custom) {
-        state.lv = String(custom.a).length <= 4 ? 'cm1' : 'cm2'
-    } else {
-        if (!sessionLv) sessionLv = Math.random() < 0.5 ? 'cm1' : 'cm2'
-        state.lv = sessionLv
-    }
+    state.lv = sessionLv
 
-    let a
-    let b
-    let cols
-
-    if (custom) {
-        a = custom.a
-        b = custom.b
-        cols = buildColumns(a, b, state.dp)
-    } else {
-        do {
-            if (state.lv === 'cm1') {
-                a = rnd(1000, 9999)
-                b = rnd(100, a - 1)
-            } else {
-                a = rnd(10000, 999999)
-                b = rnd(1000, a - 1)
-            }
-            cols = buildColumns(a, b, state.dp)
-        } while (cols.filter(column => column.need).length < (state.lv === 'cm1' ? 1 : 2))
-    }
+    const { a, b } = custom || drawSubtraction(sessionLv)
+    const cols = buildColumns(a, b, state.dp)
 
     Object.assign(state, {
         a, b, cols,
@@ -84,9 +85,9 @@ export function start(custom = null) {
     state.ph = columnPhase(state.cols, 0)
 }
 
-/** Démarre un exercice de niveau 'cm1' | 'cm2' (choisi à l'écran des niveaux). */
+/** Démarre une soustraction de niveau 'facile' | 'moyen' | 'difficile'. */
 export function startLevel(level) {
-    sessionLv = level
+    sessionLv = LEVELS[level] ? level : 'facile'
     start()
 }
 
@@ -182,8 +183,8 @@ export function check() {
             // Exercice ouvert depuis un autre exercice : aucun point, aucun gain annoncé.
             state.msg = { type: 'ok', text: 'La soustraction est terminée !' }
         } else {
-            // Niveau retenu pour le barème des points ('cm1' | 'cm2' | 'perso').
-            const points = pointsForLevel(state.custom ? 'perso' : state.lv)
+            // Niveau retenu pour le barème des points ('facile' | 'moyen' | 'difficile' | 'perso').
+            const points = pointsForLevel(state.custom ? 'perso' : state.lv, 'subs')
             addScore(points)
             state.msg = { type: 'ok', icon: 'trophy', text: `La soustraction est terminée ! ${pointsGain(points)}` }
         }
