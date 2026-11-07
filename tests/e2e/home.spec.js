@@ -11,6 +11,19 @@ test.describe('accueil', () => {
         await expect(page.getByRole('button', { name: /Soustractions posées/ })).toBeVisible()
     })
 
+    test('présente les exercices dans l’ordre voulu', async ({ page }) => {
+        await openHome(page)
+
+        const cards = page.locator('main .grid').getByRole('button')
+        await expect(cards).toHaveText([
+            /Additions posées/,
+            /Soustractions posées/,
+            /Tables de multiplication/,
+            /Divisions posées/,
+            /Droites graduées/,
+        ])
+    })
+
     test('démarre avec zéro point', async ({ page }) => {
         await openHome(page)
         await expect(scorePill(page)).toContainText('0')
