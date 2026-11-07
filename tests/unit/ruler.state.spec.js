@@ -3,7 +3,7 @@ import * as ruler from '../../src/exercises/ruler/state'
 import { appState } from '../../src/stores/app'
 
 /** 9,4 → 10,4, 10 intervalles, flèche sur le trait n°4. */
-const CUSTOM = { d: 1, u: 10, s: 94, N: 10, h: 1, a: 4, big: false }
+const CUSTOM = { d: 1, u: 10, s: 94, N: 10, h: 1, a: 4 }
 
 /** Répond à toutes les étapes de la droite courante (valeurs calculées). */
 const solveRuler = () => {
@@ -104,22 +104,26 @@ describe('droite graduée — validation pas à pas', () => {
 })
 
 describe('droite graduée — barème des points', () => {
-    it('gagne 10 points en CM1', () => {
-        ruler.startLevel('cm1')
+    it.each([
+        ['facile', 5],
+        ['moyen', 10],
+        ['difficile', 15],
+    ])('gagne les points du niveau %s', (level, points) => {
+        ruler.startLevel(level)
         solveRuler()
 
         expect(ruler.state.done).toBe(true)
-        expect(appState.score).toBe(10)
-        expect(ruler.state.msg.text).toContain('+10 points')
+        expect(ruler.state.lv).toBe(level)
+        expect(appState.score).toBe(points)
+        expect(ruler.state.msg.text).toContain(`+${points} points`)
     })
 
-    it('gagne 15 points en CM2', () => {
-        ruler.startLevel('cm2')
-        solveRuler()
-
-        expect(ruler.state.done).toBe(true)
-        expect(appState.score).toBe(15)
-        expect(ruler.state.msg.text).toContain('+15 points')
+    it('rejoue le niveau choisi à chaque nouvelle droite', () => {
+        ruler.startLevel('moyen')
+        for (let i = 0; i < 20; i++) {
+            ruler.newRuler()
+            expect(ruler.state.lv).toBe('moyen')
+        }
     })
 
     it('gagne 5 points en mode personnalisé', () => {
@@ -191,7 +195,7 @@ describe('droite graduée — retour de la soustraction', () => {
 
     it('pré-remplit une distance ≥ 1000 sans séparateur de milliers et la valide', () => {
         // 1 000 → 3 000 en 10 intervalles : distance 2 000.
-        ruler.start({ d: 0, u: 1, s: 1000, N: 10, h: 200, a: 4, big: true })
+        ruler.start({ d: 0, u: 1, s: 1000, N: 10, h: 200, a: 4 })
         for (const char of '10') ruler.keyIn(char)
         ruler.check()
         expect(ruler.state.steps[ruler.state.i].k).toBe('D')
@@ -204,7 +208,7 @@ describe('droite graduée — retour de la soustraction', () => {
     })
 
     it('accepte une saisie contenant un séparateur de milliers', () => {
-        ruler.start({ d: 0, u: 1, s: 1000, N: 10, h: 200, a: 4, big: true })
+        ruler.start({ d: 0, u: 1, s: 1000, N: 10, h: 200, a: 4 })
         for (const char of '10') ruler.keyIn(char)
         ruler.check()
         ruler.state.entry = '2 000'

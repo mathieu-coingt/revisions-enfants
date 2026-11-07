@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest'
-import { createRuler, buildSvg, buildInstruction, buildHint, formatRuler, boxWidth, boxFontSize } from '../../src/exercises/ruler/logic'
+import { RULER_LEVELS, RULER_MAX, createRuler, buildSvg, buildInstruction, buildHint, formatRuler, boxWidth, boxFontSize } from '../../src/exercises/ruler/logic'
 
 /** Scénario déterministe : 9,4 → 10,4 avec 10 intervalles, flèche sur le trait n°4. */
-const CUSTOM = { d: 1, u: 10, s: 94, N: 10, h: 1, a: 4, big: false }
+const CUSTOM = { d: 1, u: 10, s: 94, N: 10, h: 1, a: 4 }
 
 describe('createRuler', () => {
     it('reproduit fidèlement un scénario personnalisé', () => {
@@ -49,25 +49,55 @@ describe('createRuler', () => {
         }
     })
 
-    it('n’utilise jamais de décimales en CM1', () => {
-        for (let i = 0; i < 200; i++) {
-            const ruler = createRuler(null, 'cm1')
+    const bounds = (ruler) => ({
+        start: ruler.s / ruler.u,
+        end: (ruler.s + ruler.K * ruler.h) / ruler.u,
+    })
+
+    it('reste entre 0 et 100, sans virgule, au niveau Facile', () => {
+        for (let i = 0; i < 300; i++) {
+            const ruler = createRuler(null, 'facile')
+            expect(ruler.lv).toBe('facile')
             expect(ruler.d).toBe(0)
             expect(ruler.u).toBe(1)
-            // un pas entier : les graduations restent des nombres entiers
             expect(Number.isInteger(ruler.h)).toBe(true)
-            expect(Number.isInteger(ruler.s)).toBe(true)
+            const { start, end } = bounds(ruler)
+            expect(start).toBeGreaterThanOrEqual(0)
+            expect(end).toBeLessThanOrEqual(100)
+        }
+    })
+
+    it('reste entre 0 et 1 000, sans virgule, au niveau Moyen', () => {
+        for (let i = 0; i < 300; i++) {
+            const ruler = createRuler(null, 'moyen')
+            expect(ruler.lv).toBe('moyen')
+            expect(ruler.d).toBe(0)
+            expect(Number.isInteger(ruler.h)).toBe(true)
+            const { start, end } = bounds(ruler)
+            expect(start).toBeGreaterThanOrEqual(0)
+            expect(end).toBeLessThanOrEqual(1000)
             expect(formatRuler(ruler.s, ruler.u, ruler.d)).not.toContain(',')
         }
     })
 
-    it('propose des décimales en CM2', () => {
-        let decimals = 0
-        for (let i = 0; i < 200; i++) {
-            const ruler = createRuler(null, 'cm2')
-            if (ruler.d > 0) decimals++
+    it('propose des décimales jusqu’à 99 000 au niveau Difficile', () => {
+        for (let i = 0; i < 300; i++) {
+            const ruler = createRuler(null, 'difficile')
+            expect(ruler.lv).toBe('difficile')
+            expect(ruler.d).toBeGreaterThan(0)
+            const { start, end } = bounds(ruler)
+            expect(start).toBeGreaterThanOrEqual(0)
+            expect(end).toBeLessThanOrEqual(RULER_MAX)
         }
-        expect(decimals).toBeGreaterThan(0)
+    })
+
+    it('ne dépasse jamais 99 000', () => {
+        for (const level of RULER_LEVELS) {
+            for (let i = 0; i < 200; i++) {
+                const ruler = createRuler(null, level)
+                expect((ruler.s + ruler.K * ruler.h) / ruler.u).toBeLessThanOrEqual(99000)
+            }
+        }
     })
 })
 

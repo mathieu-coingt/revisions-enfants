@@ -39,8 +39,10 @@ test.describe('accueil', () => {
         await page.getByRole('button', { name: /Divisions posées/ }).click()
 
         await expect(page.getByRole('heading', { name: 'Choisis ton niveau' })).toBeVisible()
-        await expect(page.getByRole('button', { name: /Niveau CM1/ })).toBeVisible()
-        await expect(page.getByRole('button', { name: /Niveau CM2/ })).toBeVisible()
+        for (const level of [/Facile/, /Moyen/, /Difficile/]) {
+            await expect(page.getByRole('button', { name: level })).toBeVisible()
+        }
+        await expect(page.getByText(/CM1|CM2/)).toHaveCount(0)
         await expect(page.getByRole('button', { name: /Mode personnalisé/ })).toBeVisible()
     })
 
@@ -48,8 +50,9 @@ test.describe('accueil', () => {
         await openHome(page)
         await page.getByRole('button', { name: /Divisions posées/ }).click()
 
-        await expect(page.getByRole('button', { name: /Niveau CM1/ })).toContainText('+10 points')
-        await expect(page.getByRole('button', { name: /Niveau CM2/ })).toContainText('+15 points')
+        await expect(page.getByRole('button', { name: /Facile/ })).toContainText('+10 points')
+        await expect(page.getByRole('button', { name: /Moyen/ })).toContainText('+15 points')
+        await expect(page.getByRole('button', { name: /Difficile/ })).toContainText('+20 points')
         await expect(page.getByRole('button', { name: /Mode personnalisé/ })).toContainText('+5 points')
     })
 
@@ -153,5 +156,24 @@ test.describe('PWA', () => {
         await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', '/site.webmanifest')
         await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute('href', '/apple-touch-icon.png')
         await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveAttribute('href', '/favicon.svg')
+    })
+
+    test('affiche le barème Facile / Moyen / Difficile de chaque exercice posé', async ({ page }) => {
+        const scales = [
+            [/Additions posées/, [5, 10, 15]],
+            [/Soustractions posées/, [5, 10, 15]],
+            [/Divisions posées/, [10, 15, 20]],
+            [/Droites graduées/, [5, 10, 15]],
+        ]
+        for (const [exercise, points] of scales) {
+            await openHome(page)
+            await openExercise(page, exercise)
+            const levels = page.getByTestId('levels').getByRole('button')
+            await expect(levels).toHaveCount(3)
+            for (const [i, label] of ['Facile', 'Moyen', 'Difficile'].entries()) {
+                await expect(levels.nth(i)).toContainText(label)
+                await expect(levels.nth(i)).toContainText(`+${points[i]} points`)
+            }
+        }
     })
 })

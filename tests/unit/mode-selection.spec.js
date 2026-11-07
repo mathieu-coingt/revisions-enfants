@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils'
 import ModeSelectionView from '../../src/components/ModeSelectionView.vue'
 import { appState } from '../../src/stores/app'
 import { EXERCISES } from '../../src/exercises/registry'
-import { POINTS_BY_LEVEL } from '../../src/lib/score'
+import { POINTS_BY_EXERCISE, POINTS_BY_LEVEL } from '../../src/lib/score'
 
 const mountView = (target = 'division') => {
     appState.target = target
@@ -20,8 +20,10 @@ describe('écran « Choisis ton niveau »', () => {
     it('affiche le score gagnable pour chaque niveau', () => {
         const wrapper = mountView('division')
         const text = wrapper.text()
-        expect(text).toContain(`+${POINTS_BY_LEVEL.cm1} points`)
-        expect(text).toContain(`+${POINTS_BY_LEVEL.cm2} points`)
+        expect(text).toContain('+10 points')
+        expect(text).toContain('+15 points')
+        expect(text).toContain('+20 points')
+        expect(text).not.toMatch(/CM1|CM2/)
     })
 
     it('affiche le score gagnable du mode personnalisé', () => {
@@ -29,13 +31,14 @@ describe('écran « Choisis ton niveau »', () => {
         expect(wrapper.text()).toContain(`+${POINTS_BY_LEVEL.perso} points`)
     })
 
-    it('affiche les mêmes barèmes pour les trois exercices posés', () => {
-        for (const key of ['division', 'ruler', 'subs']) {
+    it('affiche le barème propre à chaque exercice posé', () => {
+        for (const key of ['division', 'ruler', 'subs', 'add']) {
             const wrapper = mountView(key)
-            const text = wrapper.text()
-            expect(text).toContain(`+${POINTS_BY_LEVEL.cm1} points`)
-            expect(text).toContain(`+${POINTS_BY_LEVEL.cm2} points`)
-            expect(text).toContain(`+${POINTS_BY_LEVEL.perso} points`)
+            const levels = wrapper.find('[data-testid="levels"]').findAll('button')
+            expect(levels.map((b) => b.text())).toEqual(
+                ['facile', 'moyen', 'difficile'].map((id) => expect.stringContaining(`+${POINTS_BY_EXERCISE[key][id]} points`)),
+            )
+            expect(wrapper.text()).toContain(`+${POINTS_BY_LEVEL.perso} points`)
         }
     })
 

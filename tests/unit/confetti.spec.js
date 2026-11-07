@@ -53,7 +53,7 @@ beforeEach(() => {
 
 describe('confettis — division', () => {
     beforeEach(() => {
-        division.initDivision(846, 4, 'cm1')
+        division.initDivision(846, 4, 'facile')
     })
 
     it('ne lance rien pendant la résolution', () => {
@@ -71,7 +71,7 @@ describe('confettis — division', () => {
 
 describe('confettis — droite graduée', () => {
     beforeEach(() => {
-        ruler.startLevel('cm1')
+        ruler.startLevel('facile')
     })
 
     it('déclenche une salve quand la droite est résolue', () => {

@@ -111,22 +111,18 @@ describe('soustraction — saisie du résultat', () => {
 })
 
 describe('soustraction — barème des points', () => {
-    it('gagne 10 points en CM1', () => {
-        subtraction.startLevel('cm1')
+    it.each([
+        ['facile', 5],
+        ['moyen', 10],
+        ['difficile', 15],
+    ])('gagne les points du niveau %s', (level, points) => {
+        subtraction.startLevel(level)
         solveSubtraction()
 
         expect(subtraction.state.done).toBe(true)
-        expect(appState.score).toBe(10)
-        expect(subtraction.state.msg.text).toContain('+10 points')
-    })
-
-    it('gagne 15 points en CM2', () => {
-        subtraction.startLevel('cm2')
-        solveSubtraction()
-
-        expect(subtraction.state.done).toBe(true)
-        expect(appState.score).toBe(15)
-        expect(subtraction.state.msg.text).toContain('+15 points')
+        expect(subtraction.state.lv).toBe(level)
+        expect(appState.score).toBe(points)
+        expect(subtraction.state.msg.text).toContain(`+${points} points`)
     })
 
     it('gagne 5 points en mode personnalisé', () => {
@@ -155,5 +151,49 @@ describe('soustraction — ouverte depuis un autre exercice', () => {
         }
         expect(subtraction.state.done).toBe(true)
         expect(appState.score).toBe(0)
+    })
+})
+
+describe('soustraction — niveaux', () => {
+    it('ne pose que des dizaines, sans retenue, au niveau Facile', () => {
+        for (let i = 0; i < 200; i++) {
+            const { a, b } = subtraction.drawSubtraction('facile')
+            expect(a).toBeGreaterThanOrEqual(10)
+            expect(a).toBeLessThanOrEqual(99)
+            expect(b).toBeGreaterThanOrEqual(10)
+            expect(b).toBeLessThan(a)
+            expect(a % 10).toBeGreaterThanOrEqual(b % 10)
+        }
+    })
+
+    it('pose des centaines et des milliers (jusqu’à 9 999) au niveau Moyen', () => {
+        for (let i = 0; i < 200; i++) {
+            const { a, b } = subtraction.drawSubtraction('moyen')
+            expect(a).toBeGreaterThanOrEqual(1000)
+            expect(a).toBeLessThanOrEqual(9999)
+            expect(b).toBeGreaterThanOrEqual(100)
+            expect(b).toBeLessThan(a)
+        }
+    })
+
+    it('va jusqu’à 99 000 au niveau Difficile', () => {
+        for (let i = 0; i < 200; i++) {
+            const { a, b } = subtraction.drawSubtraction('difficile')
+            expect(a).toBeGreaterThanOrEqual(10000)
+            expect(a).toBeLessThanOrEqual(99000)
+            expect(b).toBeLessThan(a)
+        }
+    })
+
+    it('rejoue le niveau choisi à chaque nouvelle soustraction', () => {
+        subtraction.startLevel('difficile')
+        subtraction.newSubtraction()
+        expect(subtraction.state.lv).toBe('difficile')
+        expect(subtraction.state.a).toBeGreaterThanOrEqual(10000)
+    })
+
+    it('démarre au niveau Facile pour un niveau inconnu', () => {
+        subtraction.startLevel('cm2')
+        expect(subtraction.state.lv).toBe('facile')
     })
 })

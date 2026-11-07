@@ -2,9 +2,9 @@ import { describe, it, expect } from 'vitest'
 import { POINTS_BY_EXERCISE, POINTS_BY_LEVEL, pointsForLevel, pointsGain } from '../../src/lib/score'
 
 describe('barème des points', () => {
-    it('attribue 10 points au CM1 et 15 points au CM2', () => {
-        expect(pointsForLevel('cm1')).toBe(10)
-        expect(pointsForLevel('cm2')).toBe(15)
+    it('n’a plus de niveaux CM1 / CM2', () => {
+        expect(POINTS_BY_LEVEL).not.toHaveProperty('cm1')
+        expect(POINTS_BY_LEVEL).not.toHaveProperty('cm2')
     })
 
     it('attribue 5 points au mode personnalisé', () => {
@@ -24,8 +24,6 @@ describe('barème des points', () => {
 
     it('expose le barème', () => {
         expect(POINTS_BY_LEVEL).toEqual({
-            cm1: 10,
-            cm2: 15,
             perso: 5,
             facile: 10,
             moyen: 15,
@@ -41,9 +39,20 @@ describe('barème des points', () => {
         expect(POINTS_BY_EXERCISE.add).toEqual({ facile: 5, moyen: 10, difficile: 15 })
     })
 
+    it.each([
+        ['subs', [5, 10, 15]],
+        ['ruler', [5, 10, 15]],
+        ['division', [10, 15, 20]],
+    ])('applique le barème propre à l’exercice %s', (exercise, [easy, medium, hard]) => {
+        expect(pointsForLevel('facile', exercise)).toBe(easy)
+        expect(pointsForLevel('moyen', exercise)).toBe(medium)
+        expect(pointsForLevel('difficile', exercise)).toBe(hard)
+        expect(pointsForLevel('perso', exercise)).toBe(5)
+    })
+
     it('garde le barème des tables quand l’exercice n’a pas de barème propre', () => {
         expect(pointsForLevel('facile', 'tables')).toBe(10)
-        expect(pointsForLevel('cm2', 'division')).toBe(15)
+        expect(pointsForLevel('difficile', 'tables')).toBe(20)
     })
 
     it('annonce le gain de points', () => {

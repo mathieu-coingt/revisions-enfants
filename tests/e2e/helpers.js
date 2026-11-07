@@ -20,8 +20,8 @@ export async function openExercise(page, name) {
     await page.getByRole('heading', { name: 'Choisis ton niveau' }).waitFor()
 }
 
-/** Choisit un niveau sur l’écran « Choisis ton niveau » (CM1 par défaut). */
-export async function chooseLevel(page, level = /Niveau CM1/) {
+/** Choisit un niveau sur l’écran « Choisis ton niveau » (Facile par défaut). */
+export async function chooseLevel(page, level = /Facile/) {
     await page.getByRole('button', { name: level }).click()
 }
 

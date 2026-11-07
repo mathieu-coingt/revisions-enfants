@@ -16,10 +16,11 @@ describe('catalogue des exercices', () => {
         expect(new Set(titles).size).toBe(titles.length)
     })
 
-    it('propose les deux niveaux CM1 / CM2 pour chaque exercice posé', () => {
-        for (const key of ['division', 'ruler', 'subs']) {
+    it('propose les niveaux Facile / Moyen / Difficile pour chaque exercice posé', () => {
+        for (const key of ['division', 'ruler', 'subs', 'add']) {
             const exercise = EXERCISES[key]
-            expect(exercise.levels.map((l) => l.id)).toEqual(['cm1', 'cm2'])
+            expect(exercise.levels.map((l) => l.id)).toEqual(['facile', 'moyen', 'difficile'])
+            expect(exercise.levels.map((l) => l.label)).toEqual(['Facile', 'Moyen', 'Difficile'])
             expect(typeof exercise.startLevel).toBe('function')
         }
     })

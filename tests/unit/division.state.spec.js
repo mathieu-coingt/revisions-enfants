@@ -14,7 +14,7 @@ const solveDivision = () => {
 
 beforeEach(() => {
     appState.score = 0
-    division.initDivision(846, 4, 'cm1')
+    division.initDivision(846, 4, 'facile')
 })
 
 describe('division — démarrage', () => {
@@ -42,19 +42,43 @@ describe('division — démarrage', () => {
         expect(String(division.state.divisor).length).toBe(1)
     })
 
-    it('rejoue le niveau CM1 (diviseur à un chiffre)', () => {
-        division.initDivision(846, 4, 'cm1')
-        division.newDivision()
-        expect(division.state.mode).toBe('cm1')
-        expect(division.state.divisor).toBeLessThan(10)
+    it('rejoue le niveau Facile (jusqu’aux centaines, diviseur à un chiffre)', () => {
+        division.initDivision(846, 4, 'facile')
+        for (let i = 0; i < 50; i++) {
+            division.newDivision()
+            expect(division.state.mode).toBe('facile')
+            expect(division.state.dividend).toBeGreaterThanOrEqual(100)
+            expect(division.state.dividend).toBeLessThanOrEqual(999)
+            expect(division.state.divisor).toBeGreaterThanOrEqual(2)
+            expect(division.state.divisor).toBeLessThanOrEqual(9)
+        }
     })
 
-    it('rejoue le niveau CM2 (diviseur à deux chiffres)', () => {
-        division.initDivision(8464, 23, 'cm2')
-        division.newDivision()
-        expect(division.state.mode).toBe('cm2')
-        expect(division.state.divisor).toBeGreaterThanOrEqual(11)
-        expect(division.state.divisor).toBeLessThan(99)
+    it('rejoue le niveau Moyen (jusqu’aux milliers, diviseur à deux chiffres)', () => {
+        division.initDivision(8464, 23, 'moyen')
+        for (let i = 0; i < 50; i++) {
+            division.newDivision()
+            expect(division.state.mode).toBe('moyen')
+            expect(division.state.dividend).toBeGreaterThanOrEqual(1000)
+            expect(division.state.dividend).toBeLessThanOrEqual(9999)
+            expect(String(division.state.divisor)).toHaveLength(2)
+        }
+    })
+
+    it('rejoue le niveau Difficile (jusqu’à 99 000, diviseur à trois chiffres)', () => {
+        division.initDivision(84640, 230, 'difficile')
+        for (let i = 0; i < 50; i++) {
+            division.newDivision()
+            expect(division.state.mode).toBe('difficile')
+            expect(division.state.dividend).toBeGreaterThanOrEqual(10000)
+            expect(division.state.dividend).toBeLessThanOrEqual(99000)
+            expect(String(division.state.divisor)).toHaveLength(3)
+        }
+    })
+
+    it('démarre au niveau Facile pour un niveau inconnu', () => {
+        division.startLevel('cm1')
+        expect(division.state.mode).toBe('facile')
     })
 })
 
@@ -121,20 +145,16 @@ describe('division — saisie et validation', () => {
 })
 
 describe('division — barème des points', () => {
-    it('gagne 10 points en CM1', () => {
-        division.initDivision(846, 4, 'cm1')
+    it.each([
+        ['facile', 10],
+        ['moyen', 15],
+        ['difficile', 20],
+    ])('gagne les points du niveau %s', (level, points) => {
+        division.initDivision(846, 4, level)
         solveDivision()
 
-        expect(appState.score).toBe(10)
-        expect(division.state.msg.text).toContain('+10 points')
-    })
-
-    it('gagne 15 points en CM2', () => {
-        division.initDivision(846, 4, 'cm2')
-        solveDivision()
-
-        expect(appState.score).toBe(15)
-        expect(division.state.msg.text).toContain('+15 points')
+        expect(appState.score).toBe(points)
+        expect(division.state.msg.text).toContain(`+${points} points`)
     })
 
     it('gagne 5 points en mode personnalisé', () => {
