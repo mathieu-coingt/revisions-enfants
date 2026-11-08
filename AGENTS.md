@@ -31,7 +31,7 @@ tests/e2e/            playwright (chromium) — parcours réels dans le navigate
 
 - **Prérequis E2E** : `npx playwright install chromium` (une seule fois). Le serveur de test est lancé par Playwright (`npm run dev` sur :8000, `reuseExistingServer` hors CI) → ne pas lancer `dev` en parallèle.
 - Configs : `vitest.config.js` (include `tests/unit/**/*.spec.js`, env jsdom) et `playwright.config.js` (baseURL `http://localhost:8000`, `testDir: tests/e2e`).
-- **État actuel** : 303 tests unitaires + 81 E2E, tous verts (`npm test` ≈ 50 s).
+- **État actuel** : 306 tests unitaires + 83 E2E, tous verts (`npm test` ≈ 50 s).
 - **Écrire un test unitaire** : importer la fonction pure (`logic.js`) ou le module d'état (`state.js`) et appeler les actions exportées — aucun montage de composant requis. Pour un composant, utiliser `@vue/test-utils` (`mount`) et `global.stubs: { teleport: true }` pour `FormModal` / `ConfirmModal` (ils passent par `ModalShell`).
 - **Écrire un test E2E** : passer par `tests/e2e/helpers.js` (`openHome`, `openExercise`, `chooseLevel`, `openCustomExercise`, `validate`, `typeAnswer`, `scorePill`, `homeButton`, `instruction`, `feedback`). On pilote l'UI par les libellés visibles ; la consigne et le message de retour se ciblent via `data-testid="instruction"` / `data-testid="feedback"` — **ne pas** utiliser `getByText(/Compare/)` seul : le mot apparaît aussi dans la pastille d'étape et l'encadré méthode → *strict mode violation*.
 - Le séparateur de milliers est une **espace fine insécable** (U+202F) : matcher `/5\s034/`, pas `/5034/`.
@@ -60,6 +60,7 @@ src/
   lib/score.js            POINTS_BY_LEVEL + POINTS_BY_EXERCISE + pointsForLevel() + pointsGain() — barème des points
   lib/confetti.js         confettiState { burst } + fireConfetti() — compteur réactif des félicitations
   lib/version.js          APP_VERSION (version de package.json, affichée en pied de page)
+  lib/leaveGuard.js       guardExerciseLeave() + isInExercise() — confirmation `beforeunload` en plein exercice
   lib/pwa.js              registerServiceWorker() (service worker, prod uniquement)
   lib/theme.js            THEME_KEY + themeState + initTheme() + toggleTheme() — thème clair/sombre
   stores/app.js           appState { view, target, score } + goTo() + addScore() + openLevelChoice() + resetScore()
@@ -168,6 +169,7 @@ Composants generics : `ActionButton`, `ActionBar`, `ExerciseToolbar`, `ExerciseC
 - Favicons générés par script : `node scripts/generate-favicons.mjs` (rasterisation via Chromium/Playwright + assemblage du `.ico`) → ne pas éditer les PNG à la main.
 - En Playwright MCP, la page peut servir une **réponse en cache** : forcer `cache-control: no-cache` avant de conclure.
 - **Serveur périmé sur le port 8000** : Playwright réutilise le serveur déjà en écoute (`reuseExistingServer`) ; un vieux `vite preview` (qui sert `dist/`, pas les sources) fait alors échouer **tous** les E2E avec des timeouts. Avant de conclure à un bug : `lsof -nP -iTCP:8000 -sTCP:LISTEN` puis tuer le processus. Même piège côté navigateur : un **service worker** enregistré lors d'une visite en mode preview sert l'ancien bundle (vider les caches + `unregister()`).
+- **Refresh en plein exercice = confirmation du navigateur** : `guardExerciseLeave(() => appState.view)` (`src/lib/leaveGuard.js`, branché dans `src/main.js`) pose un `beforeunload` qui appelle `preventDefault()` + `returnValue = ''` quand la vue est un exercice (`division|ruler|subs|add|tables`, `EXERCISE_VIEWS`) ; accueil et choix du niveau rechargent librement. Le texte de la boîte n'est pas personnalisable. Confirmer le rechargement perd quand même la progression (l'état vit en mémoire). **E2E** (`tests/e2e/leave-guard.spec.js`) : `page.reload()` reste bloqué si la boîte est refusée → déclencher `location.reload()` depuis la page (`page.evaluate`) et écouter `page.on('dialog')`.
 - **Animation `.bounce`** : classes utilitaires dans `src/styles/main.css` (`@keyframes bounce-in` + `.bounce`), avec un garde `prefers-reduced-motion` → elle sert au retour visuel d'une bonne réponse aux tables.
 - **Confettis — `canvas-confetti` et `prefers-reduced-motion`** : l'option `disableForReducedMotion: true` de `confetti.create()` coupe les confettis si l'utilisateur a demandé moins d'animations (réglage système) → ne pas la retirer. Le `z-index` CSS du canvas (`z-[45]`) prime sur le `zIndex` de la lib (100, non appliqué à un canvas utilisateur) : le laisser passer sous les modales.
 - **E2E — « Passer » vs `ThemeToggle`** : l'`aria-label` du basculeur de thème (« Passer en mode sombre ») contient le mot « Passer » → le bouton « Passer » des tables se cible **exactement** : `getByRole('button', { name: 'Passer', exact: true })`, sinon *strict mode violation*.
@@ -196,12 +198,13 @@ src/lib/update.js                  contrôle de version (recharge l'app si le se
 
 ## Release & version
 
-- La version vit dans `package.json` (`"version": "1.6.0"`) et est affichée discrètement **en bas au centre** de la page par `AppVersion.vue` (→ `src/lib/version.js`, import nommé de `package.json` → seul le numéro est embarqué dans le bundle).
+- La version vit dans `package.json` (`"version": "1.7.0"`) et est affichée discrètement **en bas au centre** de la page par `AppVersion.vue` (→ `src/lib/version.js`, import nommé de `package.json` → seul le numéro est embarqué dans le bundle).
 - Cycle de release : `npm version patch|minor|major --no-git-tag-version` (met à jour `package.json` + `package-lock.json`) → commit `chore(release): v<version>` → `git tag -a v<version> -m "…"` → `git push --follow-tags` (le push déclenche le déploiement Vercel). `--no-git-tag-version` évite le commit automatique de npm, dont le message n'est pas au format Conventional Commits.
 - Penser à vérifier `npm test` + `npm run build` avant de bumper.
 
 ## Git & mémoire projet
 
+- Release **v1.7.0** (2026-11-08) : **un refresh en plein exercice demande confirmation** (`beforeunload`, `src/lib/leaveGuard.js`) ; accueil et choix du niveau non concernés ; 3 tests unitaires + 2 E2E — **306 tests unitaires + 83 E2E**.
 - Release **v1.6.0** (2026-11-08) : exercice « additions posées » (3 niveaux 5/10/15 points, `POINTS_BY_EXERCISE`, variante `sky`) ; accueil réordonné (additions, soustractions, tables, divisions, droites graduées) ; « Mode personnalisé » en violet (`purple`, il se confondait avec le niveau « Difficile » orange) ; **niveaux CM1/CM2 remplacés par Facile / Moyen / Difficile** (soustraction 5/10/15, division 10/15/20, droite graduée 5/10/15) ; barre d'outils unifiée « Nouvelle … » · « Recommencer » · « Changer de niveau » (plus de « Mode personnalisé » dans les exercices) ; logo « Révisions » cliquable → accueil — **303 tests unitaires + 81 E2E**.
 - Release **v1.5.4** (2026-10-25) : **la PWA se met à jour sans redémarrage manuel** — `watchForUpdate()` (`src/lib/update.js`) écoute `visibilitychange` et revérifie `/version.json` quand l'app redevient visible ; le contrôle n'a lieu **que sur la vue `home`** (et la condition est revérifiée après le fetch) → jamais de rechargement en plein exercice, qui ferait perdre la saisie ; intervalle minimal de 60 s. 4 commits (`fix(pwa)`, `test`, `docs`, `chore(release)`) — **229 tests unitaires + 64 E2E**.
 - Release **v1.5.3** (2026-10-25) : le **numéro de version est centré** dans le pied de page (`justify-center` au lieu de `justify-start`) → au centre de l'écran (la colonne de lecture est centrée elle aussi) ; 1 test E2E (centrage). 4 commits (`fix(ui)`, `test`, `docs`, `chore(release)`) — **223 tests unitaires + 64 E2E**.

@@ -1,6 +1,6 @@
 # Révisions
 
-Site statique de révisions de mathématiques pour les élèves de **CM1 / CM2** : division posée, lecture d'une droite graduée et soustraction posée.
+Site statique de révisions de mathématiques pour les élèves de **CM1 / CM2** : addition, soustraction et division posées, droite graduée et tables de multiplication.
 
 Application **100 % client-side** (SPA **Vue 3 + Vite 8 + Tailwind v4**) : aucun back-end, toutes les données (score) restent dans le `localStorage` du navigateur.
 
@@ -8,18 +8,23 @@ Démo : [revisions-enfants.vercel.app](https://revisions-enfants.vercel.app)
 
 ## Fonctionnalités
 
-| Exercice | Niveaux | Description |
-| --- | --- | --- |
-| **Divisions posées** | CM1 (diviseur à 1 chiffre), CM2 (diviseur à 2 chiffres) | Calcul posé guidé, étape par étape, avec report des restes |
-| **Droites graduées** | CM1 (entiers, petites graduations), CM2 (décimales, grandes graduations) | Lecture d'une graduation repérée par une flèche |
-| **Soustractions posées** | CM1 (4 chiffres), CM2 (5 ou 6 chiffres) | Soustraction avec retenues, ligne de résultat |
+| Exercice | Description |
+| --- | --- |
+| **Additions posées** | Calcul posé par colonne, avec retenues |
+| **Soustractions posées** | Soustraction avec retenues, ligne de résultat |
+| **Tables de multiplication** | Partie chronométrée, objectif 100 points |
+| **Divisions posées** | Calcul posé guidé, étape par étape, avec report des restes |
+| **Droites graduées** | Lecture d'une graduation repérée par une flèche (entiers, puis décimaux) |
 
-- **Choix du niveau** : écran « Choisis ton niveau » avant chaque exercice (jamais de tirage aléatoire du niveau) ; l'exercice courant est rappelé en haut de l'écran et chaque niveau affiche les points qu'il rapporte (« +10 points », « +15 points », « +5 points »).
+Chaque exercice a trois niveaux : **Facile**, **Moyen**, **Difficile**.
+
+- **Choix du niveau** : écran « Choisis ton niveau » avant chaque exercice (jamais de tirage aléatoire du niveau) ; l'exercice courant est rappelé en haut de l'écran et chaque niveau affiche les points qu'il rapporte (ex. « +10 points »).
 - **Mode personnalisé** : « mon exercice » — on saisit ses propres nombres et la nouvelle consigne conserve la forme du calcul personnalisé.
 - **La méthode** : bandeau qui rappelle la méthode étape par étape.
-- **Score** : barème par niveau — **CM1 = 10 points**, **CM2 = 15 points**, **mode personnalisé = 5 points** (annoncé dans le message de réussite). Persisté dans le `localStorage` (clé `revisions-enfants:score`), réinitialisable depuis l'en-tête.
+- **Score** : barème par niveau — points selon le niveau et l'exercice (Facile / Moyen / Difficile), **mode personnalisé = 5 points** (annoncé dans le message de réussite). Persisté dans le `localStorage` (clé `revisions-enfants:score`), réinitialisable depuis l'en-tête.
 - **Clavier** : pavé numérique tactile + saisie clavier (chiffres, `⌫`, `Entrée`).
 - **Mode sombre** : suit la préférence système par défaut ; le bouton lune / soleil de l'en-tête bascule le thème (mémorisé dans le `localStorage`, clé `revisions-enfants:theme`).
+- **Refresh protégé** : recharger la page (ou fermer l'onglet) en plein exercice demande confirmation au navigateur ; l'accueil et le choix du niveau rechargent librement.
 - **Responsive** : utilisable sur mobile, tablette et desktop.
 
 ## Prérequis
@@ -63,7 +68,7 @@ tests/e2e/       playwright (chromium) — parcours réels dans le navigateur
 
 - **Prérequis E2E** : `npx playwright install chromium` (une seule fois).
 - Le serveur de test est lancé automatiquement par Playwright (`npm run dev` sur `:8000`) → ne pas lancer `dev` en parallèle.
-- État actuel : **153 tests unitaires + 29 tests E2E**, tous verts (`npm test` ≈ 15 s).
+- État actuel : **306 tests unitaires + 83 tests E2E**, tous verts (`npm test` ≈ 50 s).
 
 ## Architecture
 
@@ -74,7 +79,7 @@ src/
   App.vue                  AppHeader + <main> + une vue selon appState.view (v-if)
   styles/main.css          @import "tailwindcss" + variables + bloc mode sombre
   styles/paper.css         feuille à carreaux (.paper/.wrow/.cell/.cin/.slot…)
-  lib/                     format.js, random.js, useKeypad.js, useViewport.js, paper.js, score.js, theme.js, version.js
+  lib/                     format.js, random.js, useKeypad.js, useViewport.js, paper.js, score.js, theme.js, leaveGuard.js, version.js
   stores/app.js            appState { view, target, score } + goTo() / addScore() / resetScore()
   components/              briques génériques réutilisées (ActionButton, Keypad, PaperSheet, …)
   exercises/registry.js    catalogue des exercices (titre, icône, niveaux, formulaire perso)
@@ -86,7 +91,7 @@ Principes structurants :
 - **L'état d'un exercice vit dans `state.js`** (module), pas dans le composant : quitter un exercice puis y revenir le retrouve intact. Le composant est un pur template.
 - **La logique de calcul est dans `logic.js`** (fonctions pures, sans DOM) : testable et réutilisable.
 - **Composants génériques** : barres d'outils, pavés, consignes et modales ne sont jamais dupliqués.
-- **Navigation par `appState.view`** (`home|modes|division|ruler|subs`) via `goTo()`, sans bus d'événements : les exercices s'appellent par import direct.
+- **Navigation par `appState.view`** (`home|modes|division|ruler|subs|add|tables`) via `goTo()`, sans bus d'événements : les exercices s'appellent par import direct.
 - **Chaîne inter-exercices** : la division et la droite graduée peuvent ouvrir la soustraction ; le retour se fait via `resumeFromSubs()`.
 
 ## Déploiement
