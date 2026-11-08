@@ -4,8 +4,11 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
-import { version } from './package.json'
+// Import JSON natif : attribut `type: 'json'` obligatoire et export par défaut
+// uniquement (pas d'import nommé) → compatible `configLoader: 'native'`.
+import pkg from './package.json' with { type: 'json' }
 
+const { version } = pkg
 const root = fileURLToPath(new URL('.', import.meta.url))
 
 /**
