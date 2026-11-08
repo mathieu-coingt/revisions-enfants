@@ -176,4 +176,45 @@ test.describe('PWA', () => {
             }
         }
     })
+
+    test('le logo « Révisions » ramène à l’accueil, depuis l’écran des niveaux comme depuis un exercice', async ({ page }) => {
+        const logo = page.getByTestId('home-logo')
+        const homeCard = page.getByRole('button', { name: /Divisions posées/ })
+
+        await openHome(page)
+        await expect(logo).toHaveAccessibleName('Révisions')
+
+        await openExercise(page, /Additions posées/)
+        await logo.click()
+        await expect(homeCard).toBeVisible()
+
+        await openExercise(page, /Soustractions posées/)
+        await chooseLevel(page)
+        await logo.click()
+        await expect(homeCard).toBeVisible()
+    })
+
+    test('chaque exercice propose « Changer de niveau » et plus de « Mode personnalisé »', async ({ page }) => {
+        const exercises = [
+            [/Additions posées/, true],
+            [/Soustractions posées/, true],
+            [/Tables de multiplication/, false],
+            [/Divisions posées/, true],
+            [/Droites graduées/, true],
+        ]
+        for (const [exercise, hasRestart] of exercises) {
+            await openHome(page)
+            await openExercise(page, exercise)
+            await chooseLevel(page)
+
+            await expect(page.getByRole('button', { name: 'Mode personnalisé' })).toHaveCount(0)
+            await expect(page.getByRole('button', { name: 'Recommencer' })).toHaveCount(hasRestart ? 1 : 0)
+
+            await page.getByRole('button', { name: 'Changer de niveau' }).click()
+            await expect(page.getByRole('heading', { name: 'Choisis ton niveau' })).toBeVisible()
+            // Le mode personnalisé reste disponible sur l'écran des niveaux
+            // des exercices posés (les tables n'en ont pas).
+            await expect(page.getByRole('button', { name: /Mode personnalisé/ })).toHaveCount(hasRestart ? 1 : 0)
+        }
+    })
 })

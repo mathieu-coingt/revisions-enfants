@@ -113,7 +113,7 @@ test.describe('mise en page', () => {
         await openExercise(page, /Divisions posées/)
         await chooseLevel(page)
 
-        const custom = page.getByRole('button', { name: 'Mode personnalisé', exact: true })
+        const custom = page.getByRole('button', { name: 'Changer de niveau', exact: true })
         await expect(custom).toBeVisible()
         const box = await custom.boundingBox()
         expect(box.width).toBeLessThan(70)
@@ -128,7 +128,7 @@ test.describe('mise en page', () => {
         await openExercise(page, /Divisions posées/)
         await chooseLevel(page)
 
-        const custom = page.getByRole('button', { name: 'Mode personnalisé', exact: true })
+        const custom = page.getByRole('button', { name: 'Changer de niveau', exact: true })
         const box = await custom.boundingBox()
         expect(box.width).toBeGreaterThan(100)
     })

@@ -65,14 +65,14 @@ describe('division — démarrage', () => {
         }
     })
 
-    it('rejoue le niveau Difficile (jusqu’à 99 000, diviseur à trois chiffres)', () => {
-        division.initDivision(84640, 230, 'difficile')
+    it('rejoue le niveau Difficile (jusqu’à 99 000, diviseur à deux chiffres)', () => {
+        division.initDivision(84640, 23, 'difficile')
         for (let i = 0; i < 50; i++) {
             division.newDivision()
             expect(division.state.mode).toBe('difficile')
             expect(division.state.dividend).toBeGreaterThanOrEqual(10000)
             expect(division.state.dividend).toBeLessThanOrEqual(99000)
-            expect(String(division.state.divisor)).toHaveLength(3)
+            expect(String(division.state.divisor)).toHaveLength(2)
         }
     })
 

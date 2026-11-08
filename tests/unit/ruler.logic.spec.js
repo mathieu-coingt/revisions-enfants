@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { RULER_LEVELS, RULER_MAX, createRuler, buildSvg, buildInstruction, buildHint, formatRuler, boxWidth, boxFontSize } from '../../src/exercises/ruler/logic'
+import { RULER_LEVELS, RULER_MAX, DECIMAL_MAX, createRuler, buildSvg, buildInstruction, buildHint, formatRuler, boxWidth, boxFontSize } from '../../src/exercises/ruler/logic'
 
 /** Scénario déterministe : 9,4 → 10,4 avec 10 intervalles, flèche sur le trait n°4. */
 const CUSTOM = { d: 1, u: 10, s: 94, N: 10, h: 1, a: 4 }
@@ -80,15 +80,27 @@ describe('createRuler', () => {
         }
     })
 
-    it('propose des décimales jusqu’à 99 000 au niveau Difficile', () => {
+    it('au niveau Difficile : petits nombres à virgule ou grands entiers jusqu’à 99 000', () => {
+        let decimals = 0
+        let integers = 0
         for (let i = 0; i < 300; i++) {
             const ruler = createRuler(null, 'difficile')
             expect(ruler.lv).toBe('difficile')
-            expect(ruler.d).toBeGreaterThan(0)
             const { start, end } = bounds(ruler)
             expect(start).toBeGreaterThanOrEqual(0)
-            expect(end).toBeLessThanOrEqual(RULER_MAX)
+            if (ruler.d > 0) {
+                decimals++
+                // À virgule : unités ou dizaines seulement.
+                expect(end).toBeLessThan(DECIMAL_MAX)
+            } else {
+                integers++
+                expect(ruler.u).toBe(1)
+                expect(end).toBeGreaterThan(1000)
+                expect(end).toBeLessThanOrEqual(RULER_MAX)
+            }
         }
+        expect(decimals).toBeGreaterThan(0)
+        expect(integers).toBeGreaterThan(0)
     })
 
     it('ne dépasse jamais 99 000', () => {
