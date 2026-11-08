@@ -33,12 +33,12 @@ export const state = reactive({
  * Niveaux de difficulté (bornes incluses) :
  * - Facile : dividende jusqu'aux centaines, diviseur à 1 chiffre ;
  * - Moyen : dividende jusqu'aux milliers, diviseur à 2 chiffres ;
- * - Difficile : dividende jusqu'à 99 000, diviseur à 3 chiffres.
+ * - Difficile : dividende jusqu'à 99 000, diviseur à 2 chiffres (jamais plus).
  */
 export const LEVELS = {
     facile: { dividend: [100, 999], divisor: [2, 9] },
     moyen: { dividend: [1000, 9999], divisor: [11, 99] },
-    difficile: { dividend: [10000, 99000], divisor: [101, 999] },
+    difficile: { dividend: [10000, 99000], divisor: [11, 99] },
 }
 
 /** Tire une division du niveau demandé. */

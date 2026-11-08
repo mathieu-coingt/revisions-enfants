@@ -39,7 +39,7 @@ export const EXERCISES = {
         levels: [
             { id: 'facile', label: 'Facile', hint: 'Jusqu’aux centaines, diviseur à 1 chiffre', variant: 'success', hintClass: 'bg-emerald-700', icon: 'bars-1' },
             { id: 'moyen', label: 'Moyen', hint: 'Jusqu’aux milliers, diviseur à 2 chiffres', variant: 'primary', hintClass: 'bg-indigo-700', icon: 'bars-2' },
-            { id: 'difficile', label: 'Difficile', hint: 'Jusqu’à 99 000, diviseur à 3 chiffres', variant: 'warning', hintClass: 'bg-amber-700', icon: 'bars-3' },
+            { id: 'difficile', label: 'Difficile', hint: 'Jusqu’à 99 000, diviseur à 2 chiffres', variant: 'warning', hintClass: 'bg-amber-700', icon: 'bars-3' },
         ],
         startLevel: division.startLevel,
         custom: {
@@ -59,7 +59,7 @@ export const EXERCISES = {
         levels: [
             { id: 'facile', label: 'Facile', hint: 'De 0 à 100, sans virgule', variant: 'success', hintClass: 'bg-emerald-700', icon: 'bars-1' },
             { id: 'moyen', label: 'Moyen', hint: 'De 0 à 1 000, sans virgule', variant: 'primary', hintClass: 'bg-indigo-700', icon: 'bars-2' },
-            { id: 'difficile', label: 'Difficile', hint: 'Avec des nombres à virgule', variant: 'warning', hintClass: 'bg-amber-700', icon: 'bars-3' },
+            { id: 'difficile', label: 'Difficile', hint: 'Virgules jusqu’à 100, entiers jusqu’à 99 000', variant: 'warning', hintClass: 'bg-amber-700', icon: 'bars-3' },
         ],
         startLevel: ruler.startLevel,
         custom: {

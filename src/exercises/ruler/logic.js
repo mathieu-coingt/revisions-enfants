@@ -16,6 +16,9 @@ export const RULER_LEVELS = ['facile', 'moyen', 'difficile']
 /** Plus grand nombre affiché sur une droite, tous niveaux confondus. */
 export const RULER_MAX = 99000
 
+/** Les droites à virgule (niveau Difficile) restent sous ce nombre (unités ou dizaines). */
+export const DECIMAL_MAX = 100
+
 const pick = (list) => list[rnd(0, list.length - 1)]
 
 /**
@@ -23,7 +26,8 @@ const pick = (list) => list[rnd(0, list.length - 1)]
  * `N` intervalles de valeur `h` ; `s` et `h` sont exprimés en 1/u) :
  * - Facile : nombres entiers, entre 0 et 100 ;
  * - Moyen : nombres entiers, entre 0 et 1 000 ;
- * - Difficile : nombres à virgule (1 ou 2 décimales), jusqu'à 99 000.
+ * - Difficile : soit des nombres à virgule (1 ou 2 décimales) inférieurs
+ *   à 100, soit des nombres entiers jusqu'à 99 000.
  */
 export function drawRuler(level) {
     const N = pick([2, 4, 5, 10])
@@ -41,14 +45,24 @@ export function drawRuler(level) {
         const s = 50 * rnd(minS, Math.floor((1000 - D) / 50))
         return { d: 0, u: 1, h, N, s }
     }
-    // Difficile : nombres décimaux, partie entière petite, moyenne ou grande.
-    const d = rnd(1, 2)
-    const u = Math.pow(10, d)
-    const h = d === 1 ? pick([1, 2, 5]) : pick([1, 5, 25, 50])
+    // Difficile : une fois sur deux, des nombres à virgule PETITS (unités ou
+    // dizaines : tous < 100) ; sinon des nombres entiers GRANDS (jusqu'à
+    // RULER_MAX). Jamais de grands nombres à virgule.
+    if (rnd(0, 1) === 0) {
+        const d = rnd(1, 2)
+        const u = Math.pow(10, d)
+        const h = d === 1 ? pick([1, 2, 5]) : pick([1, 5, 25, 50])
+        const D = N * h
+        // La fin de la droite (s + D) reste strictement sous 100.
+        const s = rnd(0, DECIMAL_MAX * u - 1 - D)
+        return { d, u, h, N, s }
+    }
+    const h = pick(N === 10 ? [100, 200, 250, 500, 1000] : [100, 200, 250, 500, 1000, 2000, 5000])
     const D = N * h
-    const whole = pick([rnd(1, 99), rnd(100, 999), rnd(1000, RULER_MAX - 1)])
-    const s = Math.min(whole * u + rnd(0, u - 1), RULER_MAX * u - D)
-    return { d, u, h, N, s }
+    // Au moins un nombre au-delà de 1 000 : sinon ce serait le niveau moyen.
+    const minS = Math.max(0, Math.ceil((1001 - D) / 100))
+    const s = 100 * rnd(minS, Math.floor((RULER_MAX - D) / 100))
+    return { d: 0, u: 1, h, N, s }
 }
 
 /**
