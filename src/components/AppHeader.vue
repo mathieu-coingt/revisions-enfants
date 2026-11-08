@@ -41,10 +41,15 @@ const confirmReset = () => {
     <header class="relative z-10 bg-white shadow-sm py-3 sm:py-4">
         <div class="w-full max-w-[1200px] mx-auto px-3 sm:px-6">
             <div class="w-full max-w-[var(--col)] mx-auto flex flex-wrap gap-2 justify-between items-center">
-                <div class="flex items-center gap-2 sm:gap-3">
-                    <AppIcon size-class="w-8 h-8 sm:w-10 sm:h-10" />
-                    <h1 class="text-lg sm:text-2xl font-bold text-indigo-600">Révisions</h1>
-                </div>
+                <!-- Le logo est un CTA : il ramène toujours à l'accueil.
+                     Le bouton est **dans** le titre (un `h1` ne peut pas être
+                     dans un `button`) et son nom accessible reste « Révisions ». -->
+                <h1 class="m-0">
+                    <ActionButton variant="brand" size="logo" data-testid="home-logo" @click="$emit('home')">
+                        <AppIcon size-class="w-8 h-8 sm:w-10 sm:h-10" />
+                        <span>Révisions</span>
+                    </ActionButton>
+                </h1>
                 <div class="flex items-center gap-2 ml-auto">
                     <ActionButton v-if="showHome" variant="primary" size="sm" class="whitespace-nowrap" @click="$emit('home')">
                         <IconGlyph name="home" size-class="w-4 h-4" />

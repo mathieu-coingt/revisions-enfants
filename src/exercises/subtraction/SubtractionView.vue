@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import ExerciseCard from '../../components/ExerciseCard.vue'
 import ExerciseToolbar from '../../components/ExerciseToolbar.vue'
 import ActionBar from '../../components/ActionBar.vue'
@@ -10,10 +10,9 @@ import InstructionBox from '../../components/InstructionBox.vue'
 import FeedbackBox from '../../components/FeedbackBox.vue'
 import Keypad from '../../components/Keypad.vue'
 import MethodBox from '../../components/MethodBox.vue'
-import FormModal from '../../components/FormModal.vue'
 import PaperSheet from '../../components/PaperSheet.vue'
 import PaperRow from '../../components/PaperRow.vue'
-import { appState } from '../../stores/app'
+import { appState, openLevelChoice } from '../../stores/app'
 import { useKeypad } from '../../lib/useKeypad'
 import { useViewportWidth } from '../../lib/useViewport'
 import { computeCellWidth, availablePaperWidth } from '../../lib/paper'
@@ -21,7 +20,6 @@ import { levelBadge } from '../../lib/levels'
 import * as subtraction from '../subtraction/state'
 import * as division from '../division/state'
 import * as ruler from '../ruler/state'
-import { customFields, parseCustom, validateCustom } from '../subtraction/custom'
 
 const STEP_LABELS = ['1 · Compare', '2 · Calcule']
 
@@ -33,7 +31,6 @@ const METHOD_STEPS = [
 ]
 
 const Sb = subtraction.state
-const customOpen = ref(false)
 const viewportWidth = useViewportWidth()
 
 /* ---------- Affichage ---------- */
@@ -56,18 +53,10 @@ const backToSource = () => {
     else if (source === 'ruler') ruler.resumeFromSubs()
 }
 
-/* ---------- Exercice personnalisé ---------- */
-
-const startCustomSubs = (values) => {
-    customOpen.value = false
-    subtraction.startCustom(parseCustom(values))
-    appState.view = 'subs'
-}
-
 /* ---------- Clavier ---------- */
 
 useKeypad({
-    isActive: () => appState.view === 'subs' && !customOpen.value,
+    isActive: () => appState.view === 'subs',
     onDigit: subtraction.keyIn,
     onDelete: () => subtraction.keyIn('⌫'),
     onEnter: subtraction.check,
@@ -80,8 +69,8 @@ useKeypad({
             <ExerciseToolbar
                 new-label="Nouvelle soustraction"
                 @new="subtraction.newSubtraction"
-                @custom="customOpen = true"
-                @secondary="subtraction.restart"
+                @levels="openLevelChoice('subs')"
+                @restart="subtraction.restart"
             />
         </template>
 
@@ -144,14 +133,5 @@ useKeypad({
         <template #footer>
             <MethodBox :steps="METHOD_STEPS" />
         </template>
-
-        <FormModal
-            :open="customOpen"
-            title="Créer ta soustraction"
-            :fields="customFields"
-            :validate="validateCustom"
-            @close="customOpen = false"
-            @submit="startCustomSubs"
-        />
     </ExerciseCard>
 </template>

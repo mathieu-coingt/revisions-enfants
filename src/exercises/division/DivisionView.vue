@@ -10,18 +10,16 @@ import InstructionBox from '../../components/InstructionBox.vue'
 import FeedbackBox from '../../components/FeedbackBox.vue'
 import Keypad from '../../components/Keypad.vue'
 import MethodBox from '../../components/MethodBox.vue'
-import FormModal from '../../components/FormModal.vue'
 import TableModal from '../../components/TableModal.vue'
 import PaperSheet from '../../components/PaperSheet.vue'
 import PaperRow from '../../components/PaperRow.vue'
-import { appState } from '../../stores/app'
+import { appState, openLevelChoice } from '../../stores/app'
 import { useKeypad } from '../../lib/useKeypad'
 import { useViewportWidth } from '../../lib/useViewport'
 import { computeCellWidth, availablePaperWidth } from '../../lib/paper'
 import { levelBadge } from '../../lib/levels'
 import * as division from '../division/state'
 import * as subtraction from '../subtraction/state'
-import { customFields, parseCustom, validateCustom } from '../division/custom'
 
 const STEP_LABELS = ['1 · Divise', '2 · Multiplie', '3 · Soustrais', '4 · Abaisse']
 
@@ -33,7 +31,6 @@ const METHOD_STEPS = [
 ]
 
 const G = division.state
-const customOpen = ref(false)
 const tableOpen = ref(false)
 const viewportWidth = useViewportWidth()
 
@@ -72,19 +69,10 @@ const poseSubtraction = () => {
     subtraction.startTask({ source: 'division', a: step.w, b: step.p, dp: 0 })
 }
 
-/* ---------- Exercice personnalisé ---------- */
-
-const startCustomGame = (values) => {
-    const { dividend, divisor } = parseCustom(values)
-    customOpen.value = false
-    division.startCustom({ dividend, divisor })
-    appState.view = 'division'
-}
-
 /* ---------- Clavier ---------- */
 
 useKeypad({
-    isActive: () => appState.view === 'division' && !customOpen.value,
+    isActive: () => appState.view === 'division',
     onDigit: division.keyIn,
     onDelete: division.keyDel,
     onEnter: () => {
@@ -101,8 +89,8 @@ useKeypad({
             <ExerciseToolbar
                 new-label="Nouvelle division"
                 @new="division.newDivision"
-                @custom="customOpen = true"
-                @secondary="division.restartDivision"
+                @levels="openLevelChoice('division')"
+                @restart="division.restartDivision"
             />
         </template>
 
@@ -178,15 +166,6 @@ useKeypad({
         <template #footer>
             <MethodBox :steps="METHOD_STEPS" note="Le reste doit toujours être plus petit que le diviseur." />
         </template>
-
-        <FormModal
-            :open="customOpen"
-            title="Créer ta division"
-            :fields="customFields"
-            :validate="validateCustom"
-            @close="customOpen = false"
-            @submit="startCustomGame"
-        />
 
         <TableModal :open="tableOpen" :divisor="G.divisor" @close="tableOpen = false" />
     </ExerciseCard>

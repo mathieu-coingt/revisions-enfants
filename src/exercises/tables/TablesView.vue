@@ -85,11 +85,9 @@ onUnmounted(() => tables.abandon())
         <template #toolbar>
             <ExerciseToolbar
                 new-label="Nouvelle partie"
-                :show-custom="false"
-                secondary-label="Changer de niveau"
-                secondary-icon="bars"
+                :show-restart="false"
                 @new="tables.newGame"
-                @secondary="openLevelChoice('tables')"
+                @levels="openLevelChoice('tables')"
             />
         </template>
 

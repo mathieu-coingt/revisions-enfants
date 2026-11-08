@@ -4,7 +4,7 @@
  * Toute modification de l'apparence d'un bouton se fait ici.
  */
 const props = defineProps({
-    /** primary | success | warning | danger | rose | sky | soft-primary | soft-success | soft-warning | validate */
+    /** primary | success | warning | danger | rose | sky | purple | neutral | brand | soft-primary | soft-success | soft-warning | keypad | validate */
     variant: { type: String, default: 'primary' },
     /** xs (barre d'outils) | sm (pastille) | md (action) | lg (action principale) | card | home (CTA d'accueil) */
     size: { type: String, default: 'md' },
@@ -30,6 +30,9 @@ const VARIANTS = {
     // Violet : réservé au « Mode personnalisé » (distinct des niveaux, dont « Difficile » en orange).
     purple: 'bg-purple-600 hover:bg-purple-700 text-white',
     neutral: 'bg-slate-200 hover:bg-slate-300 text-slate-900',
+    // Logo de l'en-tête (icône + « Révisions ») : sans fond, il reste un
+    // logo à l'œil mais c'est un CTA qui ramène à l'accueil.
+    brand: 'bg-transparent hover:opacity-80 text-indigo-600',
     'soft-primary': 'bg-indigo-100 hover:bg-indigo-200 text-indigo-700',
     'soft-success': 'bg-emerald-100 hover:bg-emerald-200 text-emerald-700',
     'soft-warning': 'bg-amber-100 hover:bg-amber-200 text-amber-800',
@@ -57,6 +60,9 @@ const SIZES = {
     // (haut et bas). Pas de format carré → les cartes restent compactes.
     home: 'w-full px-4 py-10 rounded-2xl text-base sm:text-lg shadow-lg transform hover:-translate-y-1 flex-col gap-3',
     key: 'text-xl py-3 sm:py-2 rounded-xl shadow-sm',
+    // Logo de l'en-tête : pas de padding visible (le logo reste aligné sur
+    // le bord de la carte), mais une zone de clic confortable.
+    logo: 'gap-2 sm:gap-3 rounded-xl py-1 text-lg sm:text-2xl',
 }
 </script>
 

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import ExerciseCard from '../../components/ExerciseCard.vue'
 import ExerciseToolbar from '../../components/ExerciseToolbar.vue'
 import ActionBar from '../../components/ActionBar.vue'
@@ -10,13 +10,11 @@ import InstructionBox from '../../components/InstructionBox.vue'
 import FeedbackBox from '../../components/FeedbackBox.vue'
 import Keypad from '../../components/Keypad.vue'
 import MethodBox from '../../components/MethodBox.vue'
-import FormModal from '../../components/FormModal.vue'
-import { appState } from '../../stores/app'
+import { appState, openLevelChoice } from '../../stores/app'
 import { useKeypad } from '../../lib/useKeypad'
 import { levelBadge } from '../../lib/levels'
 import * as ruler from '../ruler/state'
 import * as subtraction from '../subtraction/state'
-import { customFields, parseCustom, validateCustom } from '../ruler/custom'
 
 const STEP_LABELS = ['1 · Compte', '2 · Distance', '3 · Intervalle', '4 · Graduations']
 
@@ -28,8 +26,6 @@ const METHOD_STEPS = [
 ]
 
 const Rl = ruler.state
-const customOpen = ref(false)
-
 /* ---------- Affichage ---------- */
 
 const svg = computed(() => ruler.svg())
@@ -48,18 +44,10 @@ const poseSubtraction = () => {
     subtraction.startTask({ source: 'ruler', a: end, b: Rl.s, dp: Rl.d })
 }
 
-/* ---------- Exercice personnalisé ---------- */
-
-const startCustomRuler = (values) => {
-    customOpen.value = false
-    ruler.startCustom(parseCustom(values))
-    appState.view = 'ruler'
-}
-
 /* ---------- Clavier ---------- */
 
 useKeypad({
-    isActive: () => appState.view === 'ruler' && !customOpen.value,
+    isActive: () => appState.view === 'ruler',
     onDigit: ruler.keyIn,
     onDelete: () => ruler.keyIn('⌫'),
     onEnter: ruler.check,
@@ -77,8 +65,8 @@ useKeypad({
             <ExerciseToolbar
                 new-label="Nouvelle droite"
                 @new="ruler.newRuler"
-                @custom="customOpen = true"
-                @secondary="ruler.restart"
+                @levels="openLevelChoice('ruler')"
+                @restart="ruler.restart"
             />
         </template>
 
@@ -135,14 +123,5 @@ useKeypad({
         <template #footer>
             <MethodBox :steps="METHOD_STEPS" />
         </template>
-
-        <FormModal
-            :open="customOpen"
-            title="Créer ta droite graduée"
-            :fields="customFields"
-            :validate="validateCustom"
-            @close="customOpen = false"
-            @submit="startCustomRuler"
-        />
     </ExerciseCard>
 </template>

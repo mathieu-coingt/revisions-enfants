@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import ExerciseCard from '../../components/ExerciseCard.vue'
 import ExerciseToolbar from '../../components/ExerciseToolbar.vue'
 import ActionBar from '../../components/ActionBar.vue'
@@ -10,16 +10,14 @@ import InstructionBox from '../../components/InstructionBox.vue'
 import FeedbackBox from '../../components/FeedbackBox.vue'
 import Keypad from '../../components/Keypad.vue'
 import MethodBox from '../../components/MethodBox.vue'
-import FormModal from '../../components/FormModal.vue'
 import PaperSheet from '../../components/PaperSheet.vue'
 import PaperRow from '../../components/PaperRow.vue'
-import { appState } from '../../stores/app'
+import { appState, openLevelChoice } from '../../stores/app'
 import { useKeypad } from '../../lib/useKeypad'
 import { useViewportWidth } from '../../lib/useViewport'
 import { computeCellWidth, availablePaperWidth } from '../../lib/paper'
 import { levelBadge } from '../../lib/levels'
 import * as addition from './state'
-import { customFields, parseCustom, validateCustom } from './custom'
 
 const STEP_LABELS = ['1 · Calcule', '2 · Retenue']
 
@@ -31,7 +29,6 @@ const METHOD_STEPS = [
 ]
 
 const Ad = addition.state
-const customOpen = ref(false)
 const viewportWidth = useViewportWidth()
 
 const paper = computed(() => addition.paper())
@@ -43,14 +40,8 @@ const cellWidth = computed(() => {
     return computeCellWidth(available, paper.value.columnsCount, { min: available < 420 ? 24 : 30 })
 })
 
-const startCustomAddition = (values) => {
-    customOpen.value = false
-    addition.startCustom(parseCustom(values))
-    appState.view = 'add'
-}
-
 useKeypad({
-    isActive: () => appState.view === 'add' && !customOpen.value,
+    isActive: () => appState.view === 'add',
     onDigit: addition.keyIn,
     onDelete: () => addition.keyIn('⌫'),
     onEnter: addition.check,
@@ -63,8 +54,8 @@ useKeypad({
             <ExerciseToolbar
                 new-label="Nouvelle addition"
                 @new="addition.newAddition"
-                @custom="customOpen = true"
-                @secondary="addition.restart"
+                @levels="openLevelChoice('add')"
+                @restart="addition.restart"
             />
         </template>
 
@@ -123,14 +114,5 @@ useKeypad({
         <template #footer>
             <MethodBox :steps="METHOD_STEPS" />
         </template>
-
-        <FormModal
-            :open="customOpen"
-            title="Créer ton addition"
-            :fields="customFields"
-            :validate="validateCustom"
-            @close="customOpen = false"
-            @submit="startCustomAddition"
-        />
     </ExerciseCard>
 </template>
