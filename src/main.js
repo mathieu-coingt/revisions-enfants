@@ -6,6 +6,7 @@ import { registerServiceWorker } from './lib/pwa'
 import { initTheme } from './lib/theme'
 import { checkForUpdate, watchForUpdate } from './lib/update'
 import { appState } from './stores/app'
+import { guardExerciseLeave } from './lib/leaveGuard'
 
 // Thème clair/sombre : appliqué avant le montage (l'attribut `data-theme`
 // est aussi posé par un script inline dans index.html, avant le premier rendu).
@@ -25,3 +26,6 @@ checkForUpdate()
 // releases publiées pendant ce temps. **Uniquement sur l'accueil** : en plein
 // exercice, un rechargement ferait perdre la saisie en cours.
 watchForUpdate({ shouldCheck: () => appState.view === 'home' })
+
+// Un refresh (ou la fermeture de l'onglet) en plein exercice demande confirmation.
+guardExerciseLeave(() => appState.view)
