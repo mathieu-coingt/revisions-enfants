@@ -15,19 +15,30 @@
  *
  * Le nom du cache est **versionné** : `__APP_VERSION__` est remplacé par la
  * version de l'application au moment du build (plugin `app-version` de
- * `vite.config.js`). Chaque release a donc son propre cache, le précédent est
- * purgé à l'activation, et le fichier du service worker change → le
- * navigateur réinstalle le service worker. Sans cela, une PWA installée
- * pouvait continuer de servir la coquille (et les assets) de la release
- * précédente.
+ * `vite.config.js`). Chaque release a donc son propre cache et le fichier du
+ * service worker change → le navigateur installe le nouveau service worker.
+ *
+ * **Activation immédiate** (`skipWaiting()` + `clients.claim()`) : une PWA
+ * installée sur un téléphone ou une tablette n'est presque jamais
+ * « entièrement fermée » (elle reste en arrière-plan). Sans activation
+ * immédiate, le nouveau service worker restait indéfiniment « en attente »
+ * et l'**ancien** continuait de servir son cache hors-ligne : en ligne on
+ * voyait la dernière version (HTML réseau), hors-ligne une version périmée
+ * (bug de la v1.7.0 : la 1.5.4 réapparaissait hors-ligne). L'app est un
+ * bundle unique (aucun `import()` dynamique) : aucun risque qu'une page
+ * ouverte réclame un morceau purgé.
+ *
+ * Le précache est **obligatoire** : s'il échoue (réseau coupé pendant
+ * l'installation), l'installation échoue et l'ancien service worker — avec
+ * un cache complet — reste en place. Sinon l'activation purgerait le seul
+ * cache utilisable hors-ligne.
+ *
+ * Le cache est toujours lu **par son nom** (`CACHE_NAME`), jamais via
+ * `caches.match()` global, qui parcourt tous les caches de l'origine (le plus
+ * ancien d'abord) et pouvait resservir une coquille périmée.
  *
  * `/version.json` (version déployée) n'est **jamais** mis en cache : c'est
  * lui qui permet à l'app de détecter une release et de se recharger.
- *
- * Pas de `skipWaiting()` : la nouvelle version du service worker ne prend
- * effet que lorsque l'application est entièrement fermée, ce qui évite qu'un
- * client charge un asset purgé entre-temps. (La mise à jour du **bundle**,
- * elle, est forcée par `src/lib/update.js`.)
  *
  * Les requêtes vers d'autres origines (Google Fonts) ne sont pas mises en cache.
  */
@@ -41,9 +52,11 @@ const APP_VERSION = '__APP_VERSION__'
 /** Nom du cache courant : **un cache par release**. */
 const CACHE_NAME = `${CACHE_PREFIX}v${APP_VERSION}`
 
+/** Clé de la coquille applicative dans le cache. */
+const SHELL_KEY = '/index.html'
+
 /** Ressources statiques à conserver (favicon, manifeste…). */
 const STATIC_ASSETS = [
-    '/',
     '/favicon.svg',
     '/favicon.ico',
     '/favicon-32.png',
@@ -53,45 +66,53 @@ const STATIC_ASSETS = [
     '/site.webmanifest',
 ]
 
+/** `ignoreVary` : le serveur répond `Vary: Accept-Encoding`, ce qui ferait échouer la correspondance. */
+const MATCH_OPTIONS = { ignoreVary: true }
+
 /**
  * Met en cache la coquille applicative : le HTML courant et les assets
  * qu'il référence (noms hachés par Vite, donc inconnus à l'avance).
+ * Rejette si un fichier manque (l'installation échoue alors).
  */
 const precacheShell = async (cacheName) => {
     const cache = await caches.open(cacheName)
-    const response = await fetch('/index.html', { cache: 'no-cache' })
+    const response = await fetch(SHELL_KEY, { cache: 'no-cache' })
     if (!response.ok) throw new Error('index.html indisponible')
-    await cache.put('/index.html', response.clone())
 
-    const html = await response.text()
+    const html = await response.clone().text()
     const assets = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((m) => m[1])
-    await cache.addAll([...new Set([...assets, ...STATIC_ASSETS])].filter((url) => url !== '/index.html'))
+    await cache.addAll([...new Set([...assets, ...STATIC_ASSETS])])
+    // La coquille en dernier : jamais de HTML en cache sans ses assets.
+    await cache.put(SHELL_KEY, response)
 }
 
 self.addEventListener('install', (event) => {
-    event.waitUntil(
-        (async () => {
-            try {
-                await precacheShell(CACHE_NAME)
-            } catch (err) {
-                // Un shell incomplet ne doit pas empêcher l'installation.
-                console.warn('Précache incomplet :', err)
-            }
-        })(),
-    )
+    event.waitUntil(precacheShell(CACHE_NAME).then(() => self.skipWaiting()))
 })
 
 self.addEventListener('activate', (event) => {
     event.waitUntil(
         (async () => {
+            // Tous les autres caches de l'origine sont périmés (y compris
+            // d'éventuels caches parasites des anciennes versions).
             const keys = await caches.keys()
-            await Promise.all(
-                keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME).map((key) => caches.delete(key)),
-            )
+            await Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))
             await self.clients.claim()
         })(),
     )
 })
+
+/** Lit une entrée dans le cache **de cette version**. */
+const fromCache = async (request) => {
+    const cache = await caches.open(CACHE_NAME)
+    return cache.match(request, MATCH_OPTIONS)
+}
+
+/** Écrit une réponse dans le cache de cette version. */
+const toCache = async (key, response) => {
+    const cache = await caches.open(CACHE_NAME)
+    await cache.put(key, response)
+}
 
 self.addEventListener('fetch', (event) => {
     const { request } = event
@@ -104,35 +125,43 @@ self.addEventListener('fetch', (event) => {
     // précisément à savoir si l'app doit se recharger.
     if (url.pathname === '/version.json') return
 
-    // Navigation : réseau d'abord, index.html en secours (mode hors-ligne).
+    // Navigation : réseau d'abord, coquille en secours (mode hors-ligne).
     if (request.mode === 'navigate') {
         event.respondWith(
-            fetch(request)
-                .then((response) => {
-                    const copy = response.clone()
-                    caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', copy))
+            (async () => {
+                try {
+                    const response = await fetch(request)
+                    if (response.ok && response.type === 'basic' && !response.redirected) {
+                        // `waitUntil` : sans lui, le navigateur (iOS) peut
+                        // arrêter le service worker avant la fin de l'écriture.
+                        event.waitUntil(toCache(SHELL_KEY, response.clone()))
+                    }
                     return response
-                })
-                // `ignoreVary` : le serveur peut répondre `Vary: Accept-Encoding`,
-                // ce qui ferait échouer la correspondance du cache.
-                .catch(() => caches.match('/index.html', { ignoreVary: true })),
+                } catch (err) {
+                    const cached = await fromCache(SHELL_KEY)
+                    if (cached) return cached
+                    throw err
+                }
+            })(),
         )
         return
     }
 
     // Ressources : cache d'abord, mise à jour silencieuse en arrière-plan.
     event.respondWith(
-        caches.match(request, { ignoreVary: true }).then((cached) => {
-            const fromNetwork = fetch(request)
-                .then((response) => {
-                    if (response && response.ok && response.type === 'basic') {
-                        const copy = response.clone()
-                        caches.open(CACHE_NAME).then((cache) => cache.put(request, copy))
-                    }
-                    return response
-                })
-                .catch(() => cached)
-            return cached || fromNetwork
-        }),
+        (async () => {
+            const cached = await fromCache(request)
+            const fromNetwork = fetch(request).then((response) => {
+                if (response && response.ok && response.type === 'basic') {
+                    return toCache(request, response.clone()).then(() => response)
+                }
+                return response
+            })
+            if (cached) {
+                event.waitUntil(fromNetwork.catch(() => {}))
+                return cached
+            }
+            return fromNetwork
+        })(),
     )
 })
