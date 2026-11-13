@@ -42,7 +42,27 @@ describe('registerServiceWorker', () => {
         expect(load.count()).toBe(1)
 
         load.trigger()
-        expect(register).toHaveBeenCalledWith(SW_URL)
+        expect(register).toHaveBeenCalledWith(SW_URL, { updateViaCache: 'none' })
+    })
+
+    it('revérifie le service worker au retour au premier plan', async () => {
+        const update = vi.fn().mockResolvedValue(undefined)
+        const register = vi.fn().mockResolvedValue({ update })
+        Object.defineProperty(navigator, 'serviceWorker', { value: { register }, configurable: true })
+        const load = captureLoadHandler()
+        const docListeners = []
+        vi.spyOn(document, 'addEventListener').mockImplementation((type, handler) => {
+            if (type === 'visibilitychange') docListeners.push(handler)
+        })
+
+        registerServiceWorker({ enabled: true })
+        load.trigger()
+        await Promise.resolve()
+        await Promise.resolve()
+
+        expect(docListeners).toHaveLength(1)
+        docListeners[0]()
+        expect(update).toHaveBeenCalledTimes(1)
     })
 
     it('ne fait rien si les service workers ne sont pas supportés', () => {
