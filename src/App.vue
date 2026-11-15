@@ -10,6 +10,7 @@ import DivisionView from './exercises/division/DivisionView.vue'
 import RulerView from './exercises/ruler/RulerView.vue'
 import SubtractionView from './exercises/subtraction/SubtractionView.vue'
 import AdditionView from './exercises/addition/AdditionView.vue'
+import MultiplicationView from './exercises/multiplication/MultiplicationView.vue'
 import TablesView from './exercises/tables/TablesView.vue'
 import { appState, goTo, resetScore } from './stores/app'
 
@@ -50,6 +51,7 @@ watch(view, () => {
         <RulerView v-else-if="view === 'ruler'" />
         <SubtractionView v-else-if="view === 'subs'" />
         <AdditionView v-else-if="view === 'add'" />
+        <MultiplicationView v-else-if="view === 'mul'" />
         <TablesView v-else-if="view === 'tables'" />
     </main>
 

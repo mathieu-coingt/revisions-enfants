@@ -26,9 +26,9 @@ const writeScore = (score) => {
 
 /** État global de l'application (navigation entre écrans + score). */
 export const appState = reactive({
-    /** 'home' | 'modes' | 'division' | 'ruler' | 'subs' | 'add' | 'tables' */
+    /** 'home' | 'modes' | 'division' | 'ruler' | 'subs' | 'add' | 'mul' | 'tables' */
     view: 'home',
-    /** Exercice en attente du choix du niveau : 'division' | 'ruler' | 'subs' | 'add' | 'tables' */
+    /** Exercice en attente du choix du niveau : 'division' | 'ruler' | 'subs' | 'add' | 'mul' | 'tables' */
     target: 'division',
     /** Score cumulé, conservé d'une session à l'autre. */
     score: readScore(),

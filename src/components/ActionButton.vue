@@ -4,7 +4,7 @@
  * Toute modification de l'apparence d'un bouton se fait ici.
  */
 const props = defineProps({
-    /** primary | success | warning | danger | rose | sky | purple | neutral | brand | soft-primary | soft-success | soft-warning | keypad | validate */
+    /** primary | success | warning | danger | rose | sky | teal | purple | neutral | brand | soft-primary | soft-success | soft-warning | keypad | validate */
     variant: { type: String, default: 'primary' },
     /** xs (barre d'outils) | sm (pastille) | md (action) | lg (action principale) | card | home (CTA d'accueil) */
     size: { type: String, default: 'md' },
@@ -27,6 +27,8 @@ const VARIANTS = {
     rose: 'bg-rose-500 hover:bg-rose-600 text-white',
     // Bleu ciel : carte « Additions posées » de l'accueil.
     sky: 'bg-sky-600 hover:bg-sky-700 text-white',
+    // Sarcelle : carte « Multiplications posées » de l'accueil.
+    teal: 'bg-teal-600 hover:bg-teal-700 text-white',
     // Violet : réservé au « Mode personnalisé » (distinct des niveaux, dont « Difficile » en orange).
     purple: 'bg-purple-600 hover:bg-purple-700 text-white',
     neutral: 'bg-slate-200 hover:bg-slate-300 text-slate-900',

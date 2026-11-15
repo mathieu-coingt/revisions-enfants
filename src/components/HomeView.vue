@@ -11,6 +11,7 @@ import { openLevelChoice } from '../stores/app'
 const CARDS = [
     { key: 'add', label: 'Additions posées', icon: 'plus', variant: 'sky', action: () => openLevelChoice('add') },
     { key: 'subs', label: 'Soustractions posées', icon: 'minus', variant: 'warning', action: () => openLevelChoice('subs') },
+    { key: 'mul', label: 'Multiplications posées', icon: 'times', variant: 'teal', action: () => openLevelChoice('mul') },
     { key: 'tables', label: 'Tables de multiplication', icon: 'table', variant: 'rose', action: () => openLevelChoice('tables') },
     { key: 'division', label: 'Divisions posées', icon: 'divide', variant: 'primary', action: () => openLevelChoice('division') },
     { key: 'ruler', label: 'Droites graduées', icon: 'ruler', variant: 'success', action: () => openLevelChoice('ruler') },

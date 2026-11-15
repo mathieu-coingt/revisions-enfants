@@ -1,5 +1,5 @@
 /** Vues qui constituent un exercice en cours (tout sauf accueil / choix du niveau). */
-export const EXERCISE_VIEWS = ['division', 'ruler', 'subs', 'add', 'tables']
+export const EXERCISE_VIEWS = ['division', 'ruler', 'subs', 'add', 'mul', 'tables']
 
 export const isInExercise = (view) => EXERCISE_VIEWS.includes(view)
 

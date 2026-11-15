@@ -6,7 +6,7 @@
  *
  * Un exercice peut avoir son propre barème (`POINTS_BY_EXERCISE`) :
  * - additions, soustractions, droites graduées : 5 / 10 / 15
- * - divisions : 10 / 15 / 20
+ * - divisions, multiplications : 10 / 15 / 20
  */
 export const POINTS_BY_LEVEL = {
     perso: 5,
@@ -21,6 +21,7 @@ export const POINTS_BY_EXERCISE = {
     subs: { facile: 5, moyen: 10, difficile: 15 },
     ruler: { facile: 5, moyen: 10, difficile: 15 },
     division: { facile: 10, moyen: 15, difficile: 20 },
+    mul: { facile: 10, moyen: 15, difficile: 20 },
 }
 
 /**

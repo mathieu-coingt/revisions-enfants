@@ -104,6 +104,9 @@ const GLYPHS = {
     'rotate-cw': 'M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8M21 3v5h-5',
 
     /* --- exercices --- */
+    // Signe « × » (multiplication posée) : toujours accompagné d'un libellé
+    // (carte de l'accueil, bandeau des niveaux), il ne se confond pas avec « Fermer ».
+    times: 'M6 6l12 12M18 6 6 18',
     divide: 'M12 4.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3ZM12 16.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3ZM4 12h16',
     ruler: 'M21.3 8.7 8.7 21.3a1 1 0 0 1-1.4 0l-4.6-4.6a1 1 0 0 1 0-1.4L15.3 2.7a1 1 0 0 1 1.4 0l4.6 4.6a1 1 0 0 1 0 1.4ZM7.5 10.5l2 2M10.5 7.5l2 2M13.5 4.5l2 2M4.5 13.5l2 2M16.5 19.5l2 2',
 }

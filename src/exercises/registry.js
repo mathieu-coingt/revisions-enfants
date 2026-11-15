@@ -8,6 +8,7 @@ import * as division from './division/state'
 import * as ruler from './ruler/state'
 import * as subtraction from './subtraction/state'
 import * as addition from './addition/state'
+import * as multiplication from './multiplication/state'
 import * as tables from './tables/state'
 import {
     customFields as divisionFields,
@@ -29,6 +30,11 @@ import {
     parseCustom as parseAdd,
     validateCustom as validateAdd,
 } from './addition/custom'
+import {
+    customFields as mulFields,
+    parseCustom as parseMul,
+    validateCustom as validateMul,
+} from './multiplication/custom'
 
 export const EXERCISES = {
     division: {
@@ -110,6 +116,27 @@ export const EXERCISES = {
             validate: validateAdd,
             parse: parseAdd,
             start: addition.startCustom,
+        },
+    },
+    mul: {
+        view: 'mul',
+        title: 'Multiplications posées',
+        icon: 'times',
+        intro: 'Prêt à t’entraîner à poser des multiplications ?',
+        // Barème propre (cf. POINTS_BY_EXERCISE.mul) : 10 / 15 / 20 points.
+        levels: [
+            { id: 'facile', label: 'Facile', hint: 'Dizaines × unités', variant: 'success', hintClass: 'bg-emerald-700', icon: 'bars-1' },
+            { id: 'moyen', label: 'Moyen', hint: 'Centaines × dizaines', variant: 'primary', hintClass: 'bg-indigo-700', icon: 'bars-2' },
+            { id: 'difficile', label: 'Difficile', hint: 'Milliers × centaines', variant: 'warning', hintClass: 'bg-amber-700', icon: 'bars-3' },
+        ],
+        startLevel: multiplication.startLevel,
+        custom: {
+            title: 'Créer ta multiplication',
+            hint: 'Choisis tes nombres',
+            fields: mulFields,
+            validate: validateMul,
+            parse: parseMul,
+            start: multiplication.startCustom,
         },
     },
     tables: {
