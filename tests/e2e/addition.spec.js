@@ -37,6 +37,28 @@ test.describe('addition posée', () => {
         await expect(page.getByText('Facile', { exact: true })).toBeVisible()
     })
 
+    test('niveau difficile : trois nombres à additionner, retenue de 1 ou 2', async ({ page }) => {
+        await expect(page.getByRole('button', { name: /Difficile/ })).toContainText('3 nombres')
+        await chooseLevel(page, /Difficile/)
+
+        // Trois lignes de nombres : deux signes « + » (devant le 2e et le 3e nombre).
+        await expect(page.locator('.wrow .cell', { hasText: /^\+$/ })).toHaveCount(2)
+        await expect(page.locator('.wrow').nth(2).locator('.ul')).toHaveCount(1)
+
+        // La 1re colonne a 3 chiffres : on la calcule à partir de la feuille.
+        const digits = await page.locator('.wrow .cell.hl').allInnerTexts()
+        expect(digits).toHaveLength(3)
+        const sum = digits.reduce((total, digit) => total + Number(digit), 0)
+        await typeAnswer(page, String(sum % 10))
+        await validate(page)
+
+        await expect(instruction(page)).toContainText('Combien faut-il retenir')
+        await expect(page.getByRole('button', { name: 'Je retiens 1' })).toBeVisible()
+        await expect(page.getByRole('button', { name: 'Je retiens 2' })).toBeVisible()
+        await page.getByRole('button', { name: sum >= 20 ? 'Je retiens 2' : sum >= 10 ? 'Je retiens 1' : /pas de retenue/ }).click()
+        await expect(instruction(page)).toContainText('dizaines')
+    })
+
     test('signale un calcul faux sans donner la réponse', async ({ page }) => {
         await openCustomExercise(page, { a: '4587', b: '2765' })
         await typeAnswer(page, '9')

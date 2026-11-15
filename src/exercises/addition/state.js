@@ -15,8 +15,8 @@ import { asksCarry, buildColumns, buildInstruction, buildPaper, carriesCount, co
 export const state = reactive({
     /** 'facile' | 'moyen' | 'difficile' */
     lv: 'facile',
-    a: 0,
-    b: 0,
+    /** Les nombres à additionner : 2 (facile, moyen, perso) ou 3 (difficile). */
+    nums: [],
     L: 0,
     cols: [],
     j: 0,
@@ -31,26 +31,38 @@ export const state = reactive({
 })
 
 /**
- * Bornes de chaque niveau :
- * - facile    : nombres à 2 chiffres, résultat < 100 (dizaines uniquement)
- * - moyen     : centaines et milliers, résultat ≤ 9 999
- * - difficile : jusqu'à 99 000 (résultat compris)
+ * Bornes de chaque niveau (`terms` = intervalle de chaque nombre, dans l'ordre) :
+ * - facile    : 2 nombres à 2 chiffres, résultat < 100 (dizaines uniquement)
+ * - moyen     : 2 nombres, centaines et milliers, résultat ≤ 9 999
+ * - difficile : **3 nombres** (dizaines de mille + milliers + centaines),
+ *               résultat ≤ 99 000, au moins 2 retenues
  */
 export const LEVELS = {
-    facile: { a: [10, 89], b: [10, 89], max: 99, carries: 0 },
-    moyen: { a: [1000, 9899], b: [100, 8999], max: 9999, carries: 1 },
-    difficile: { a: [10000, 98000], b: [1000, 89000], max: 99000, carries: 2 },
+    facile: { terms: [[10, 89], [10, 89]], max: 99, carries: 0 },
+    moyen: { terms: [[1000, 9899], [100, 8999]], max: 9999, carries: 1 },
+    difficile: { terms: [[10000, 89000], [1000, 49000], [100, 9999]], max: 99000, carries: 2 },
 }
 
-/** Tire une addition du niveau demandé (résultat ≤ max, nombre minimal de retenues). */
+/**
+ * Tire une addition du niveau demandé (résultat ≤ max, nombre minimal de
+ * retenues) : renvoie la liste des nombres à additionner.
+ */
 export function drawAddition(level) {
     const bounds = LEVELS[level] || LEVELS.facile
+    const minimums = bounds.terms.map(([min]) => min)
     for (let guard = 0; guard < 1000; guard++) {
-        const a = rnd(bounds.a[0], Math.min(bounds.a[1], bounds.max - bounds.b[0]))
-        const b = rnd(bounds.b[0], Math.min(bounds.b[1], bounds.max - a))
-        if (carriesCount(buildColumns(a, b)) >= bounds.carries) return { a, b }
+        const nums = []
+        let budget = bounds.max
+        bounds.terms.forEach(([min, max], n) => {
+            // On garde de quoi tirer le minimum des nombres suivants.
+            const reserved = minimums.slice(n + 1).reduce((sum, value) => sum + value, 0)
+            const value = rnd(min, Math.min(max, budget - reserved))
+            nums.push(value)
+            budget -= value
+        })
+        if (carriesCount(buildColumns(nums)) >= bounds.carries) return nums
     }
-    return { a: bounds.a[0], b: bounds.b[0] }
+    return minimums
 }
 
 /* ---------- Démarrage ---------- */
@@ -61,10 +73,10 @@ let sessionLv = 'facile'
 export function start(custom = null) {
     state.custom = !!custom
     state.lv = sessionLv
-    const { a, b } = custom || drawAddition(sessionLv)
-    const cols = buildColumns(a, b)
+    const nums = custom || drawAddition(sessionLv)
+    const cols = buildColumns(nums)
     Object.assign(state, {
-        a, b, cols,
+        nums, cols,
         L: cols.length,
         j: 0,
         ph: 'r',
@@ -83,7 +95,7 @@ export function startLevel(level) {
 }
 
 /** Démarre une addition « mode personnalisé » (nombres choisis par l'enfant). */
-export const startCustom = ({ a, b }) => start({ a, b })
+export const startCustom = ({ a, b }) => start([a, b])
 
 /** Tire un nombre ayant `digits` chiffres. */
 const withDigits = (digits) => rnd(digits === 1 ? 1 : 10 ** (digits - 1), 10 ** digits - 1)
@@ -94,7 +106,7 @@ const withDigits = (digits) => rnd(digits === 1 ? 1 : 10 ** (digits - 1), 10 ** 
  */
 export function newAddition() {
     if (state.custom) {
-        start({ a: withDigits(String(state.a).length), b: withDigits(String(state.b).length) })
+        start(state.nums.map(value => withDigits(String(value).length)))
         return
     }
     start()
@@ -162,22 +174,35 @@ export function check() {
     }
 }
 
-/** Réponse à « Faut-il retenir 1 ? ». */
-export function choice(yes) {
+/** Règle de la retenue, rappelée dans les messages (la retenue de 2 n'existe qu'à 3 nombres). */
+const carryRule = () => (state.nums.length > 2
+    ? 'On retient le chiffre des dizaines : 1 de 10 à 19, 2 à partir de 20.'
+    : 'On retient 1 seulement quand on trouve 10 ou plus.')
+
+/**
+ * Réponse à « Faut-il retenir ? » : la retenue annoncée (0, 1 ou 2).
+ * Un booléen est accepté (oui = 1, non = 0).
+ */
+export function choice(answer) {
     if (state.ph !== 'c' || state.done) return
     const column = state.cols[state.j]
-    if (yes !== (column.carry === 1)) {
-        state.msg = { type: 'warn', text: `Regarde le résultat : ${column.sum}. On retient 1 seulement quand on trouve 10 ou plus.` }
+    const carry = answer === true ? 1 : answer === false ? 0 : Number(answer)
+    if (carry !== column.carry) {
+        state.msg = { type: 'warn', text: `Regarde le résultat : ${column.sum}. ${carryRule()}` }
         return
     }
+    const tens = column.carry === 1 ? '1 dizaine' : `${column.carry} dizaines`
     state.msg = {
         type: 'ok',
         text: column.carry
-            ? `Oui : ${column.sum}, c’est 1 dizaine et ${column.r} unités. On retient 1 dans la colonne des ${COLUMN_NAMES[state.j + 1]}.`
+            ? `Oui : ${column.sum}, c’est ${tens} et ${column.r} unités. On retient ${column.carry} dans la colonne des ${COLUMN_NAMES[state.j + 1]}.`
             : `Exact : ${column.sum} est plus petit que 10, pas de retenue.`,
     }
     advance()
 }
+
+/** Retenues proposées à l'enfant : 0 et 1, plus 2 quand il y a 3 nombres. */
+export const carryOptions = () => (state.nums.length > 2 ? [0, 1, 2] : [0, 1])
 
 export function showHint() {
     if (state.done) return
@@ -185,7 +210,9 @@ export function showHint() {
     state.msg = {
         type: 'hint',
         text: state.ph === 'c'
-            ? 'On retient 1 quand le résultat de la colonne fait 10 ou plus.'
+            ? (state.nums.length > 2
+                ? 'On retient le chiffre des dizaines du résultat de la colonne : 1 de 10 à 19, 2 à partir de 20.'
+                : 'On retient 1 quand le résultat de la colonne fait 10 ou plus.')
             : column.extra
                 ? 'La retenue descend seule dans la nouvelle colonne : recopie-la.'
                 : `Calcule ${columnExpression(column)}. Si tu trouves 10 ou plus, écris seulement le chiffre des unités.`,

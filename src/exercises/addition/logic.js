@@ -8,44 +8,53 @@ export const COLUMN_NAMES = [
 ]
 
 /**
- * Découpe `a + b` en colonnes (de l'unité vers la gauche) et calcule pour
- * chacune : chiffres du haut / du bas (null si absent), retenue entrante,
- * somme de la colonne, chiffre écrit et retenue sortante.
+ * Découpe l'addition des `numbers` (2 ou 3 nombres) en colonnes, de l'unité
+ * vers la gauche, et calcule pour chacune : les chiffres de chaque nombre
+ * (`digits`, null si absent), la retenue entrante, la somme de la colonne,
+ * le chiffre écrit et la retenue sortante (0, 1 ou 2 avec 3 nombres :
+ * 9 + 9 + 9 + 2 = 29 au plus).
  * Si la dernière colonne donne une retenue, une colonne « extra » est ajoutée :
  * l'enfant y recopie la retenue.
  */
-export function buildColumns(a, b) {
-    const top = String(a).split('').reverse().map(Number)
-    const bottom = String(b).split('').reverse().map(Number)
-    const length = Math.max(top.length, bottom.length)
+export function buildColumns(...numbers) {
+    const terms = numbers.flat().map(value => String(value).split('').reverse().map(Number))
+    const length = Math.max(...terms.map(digits => digits.length))
 
     let carry = 0
     const columns = []
     for (let j = 0; j < length; j++) {
-        const t = top[j] ?? null
-        const bt = bottom[j] ?? null
-        const sum = (t ?? 0) + (bt ?? 0) + carry
-        columns.push({ t, bt, cin: carry, sum, r: sum % 10, carry: sum >= 10 ? 1 : 0, extra: false })
-        carry = sum >= 10 ? 1 : 0
+        const digits = terms.map(term => term[j] ?? null)
+        const sum = digits.reduce((total, digit) => total + (digit ?? 0), 0) + carry
+        const out = Math.floor(sum / 10)
+        columns.push({ digits, cin: carry, sum, r: sum % 10, carry: out, extra: false })
+        carry = out
     }
-    if (carry) columns.push({ t: null, bt: null, cin: 1, sum: 1, r: 1, carry: 0, extra: true })
+    if (carry) {
+        columns.push({ digits: terms.map(() => null), cin: carry, sum: carry, r: carry, carry: 0, extra: true })
+    }
 
     return columns
 }
 
-/** Nombre de retenues d'une addition. */
+/** Nombre de retenues d'une addition (colonnes qui donnent une retenue). */
 export const carriesCount = (columns) => columns.filter(column => column.carry).length
+
+/** Chiffres présents dans la colonne (sans les cases vides). */
+const presentDigits = (column) => column.digits.filter(value => value !== null)
+
+/** Colonne où l'on recopie simplement l'unique chiffre (pas de retenue entrante). */
+export const isCopyColumn = (column) => !column.extra && column.cin === 0 && presentDigits(column).length === 1
 
 /**
  * La question « retenue ? » est posée après chaque chiffre écrit, sauf quand
  * elle est évidente : colonne de la retenue finale, ou colonne à un seul
  * chiffre sans retenue entrante (on recopie le chiffre).
  */
-export const asksCarry = (column) => !column.extra && !(column.cin === 0 && (column.t === null || column.bt === null))
+export const asksCarry = (column) => !column.extra && !isCopyColumn(column)
 
 /** Le calcul de la colonne, ex. « 7 + 5 + 1 » (la retenue est le dernier terme). */
 export const columnExpression = (column) => {
-    const terms = [column.t, column.bt].filter(value => value !== null)
+    const terms = presentDigits(column)
     if (column.cin) terms.push(column.cin)
     return terms.join(' + ')
 }
@@ -60,19 +69,19 @@ export function buildPaper(state) {
     const column = (j) => state.L - j + 1
     const active = (j) => j === state.j && !state.done
     // La retenue d'une colonne apparaît une fois la colonne précédente terminée.
-    const carryShown = (j) => state.cols[j].cin === 1 && state.j >= j
+    const carryShown = (j) => state.cols[j].cin > 0 && state.j >= j
+    const count = state.nums.length
 
-    const top = []
-    state.cols.forEach((col, j) => {
-        const carry = carryShown(j) ? '<span class="sm">1</span>' : ''
-        if (col.t === null && !carry) return
-        top.push({ col: column(j), text: carry + (col.t ?? ''), hl: active(j) })
-    })
-
-    const bottom = [{ col: 1, text: '+' }]
-    state.cols.forEach((col, j) => {
-        if (col.bt === null) return
-        bottom.push({ col: column(j), text: String(col.bt), hl: active(j) })
+    // Une ligne par nombre : retenues en petit au-dessus du premier, signe + devant les suivants.
+    const numberRows = state.nums.map((_, n) => {
+        const items = n === 0 ? [] : [{ col: 1, text: '+' }]
+        state.cols.forEach((col, j) => {
+            const digit = col.digits[n]
+            const carry = n === 0 && carryShown(j) ? `<span class="sm">${col.cin}</span>` : ''
+            if (digit === null && !carry) return
+            items.push({ col: column(j), text: carry + (digit ?? ''), hl: active(j) })
+        })
+        return n === count - 1 ? { items, ul: [1, state.L + 1] } : { items }
     })
 
     const result = []
@@ -85,14 +94,22 @@ export function buildPaper(state) {
     })
 
     return {
-        rows: [
-            { items: top },
-            { items: bottom, ul: [1, state.L + 1] },
-            { items: result },
-            { items: [] },
-        ],
+        rows: [...numberRows, { items: result }, { items: [] }],
         columnsCount: state.L + 1,
     }
+}
+
+/** Le calcul complet, ex. « 4 587 + 2 736 + 512 ». */
+export const sumExpression = (nums) => nums.map(value => formatNum(value)).join(' + ')
+
+/**
+ * Vérification par la soustraction : on retire les nombres un à un en
+ * partant du dernier, ex. « 7 835 − 512 − 2 736 = 4 587 ».
+ */
+export const checkExpression = (nums) => {
+    const total = nums.reduce((sum, value) => sum + value, 0)
+    const removed = nums.slice(1).reverse().map(value => formatNum(value)).join(' − ')
+    return `${formatNum(total)} − ${removed} = ${formatNum(nums[0])}`
 }
 
 /** Consigne correspondant à la phase courante. */
@@ -100,21 +117,23 @@ export function buildInstruction(state) {
     if (!state.cols.length) return ''
 
     if (state.done) {
-        const total = state.a + state.b
-        return `<b>Bravo !</b> ${formatNum(state.a)} + ${formatNum(state.b)} = <b>${formatNum(total)}</b>.<br>Vérification : ${formatNum(total)} − ${formatNum(state.b)} = ${formatNum(state.a)}`
+        const total = state.nums.reduce((sum, value) => sum + value, 0)
+        return `<b>Bravo !</b> ${sumExpression(state.nums)} = <b>${formatNum(total)}</b>.<br>Vérification : ${checkExpression(state.nums)}`
     }
 
     const current = state.cols[state.j]
     const name = COLUMN_NAMES[state.j]
 
     if (state.ph === 'c') {
-        return `${columnExpression(current)} = <b>${current.sum}</b>. Faut-il <b>retenir 1</b> pour la colonne des ${COLUMN_NAMES[state.j + 1]} ?`
+        return state.nums.length > 2
+            ? `${columnExpression(current)} = <b>${current.sum}</b>. Combien faut-il <b>retenir</b> pour la colonne des ${COLUMN_NAMES[state.j + 1]} ?`
+            : `${columnExpression(current)} = <b>${current.sum}</b>. Faut-il <b>retenir 1</b> pour la colonne des ${COLUMN_NAMES[state.j + 1]} ?`
     }
     if (current.extra) {
-        return `Il ne reste que la retenue : écris <b>1</b> dans la colonne des ${name}.`
+        return `Il ne reste que la retenue : écris <b>${current.cin}</b> dans la colonne des ${name}.`
     }
-    if (current.cin === 0 && (current.t === null || current.bt === null)) {
-        return `Il n’y a qu’un chiffre dans la colonne des ${name} : on recopie <b>${current.t ?? current.bt}</b>.`
+    if (isCopyColumn(current)) {
+        return `Il n’y a qu’un chiffre dans la colonne des ${name} : on recopie <b>${current.r}</b>.`
     }
     return `Colonne des <b>${name}</b> : calcule <b>${columnExpression(current)}</b>`
         + (current.cin ? ' (avec la retenue)' : '')

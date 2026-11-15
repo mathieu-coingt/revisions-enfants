@@ -24,7 +24,7 @@ const STEP_LABELS = ['1 · Calcule', '2 · Retenue']
 const METHOD_STEPS = [
     'On commence par la <b>droite</b> (les unités).',
     '<b>Additionne</b> les chiffres de la colonne, sans oublier la <b>retenue</b>.',
-    'Si tu trouves <b>10 ou plus</b>, écris le chiffre des unités et <b>retiens 1</b> en haut de la colonne suivante.',
+    'Si tu trouves <b>10 ou plus</b>, écris le chiffre des unités et <b>retiens</b> le chiffre des dizaines (1, ou 2 à partir de 20) en haut de la colonne suivante.',
     'Passe à la colonne de gauche, jusqu’à la dernière.',
 ]
 
@@ -34,6 +34,20 @@ const viewportWidth = useViewportWidth()
 const paper = computed(() => addition.paper())
 const instruction = computed(() => addition.instruction())
 const badge = computed(() => levelBadge(Ad.lv, Ad.custom))
+
+/** Boutons de la retenue : « Oui, je retiens 1 » à 2 nombres ; 1 ou 2 à 3 nombres. */
+const carryButtons = computed(() => {
+    const options = addition.carryOptions()
+    // Les retenues d'abord, « pas de retenue » en dernier (même ordre qu'avant).
+    return [...options.filter(Boolean), 0].map(value => ({
+        value,
+        variant: value ? 'warning' : 'success',
+        icon: value ? 'plus' : 'check',
+        label: value === 0
+            ? 'Non, pas de retenue'
+            : options.length > 2 ? `Je retiens ${value}` : 'Oui, je retiens 1',
+    }))
+})
 
 const cellWidth = computed(() => {
     const available = availablePaperWidth(viewportWidth.value)
@@ -90,13 +104,16 @@ useKeypad({
                 </ActionButton>
             </template>
             <template v-else-if="Ad.ph === 'c'">
-                <ActionButton variant="warning" size="lg" grow @click="addition.choice(true)">
-                    <IconGlyph name="plus" size-class="w-5 h-5" />
-                    Oui, je retiens 1
-                </ActionButton>
-                <ActionButton variant="success" size="lg" grow @click="addition.choice(false)">
-                    <IconGlyph name="check" size-class="w-5 h-5" />
-                    Non, pas de retenue
+                <ActionButton
+                    v-for="button in carryButtons"
+                    :key="button.value"
+                    :variant="button.variant"
+                    size="lg"
+                    grow
+                    @click="addition.choice(button.value)"
+                >
+                    <IconGlyph :name="button.icon" size-class="w-5 h-5" />
+                    {{ button.label }}
                 </ActionButton>
             </template>
             <template v-else>

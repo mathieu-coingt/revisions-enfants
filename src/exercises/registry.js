@@ -100,7 +100,7 @@ export const EXERCISES = {
         levels: [
             { id: 'facile', label: 'Facile', hint: 'Dizaines uniquement', variant: 'success', hintClass: 'bg-emerald-700', icon: 'bars-1' },
             { id: 'moyen', label: 'Moyen', hint: 'Centaines et milliers', variant: 'primary', hintClass: 'bg-indigo-700', icon: 'bars-2' },
-            { id: 'difficile', label: 'Difficile', hint: 'Jusqu’à 99 000', variant: 'warning', hintClass: 'bg-amber-700', icon: 'bars-3' },
+            { id: 'difficile', label: 'Difficile', hint: '3 nombres, jusqu’à 99 000', variant: 'warning', hintClass: 'bg-amber-700', icon: 'bars-3' },
         ],
         startLevel: addition.startLevel,
         custom: {

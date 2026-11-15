@@ -12,7 +12,7 @@ const solve = () => {
     for (let guard = 0; guard < 30 && !S.done; guard++) {
         const column = S.cols[S.j]
         if (S.ph === 'c') {
-            addition.choice(column.carry === 1)
+            addition.choice(column.carry)
         } else {
             addition.keyIn(String(column.r))
             addition.check()
@@ -27,20 +27,38 @@ beforeEach(() => {
 
 describe('addition — niveaux', () => {
     it.each([
-        ['facile', 99, 0],
-        ['moyen', 9999, 1],
-        ['difficile', 99000, 2],
-    ])('tire des additions du niveau %s', (level, max, carries) => {
+        ['facile', 99, 0, 2],
+        ['moyen', 9999, 1, 2],
+        ['difficile', 99000, 2, 3],
+    ])('tire des additions du niveau %s', (level, max, carries, count) => {
         for (let i = 0; i < 200; i++) {
-            const { a, b } = addition.drawAddition(level)
-            expect(a + b).toBeLessThanOrEqual(max)
-            expect(carriesCount(buildColumns(a, b))).toBeGreaterThanOrEqual(carries)
+            const nums = addition.drawAddition(level)
+            expect(nums).toHaveLength(count)
+            expect(nums.reduce((sum, value) => sum + value, 0)).toBeLessThanOrEqual(max)
+            expect(carriesCount(buildColumns(nums))).toBeGreaterThanOrEqual(carries)
         }
+    })
+
+    it('difficile : 3 nombres (dizaines de mille, milliers, centaines)', () => {
+        for (let i = 0; i < 200; i++) {
+            const [a, b, c] = addition.drawAddition('difficile')
+            expect(String(a)).toHaveLength(5)
+            expect(b).toBeGreaterThanOrEqual(1000)
+            expect(c).toBeGreaterThanOrEqual(100)
+        }
+    })
+
+    it('difficile : la partie démarre avec 3 nombres et propose une retenue de 2', () => {
+        addition.startLevel('difficile')
+        expect(S.nums).toHaveLength(3)
+        expect(addition.carryOptions()).toEqual([0, 1, 2])
+        addition.startLevel('moyen')
+        expect(addition.carryOptions()).toEqual([0, 1])
     })
 
     it('facile : nombres à 2 chiffres', () => {
         for (let i = 0; i < 200; i++) {
-            const { a, b } = addition.drawAddition('facile')
+            const [a, b] = addition.drawAddition('facile')
             expect(String(a)).toHaveLength(2)
             expect(String(b)).toHaveLength(2)
         }
@@ -48,7 +66,7 @@ describe('addition — niveaux', () => {
 
     it('moyen : un nombre en milliers, l’autre au moins en centaines', () => {
         for (let i = 0; i < 200; i++) {
-            const { a, b } = addition.drawAddition('moyen')
+            const [a, b] = addition.drawAddition('moyen')
             expect(String(a)).toHaveLength(4)
             expect(b).toBeGreaterThanOrEqual(100)
         }
@@ -65,8 +83,8 @@ describe('addition — niveaux', () => {
         addition.startCustom({ a: 4587, b: 27 })
         addition.newAddition()
         expect(S.custom).toBe(true)
-        expect(String(S.a)).toHaveLength(4)
-        expect(String(S.b)).toHaveLength(2)
+        expect(String(S.nums[0])).toHaveLength(4)
+        expect(String(S.nums[1])).toHaveLength(2)
     })
 })
 
@@ -103,6 +121,31 @@ describe('addition — déroulé', () => {
         solve()
         expect(S.res).toEqual([2, 3, 1])
         expect(S.done).toBe(true)
+    })
+
+    it('à 3 nombres, fait retenir 2 et refuse une retenue de 1', () => {
+        // 45 678 + 9 876 + 789 : 8 + 6 + 9 = 23
+        S.custom = false
+        addition.startLevel('difficile')
+        Object.assign(S, { nums: [45678, 9876, 789], cols: buildColumns(45678, 9876, 789), L: 5 })
+        addition.keyIn('3')
+        addition.check()
+        addition.choice(1)
+        expect(S.ph).toBe('c')
+        expect(S.msg.text).toContain('2 à partir de 20')
+        addition.choice(2)
+        expect(S.j).toBe(1)
+        expect(S.msg.text).toContain('On retient 2')
+        solve()
+        expect(S.res.slice().reverse().join('')).toBe('56343')
+        expect(S.done).toBe(true)
+    })
+
+    it('fait recopier une retenue finale de 2', () => {
+        addition.startLevel('difficile')
+        Object.assign(S, { nums: [99, 99, 9], cols: buildColumns(99, 99, 9), L: 3 })
+        solve()
+        expect(S.res).toEqual([7, 0, 2])
     })
 
     it('l’indice ne donne pas le résultat', () => {
