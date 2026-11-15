@@ -43,6 +43,7 @@ describe('barème des points', () => {
         ['subs', [5, 10, 15]],
         ['ruler', [5, 10, 15]],
         ['division', [10, 15, 20]],
+        ['mul', [10, 15, 20]],
     ])('applique le barème propre à l’exercice %s', (exercise, [easy, medium, hard]) => {
         expect(pointsForLevel('facile', exercise)).toBe(easy)
         expect(pointsForLevel('moyen', exercise)).toBe(medium)

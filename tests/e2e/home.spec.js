@@ -18,6 +18,7 @@ test.describe('accueil', () => {
         await expect(cards).toHaveText([
             /Additions posées/,
             /Soustractions posées/,
+            /Multiplications posées/,
             /Tables de multiplication/,
             /Divisions posées/,
             /Droites graduées/,
@@ -162,6 +163,7 @@ test.describe('PWA', () => {
         const scales = [
             [/Additions posées/, [5, 10, 15]],
             [/Soustractions posées/, [5, 10, 15]],
+            [/Multiplications posées/, [10, 15, 20]],
             [/Divisions posées/, [10, 15, 20]],
             [/Droites graduées/, [5, 10, 15]],
         ]
@@ -198,6 +200,7 @@ test.describe('PWA', () => {
         const exercises = [
             [/Additions posées/, true],
             [/Soustractions posées/, true],
+            [/Multiplications posées/, true],
             [/Tables de multiplication/, false],
             [/Divisions posées/, true],
             [/Droites graduées/, true],

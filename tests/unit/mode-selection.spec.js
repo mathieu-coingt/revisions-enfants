@@ -32,7 +32,7 @@ describe('écran « Choisis ton niveau »', () => {
     })
 
     it('affiche le barème propre à chaque exercice posé', () => {
-        for (const key of ['division', 'ruler', 'subs', 'add']) {
+        for (const key of ['division', 'ruler', 'subs', 'add', 'mul']) {
             const wrapper = mountView(key)
             const levels = wrapper.find('[data-testid="levels"]').findAll('button')
             expect(levels.map((b) => b.text())).toEqual(
@@ -43,7 +43,7 @@ describe('écran « Choisis ton niveau »', () => {
     })
 
     it('donne au « Mode personnalisé » une couleur distincte de celle des niveaux', () => {
-        for (const key of ['division', 'ruler', 'subs', 'add']) {
+        for (const key of ['division', 'ruler', 'subs', 'add', 'mul']) {
             const wrapper = mountView(key)
             const buttons = wrapper.findAll('button')
             const custom = buttons.find(button => button.text().includes('Mode personnalisé'))

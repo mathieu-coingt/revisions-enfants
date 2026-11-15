@@ -3,7 +3,7 @@ import { EXERCISES } from '../../src/exercises/registry'
 
 describe('catalogue des exercices', () => {
     it('décrit chaque exercice avec un titre et une icône', () => {
-        for (const key of ['division', 'ruler', 'subs']) {
+        for (const key of ['division', 'ruler', 'subs', 'add', 'mul']) {
             const exercise = EXERCISES[key]
             expect(exercise.title).toBeTruthy()
             expect(exercise.icon).toBeTruthy()
@@ -17,7 +17,7 @@ describe('catalogue des exercices', () => {
     })
 
     it('propose les niveaux Facile / Moyen / Difficile pour chaque exercice posé', () => {
-        for (const key of ['division', 'ruler', 'subs', 'add']) {
+        for (const key of ['division', 'ruler', 'subs', 'add', 'mul']) {
             const exercise = EXERCISES[key]
             expect(exercise.levels.map((l) => l.id)).toEqual(['facile', 'moyen', 'difficile'])
             expect(exercise.levels.map((l) => l.label)).toEqual(['Facile', 'Moyen', 'Difficile'])
