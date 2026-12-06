@@ -205,6 +205,7 @@ src/lib/update.js                  contrôle de version (recharge l'app si le se
 - La version vit dans `package.json` (`"version": "1.8.0"`) et est affichée discrètement **en bas au centre** de la page par `AppVersion.vue` (→ `src/lib/version.js`, import nommé de `package.json` → seul le numéro est embarqué dans le bundle).
 - Cycle de release : `npm version patch|minor|major --no-git-tag-version` (met à jour `package.json` + `package-lock.json`) → commit `chore(release): v<version>` → `git tag -a v<version> -m "…"` → `git push --follow-tags` (le push déclenche le déploiement Vercel). `--no-git-tag-version` évite le commit automatique de npm, dont le message n'est pas au format Conventional Commits.
 - Penser à vérifier `npm test` + `npm run build` avant de bumper.
+- **`CHANGELOG.md`** (format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), en français) : toute évolution visible va dans la section `[Non publié]` (rubriques `Ajouté` / `Modifié` / `Corrigé` / `Supprimé`) ; à la release, renommer cette section en `[x.y.z] - AAAA-MM-JJ`, rouvrir une section `[Non publié]` vide et mettre à jour les liens de comparaison en bas du fichier. Inclure la mise à jour du changelog dans le commit `chore(release)`.
 
 ## Git & mémoire projet
 
