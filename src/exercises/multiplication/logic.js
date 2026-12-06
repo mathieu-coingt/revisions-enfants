@@ -106,11 +106,13 @@ export function buildPaper(state) {
                 items.push({
                     col: column(c.pos), text: sumCarry + c.value,
                     w: true,
+                    // Le 0 du décalage s'écrit en rouge.
+                    shift: c.kind === 'zero',
                     // Pendant l'addition, on surligne la colonne en cours.
                     hl: sumColumn ? sumIndex === state.sj : false,
                 })
             } else if (n === state.li && k === state.k && state.ph === 'm' && !state.done) {
-                items.push({ col: column(c.pos), text: state.entry, input: true })
+                items.push({ col: column(c.pos), text: state.entry, input: true, ...(c.kind === 'zero' && { shift: true }) })
             }
         })
         // Colonnes de l'addition sans chiffre dans la ligne : rien à afficher.

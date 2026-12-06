@@ -256,7 +256,11 @@ h1, h2, h3, .font-title, .paper { font-family: 'Fredoka', 'Nunito', system-ui, s
     border-bottom-color: #fbbf24;
 }
 :root[data-theme="dark"] .cin .caret { background-color: #fcd34d; }
+:root[data-theme="dark"] .cin.shift { background-color: #4c1d24; color: #fca5a5; border-bottom-color: #ef4444; }
+:root[data-theme="dark"] .cin.shift .caret { background-color: #fca5a5; }
 :root[data-theme="dark"] .slot.on { background-color: #78350f; }
+/* 0 de décalage des multiplications posées : rouge clair, lisible sur fond sombre. */
+:root[data-theme="dark"] .cell.shift { color: #fca5a5; }
 :root[data-theme="dark"] .cin.standalone {
     background-color: #4a3b12;
     color: #fcd34d;

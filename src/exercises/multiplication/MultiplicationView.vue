@@ -74,7 +74,7 @@ useKeypad({
                 <PaperSheet :cell-width="cellWidth" :columns="paper.columnsCount">
                     <PaperRow v-for="(row, index) in paper.rows" :key="index" :items="row.items" :ul="row.ul">
                         <template #input="{ item }">
-                            <div class="cin" :style="`grid-column:${item.col}`">
+                            <div class="cin" :class="{ shift: item.shift }" :style="`grid-column:${item.col}`">
                                 <span>{{ item.text }}</span><i class="caret"></i>
                             </div>
                         </template>

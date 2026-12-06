@@ -28,6 +28,8 @@
 .cell.hl { background: var(--hl); border-radius: 6px; }
 .cell.down { color: var(--down); }
 .cell.w { color: #059669; }
+/* 0 de décalage d'une multiplication posée : en rouge (après .w, qui l'emporterait sinon). */
+.cell.shift { color: #dc2626; }
 
 .sm { font-size: .45em; font-weight: 700; color: var(--down); margin: 0 1px; }
 
@@ -61,6 +63,9 @@
     width: 100%;
     min-width: 0;
 }
+/* Case de saisie du 0 de décalage : rouge. */
+.cin.shift { background: #fecaca; color: #b91c1c; border-bottom-color: #ef4444; }
+.cin.shift .caret { background: #b91c1c; }
 .cin .caret {
     display: inline-block;
     width: 2px;

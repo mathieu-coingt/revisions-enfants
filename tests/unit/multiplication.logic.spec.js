@@ -92,6 +92,22 @@ describe('multiplication — feuille', () => {
         expect(paper.rows[2].items[0]).toMatchObject({ text: '2', w: true })
     })
 
+    it('marque en rouge (shift) le 0 de décalage, et lui seul', () => {
+        const paper = buildPaper(stateFor(347, 26, { ph: 's', li: 2 }))
+        const [, zero, ...others] = paper.rows[3].items // « + », puis le 0 de la ligne des dizaines
+        expect(zero).toMatchObject({ text: '0', shift: true })
+        expect(others.every(item => !item.shift)).toBe(true)
+        expect(paper.rows[2].items.every(item => !item.shift)).toBe(true)
+    })
+
+    it('colore aussi la case de saisie du 0 de décalage', () => {
+        const paper = buildPaper(stateFor(347, 26, { li: 1, k: 0 }))
+        expect(paper.rows[3].items.at(-1)).toMatchObject({ input: true, shift: true })
+        const next = buildPaper(stateFor(347, 26, { li: 1, k: 1 }))
+        expect(next.rows[3].items.at(-1)).toMatchObject({ input: true })
+        expect(next.rows[3].items.at(-1).shift).toBeUndefined()
+    })
+
     it('ajoute les lignes partielles et la ligne du résultat', () => {
         const paper = buildPaper(stateFor(347, 26, { ph: 's', li: 2 }))
         // haut, ×, 2 lignes, résultat, ligne vide

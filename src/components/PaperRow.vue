@@ -6,6 +6,7 @@
  *  - col   : colonne de grille (1-based)
  *  - text  : contenu de la case (texte ou HTML)
  *  - hl    : surlignage, down : chiffre abaissé, w : écrit en vert
+ *  - shift : 0 de décalage (multiplication posée), écrit en rouge
  *  - input : true → la case est un champ de saisie (rendu via le slot #input)
  *
  * `ul` : ligne de séparation [début, fin] (trait sous le calcul).
@@ -24,7 +25,7 @@ defineProps({
             <div
                 v-else
                 class="cell"
-                :class="{ hl: item.hl, down: item.down, w: item.w }"
+                :class="{ hl: item.hl, down: item.down, w: item.w, shift: item.shift }"
                 :style="`grid-column:${item.col}`"
                 v-html="item.text"
             ></div>
