@@ -31,7 +31,7 @@ Chaque exercice a trois niveaux : **Facile**, **Moyen**, **Difficile**.
 
 ## Prérequis
 
-- **Node.js ≥ 22.12** (requis par Vite 8)
+- **Node.js ≥ 22.12** (requis par Vite 8) ; la version de développement est la LTS 26 (`.nvmrc`)
 - npm
 
 ## Installation
@@ -107,9 +107,19 @@ Le déploiement est assuré par **Vercel** (`vercel.json`) :
   "framework": null,
   "installCommand": "npm install",
   "buildCommand": "npm run build",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    }
+  ]
 }
 ```
+
+Les fichiers de `/assets/` portent un hash dans leur nom : ils sont servis avec un cache immutable d'un an. `index.html` et `sw.js` gardent le cache par défaut de Vercel (revalidation), indispensable aux mises à jour.
 
 > `npm install` et non `npm ci` : le `package-lock.json` ne contient pas les
 > dépendances optionnelles `wasm32-wasi` (sous-arbre de `@tailwindcss/oxide`),

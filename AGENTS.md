@@ -6,7 +6,7 @@ Ce fichier recense les conventions et les pièges propres au projet. Le [README]
 
 ## Commandes
 
-Node ≥ 22.12 (voir `.nvmrc`).
+Node ≥ 22.12 requis ; version de développement dans `.nvmrc` (LTS 26).
 
 ```bash
 npm install
@@ -18,6 +18,7 @@ npm test           # unitaires (vitest) puis E2E (playwright)
 
 - Tailwind v4 passe par le plugin Vite : pas de `tailwind.config.js` ni de watcher CSS. Une classe construite par concaténation n'est **pas** détectée → l'écrire en littéral.
 - Déploiement Vercel (`vercel.json`) : `installCommand` doit rester **`npm install`** (pas `npm ci`) — le lockfile généré sur macOS n'a pas le sous-arbre optionnel `wasm32-wasi` de `@tailwindcss/oxide`, donc `npm ci` échoue sur Linux.
+- `vercel.json` sert `/assets/*` (noms hachés) en cache immutable : ne jamais étendre cette règle à `index.html`, `sw.js` ni `version.json`, qui doivent rester revalidés (mises à jour de la PWA).
 
 ## Tests
 

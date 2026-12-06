@@ -8,6 +8,7 @@ et le projet suit le [versionnement sémantique](https://semver.org/lang/fr/).
 ## [Unreleased]
 
 ### Changed
+- Documentation : `README.md` et `AGENTS.md` reflètent Node 26, le cache immutable des assets et le `vercel.json` actuel.
 - Performances : `preconnect` vers les serveurs de Google Fonts pour accélérer le premier chargement des polices.
 - Performances : les fichiers hachés de `/assets/` sont servis avec un cache immutable d'un an (`vercel.json`).
 - Dépendance de test : jsdom 29 → 31.
