@@ -7,6 +7,7 @@ et le projet suit le [versionnement sémantique](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-06
 ### Added
 - Publication open source : licence MIT, `CONTRIBUTING.md` (contributions non acceptées), `SECURITY.md`, désactivation des issues vierges, intégration continue GitHub Actions.
 
@@ -138,7 +139,8 @@ et le projet suit le [versionnement sémantique](https://semver.org/lang/fr/).
 ### Added
 - Première version : application Vue 3 + Vite 8 + Tailwind v4, 100 % côté client, avec les exercices de division posée, droite graduée et soustraction posée, une suite de tests unitaires et E2E, et le déploiement sur Vercel.
 
-[Unreleased]: https://github.com/mathieu-coingt/revisions-enfants/compare/v1.8.0...HEAD
+[Unreleased]: https://github.com/mathieu-coingt/revisions-enfants/compare/v1.9.0...HEAD
+[1.9.0]: https://github.com/mathieu-coingt/revisions-enfants/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/mathieu-coingt/revisions-enfants/compare/v1.7.1...v1.8.0
 [1.7.1]: https://github.com/mathieu-coingt/revisions-enfants/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/mathieu-coingt/revisions-enfants/compare/v1.6.0...v1.7.0
