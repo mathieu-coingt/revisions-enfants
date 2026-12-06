@@ -138,18 +138,18 @@ et le projet suit le [versionnement sémantique](https://semver.org/lang/fr/).
 ### Added
 - Première version : application Vue 3 + Vite 8 + Tailwind v4, 100 % côté client, avec les exercices de division posée, droite graduée et soustraction posée, une suite de tests unitaires et E2E, et le déploiement sur Vercel.
 
-[Unreleased]: https://github.com/mathieu-coingt/revisions-cm1-cm2/compare/v1.8.0...HEAD
-[1.8.0]: https://github.com/mathieu-coingt/revisions-cm1-cm2/compare/v1.7.1...v1.8.0
-[1.7.1]: https://github.com/mathieu-coingt/revisions-cm1-cm2/compare/v1.7.0...v1.7.1
-[1.7.0]: https://github.com/mathieu-coingt/revisions-cm1-cm2/compare/v1.6.0...v1.7.0
-[1.6.0]: https://github.com/mathieu-coingt/revisions-cm1-cm2/compare/v1.5.4...v1.6.0
-[1.5.4]: https://github.com/mathieu-coingt/revisions-cm1-cm2/compare/v1.5.3...v1.5.4
-[1.5.3]: https://github.com/mathieu-coingt/revisions-cm1-cm2/compare/v1.5.2...v1.5.3
-[1.5.2]: https://github.com/mathieu-coingt/revisions-cm1-cm2/compare/v1.5.1...v1.5.2
-[1.5.1]: https://github.com/mathieu-coingt/revisions-cm1-cm2/compare/v1.5.0...v1.5.1
-[1.5.0]: https://github.com/mathieu-coingt/revisions-cm1-cm2/compare/v1.4.0...v1.5.0
-[1.4.0]: https://github.com/mathieu-coingt/revisions-cm1-cm2/compare/v1.3.0...v1.4.0
-[1.3.0]: https://github.com/mathieu-coingt/revisions-cm1-cm2/compare/v1.2.0...v1.3.0
-[1.2.0]: https://github.com/mathieu-coingt/revisions-cm1-cm2/compare/v1.1.0...v1.2.0
-[1.1.0]: https://github.com/mathieu-coingt/revisions-cm1-cm2/compare/v1.0.0...v1.1.0
-[1.0.0]: https://github.com/mathieu-coingt/revisions-cm1-cm2/releases/tag/v1.0.0
+[Unreleased]: https://github.com/mathieu-coingt/revisions-enfants/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/mathieu-coingt/revisions-enfants/compare/v1.7.1...v1.8.0
+[1.7.1]: https://github.com/mathieu-coingt/revisions-enfants/compare/v1.7.0...v1.7.1
+[1.7.0]: https://github.com/mathieu-coingt/revisions-enfants/compare/v1.6.0...v1.7.0
+[1.6.0]: https://github.com/mathieu-coingt/revisions-enfants/compare/v1.5.4...v1.6.0
+[1.5.4]: https://github.com/mathieu-coingt/revisions-enfants/compare/v1.5.3...v1.5.4
+[1.5.3]: https://github.com/mathieu-coingt/revisions-enfants/compare/v1.5.2...v1.5.3
+[1.5.2]: https://github.com/mathieu-coingt/revisions-enfants/compare/v1.5.1...v1.5.2
+[1.5.1]: https://github.com/mathieu-coingt/revisions-enfants/compare/v1.5.0...v1.5.1
+[1.5.0]: https://github.com/mathieu-coingt/revisions-enfants/compare/v1.4.0...v1.5.0
+[1.4.0]: https://github.com/mathieu-coingt/revisions-enfants/compare/v1.3.0...v1.4.0
+[1.3.0]: https://github.com/mathieu-coingt/revisions-enfants/compare/v1.2.0...v1.3.0
+[1.2.0]: https://github.com/mathieu-coingt/revisions-enfants/compare/v1.1.0...v1.2.0
+[1.1.0]: https://github.com/mathieu-coingt/revisions-enfants/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/mathieu-coingt/revisions-enfants/releases/tag/v1.0.0
