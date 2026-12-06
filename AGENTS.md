@@ -130,6 +130,6 @@ Mode personnalisé : **5 points**. Barème dans `lib/score.js` : `POINTS_BY_LEVE
 ## Commits, changelog et release
 
 - **Conventional Commits** : `type(scope): description` à l'impératif, titre ≤ 72 caractères.
-- **Chaque commit s'accompagne d'une mise à jour de `CHANGELOG.md`** (format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), en français), dans le même commit ou, à défaut, le suivant. Les entrées vont dans `[Unreleased]`, sous `Ajouté` / `Modifié` / `Corrigé` / `Supprimé`.
+- **Chaque commit s'accompagne d'une mise à jour de `CHANGELOG.md`** (format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), en français), dans le même commit ou, à défaut, le suivant. Les entrées vont dans `[Unreleased]`, sous `Added` / `Changed` / `Fixed` / `Removed` (titres en anglais, entrées en français).
 - **Release** : vérifier `npm test` et `npm run build`, puis `npm version patch|minor|major --no-git-tag-version` (met à jour `package.json` et le lockfile) → renommer `[Unreleased]` en `[x.y.z] - AAAA-MM-JJ`, rouvrir une section `[Unreleased]` vide et mettre à jour les liens de comparaison → commit `chore(release): vX.Y.Z` → `git tag -a vX.Y.Z -m "…"` → `git push --follow-tags` (le push sur `main` déclenche le déploiement Vercel). `--no-git-tag-version` évite le commit automatique de npm, dont le message n'est pas au format Conventional Commits.
 - La version est affichée en bas de page (`AppVersion.vue` ← `lib/version.js` ← `package.json`).
