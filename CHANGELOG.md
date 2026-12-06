@@ -7,6 +7,13 @@ et le projet suit le [versionnement sémantique](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
+### Added
+- Publication open source : licence MIT, `CONTRIBUTING.md` (contributions non acceptées), `SECURITY.md`, désactivation des issues vierges, intégration continue GitHub Actions.
+
+### Changed
+- `README.md` : bandeau d'information (projet personnel, aucune contribution), badges et section licence.
+- `.gitignore` : fichiers d'environnement local et d'outils d'assistance.
+
 ### Changed
 - Documentation : `README.md` et `AGENTS.md` reflètent Node 26, le cache immutable des assets et le `vercel.json` actuel.
 - Performances : `preconnect` vers les serveurs de Google Fonts pour accélérer le premier chargement des polices.

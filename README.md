@@ -1,10 +1,28 @@
+<div align="center">
+
 # Révisions
+
+**Révisions de maths pour le CM1 / CM2**
+
+[![Licence MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
+![Vue 3](https://img.shields.io/badge/Vue-3-42b883.svg)
+![Vite 8](https://img.shields.io/badge/Vite-8-646cff.svg)
+![Tailwind v4](https://img.shields.io/badge/Tailwind-v4-38bdf8.svg)
+
+[Démo en ligne](https://revisions-enfants.vercel.app) · [Changelog](CHANGELOG.md)
+
+</div>
+
+> [!IMPORTANT]
+> **Projet purement personnel, destiné à mes propres enfants.**
+> Aucune contribution (issue, pull request, discussion) ne sera lue ni acceptée. Le code est public à titre d'information ; vous pouvez le forker et l'adapter librement selon la [licence MIT](LICENSE).
+
+## Présentation
 
 Site statique de révisions de mathématiques pour les élèves de **CM1 / CM2** : additions, soustractions, multiplications et divisions posées, droite graduée et tables de multiplication.
 
 Application **100 % client-side** (SPA **Vue 3 + Vite 8 + Tailwind v4**) : aucun back-end, toutes les données (score) restent dans le `localStorage` du navigateur.
 
-Démo : [revisions-enfants.vercel.app](https://revisions-enfants.vercel.app)
 
 ## Fonctionnalités
 
@@ -153,4 +171,6 @@ git push --follow-tags                                # le push déclenche le d�
 
 ## Licence
 
-Projet privé — usage familial.
+Distribué sous [licence MIT](LICENSE) © 2026 Mathieu Coingt.
+
+Projet personnel : voir [CONTRIBUTING.md](CONTRIBUTING.md) — aucune contribution n'est acceptée.

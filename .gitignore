@@ -10,3 +10,11 @@ test-results
 playwright-report
 blob-report
 coverage
+
+# Environnement local
+.env
+.env.*
+.DS_Store
+.opencode
+.claude
+*.log

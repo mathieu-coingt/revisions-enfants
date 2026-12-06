@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Projet personnel — contributions non acceptées
+    url: https://github.com/mathieu-coingt/revisions-cm1-cm2/blob/main/CONTRIBUTING.md
+    about: Ce projet est destiné à mes enfants ; les issues et pull requests ne sont pas lues.
