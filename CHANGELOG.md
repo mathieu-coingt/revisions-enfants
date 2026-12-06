@@ -8,6 +8,7 @@ et le projet suit le [versionnement sémantique](https://semver.org/lang/fr/).
 ## [Unreleased]
 
 ### Changed
+- Dépendance de test : jsdom 29 → 31.
 - Dépendances NPM mises à jour : Vue 3.5.47, Vite 8.4.1, Tailwind CSS 4.3.5, plugin Vue 6.1.1, Vitest 5.1.2, Playwright 1.65.2, Vue Test Utils 2.6.0.
 - Node.js : passage à la LTS 26 (`.nvmrc`) ; le minimum requis reste Node ≥ 22.12.
 - Documentation : `README.md` mis à jour (multiplications posées, confettis, architecture, mises à jour de la PWA, cycle de release, lien vers le changelog).
