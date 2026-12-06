@@ -5,9 +5,11 @@ Toutes les évolutions notables de ce projet sont consignées dans ce fichier.
 Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et le projet suit le [versionnement sémantique](https://semver.org/lang/fr/).
 
-## [Non publié]
+## [Unreleased]
 
 ### Modifié
+- Documentation : `README.md` mis à jour (multiplications posées, confettis, architecture, mises à jour de la PWA, cycle de release, lien vers le changelog).
+- Documentation : `AGENTS.md` est condensé (conventions et pièges uniquement, sans historique ni chiffres qui se périment) et décrit la règle du changelog.
 - Multiplications posées : les zéros de décalage sont affichés en rouge, y compris la case de saisie à remplir (thèmes clair et sombre).
 
 ## [1.8.0] - 2026-11-15
@@ -123,7 +125,7 @@ et le projet suit le [versionnement sémantique](https://semver.org/lang/fr/).
 ### Ajouté
 - Première version : application Vue 3 + Vite 8 + Tailwind v4, 100 % côté client, avec les exercices de division posée, droite graduée et soustraction posée, une suite de tests unitaires et E2E, et le déploiement sur Vercel.
 
-[Non publié]: https://github.com/mathieu-coingt/revisions-cm1-cm2/compare/v1.8.0...HEAD
+[Unreleased]: https://github.com/mathieu-coingt/revisions-cm1-cm2/compare/v1.8.0...HEAD
 [1.8.0]: https://github.com/mathieu-coingt/revisions-cm1-cm2/compare/v1.7.1...v1.8.0
 [1.7.1]: https://github.com/mathieu-coingt/revisions-cm1-cm2/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/mathieu-coingt/revisions-cm1-cm2/compare/v1.6.0...v1.7.0

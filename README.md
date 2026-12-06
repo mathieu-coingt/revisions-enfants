@@ -1,6 +1,6 @@
 # Révisions
 
-Site statique de révisions de mathématiques pour les élèves de **CM1 / CM2** : addition, soustraction et division posées, droite graduée et tables de multiplication.
+Site statique de révisions de mathématiques pour les élèves de **CM1 / CM2** : additions, soustractions, multiplications et divisions posées, droite graduée et tables de multiplication.
 
 Application **100 % client-side** (SPA **Vue 3 + Vite 8 + Tailwind v4**) : aucun back-end, toutes les données (score) restent dans le `localStorage` du navigateur.
 
@@ -10,8 +10,9 @@ Démo : [revisions-enfants.vercel.app](https://revisions-enfants.vercel.app)
 
 | Exercice | Description |
 | --- | --- |
-| **Additions posées** | Calcul posé par colonne, avec retenues |
+| **Additions posées** | Calcul posé par colonne, avec retenues (jusqu'à 3 nombres au niveau Difficile) |
 | **Soustractions posées** | Soustraction avec retenues, ligne de résultat |
+| **Multiplications posées** | Une ligne de produit partiel par chiffre du multiplicateur (0 de décalage en rouge), puis addition des lignes |
 | **Tables de multiplication** | Partie chronométrée, objectif 100 points |
 | **Divisions posées** | Calcul posé guidé, étape par étape, avec report des restes |
 | **Droites graduées** | Lecture d'une graduation repérée par une flèche (entiers, puis décimaux) |
@@ -22,6 +23,7 @@ Chaque exercice a trois niveaux : **Facile**, **Moyen**, **Difficile**.
 - **Mode personnalisé** : « mon exercice » — on saisit ses propres nombres et la nouvelle consigne conserve la forme du calcul personnalisé.
 - **La méthode** : bandeau qui rappelle la méthode étape par étape.
 - **Score** : barème par niveau — points selon le niveau et l'exercice (Facile / Moyen / Difficile), **mode personnalisé = 5 points** (annoncé dans le message de réussite). Persisté dans le `localStorage` (clé `revisions-enfants:score`), réinitialisable depuis l'en-tête.
+- **Confettis** : une salve de félicitations à chaque exercice réussi (désactivée si l'utilisateur a demandé moins d'animations).
 - **Clavier** : pavé numérique tactile + saisie clavier (chiffres, `⌫`, `Entrée`).
 - **Mode sombre** : suit la préférence système par défaut ; le bouton lune / soleil de l'en-tête bascule le thème (mémorisé dans le `localStorage`, clé `revisions-enfants:theme`).
 - **Refresh protégé** : recharger la page (ou fermer l'onglet) en plein exercice demande confirmation au navigateur ; l'accueil et le choix du niveau rechargent librement.
@@ -68,7 +70,7 @@ tests/e2e/       playwright (chromium) — parcours réels dans le navigateur
 
 - **Prérequis E2E** : `npx playwright install chromium` (une seule fois).
 - Le serveur de test est lancé automatiquement par Playwright (`npm run dev` sur `:8000`) → ne pas lancer `dev` en parallèle.
-- État actuel : **306 tests unitaires + 83 tests E2E**, tous verts (`npm test` ≈ 50 s).
+- La suite complète (`npm test`) prend environ une minute.
 
 ## Architecture
 
@@ -79,7 +81,7 @@ src/
   App.vue                  AppHeader + <main> + une vue selon appState.view (v-if)
   styles/main.css          @import "tailwindcss" + variables + bloc mode sombre
   styles/paper.css         feuille à carreaux (.paper/.wrow/.cell/.cin/.slot…)
-  lib/                     format.js, random.js, useKeypad.js, useViewport.js, paper.js, score.js, theme.js, leaveGuard.js, version.js
+  lib/                     format, number, random, score, levels, theme, confetti, paper, useKeypad, useViewport, leaveGuard, pwa, update, version
   stores/app.js            appState { view, target, score } + goTo() / addScore() / resetScore()
   components/              briques génériques réutilisées (ActionButton, Keypad, PaperSheet, …)
   exercises/registry.js    catalogue des exercices (titre, icône, niveaux, formulaire perso)
@@ -91,8 +93,10 @@ Principes structurants :
 - **L'état d'un exercice vit dans `state.js`** (module), pas dans le composant : quitter un exercice puis y revenir le retrouve intact. Le composant est un pur template.
 - **La logique de calcul est dans `logic.js`** (fonctions pures, sans DOM) : testable et réutilisable.
 - **Composants génériques** : barres d'outils, pavés, consignes et modales ne sont jamais dupliqués.
-- **Navigation par `appState.view`** (`home|modes|division|ruler|subs|add|tables`) via `goTo()`, sans bus d'événements : les exercices s'appellent par import direct.
+- **Navigation par `appState.view`** (`home|modes|division|ruler|subs|add|mul|tables`) via `goTo()`, sans bus d'événements : les exercices s'appellent par import direct.
 - **Chaîne inter-exercices** : la division et la droite graduée peuvent ouvrir la soustraction ; le retour se fait via `resumeFromSubs()`.
+
+Les conventions détaillées (interface, tests, PWA, release) sont dans [AGENTS.md](AGENTS.md).
 
 ## Déploiement
 
@@ -122,17 +126,19 @@ Le site est une **PWA** : il peut être installé sur une tablette et fonctionne
 - En mode installé, l'app s'ouvre en plein écran, sans barre de navigateur, et démarre même sans réseau.
 - Les icônes et le manifeste sont générés par `node scripts/generate-favicons.mjs` (source dans `scripts/`, sortie dans `public/`).
 
-> Après une mise à jour du site, fermer puis rouvrir l'app : le nouveau service worker ne s'active qu'à la fermeture de l'application.
+> Mises à jour : le service worker s'active immédiatement et l'app se recharge d'elle-même quand une nouvelle version est détectée (au démarrage, et au retour au premier plan depuis l'accueil — jamais en plein exercice).
 
 ## Version & release
 
-- La version vit dans `package.json` et est affichée discrètement en bas de page (`src/lib/version.js` → `AppVersion.vue`).
+- La version vit dans `package.json` et est affichée discrètement en bas de page (`src/lib/version.js` → `AppVersion.vue`). L'historique des versions est dans le [CHANGELOG](CHANGELOG.md) (format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)).
 - Cycle de release :
 
 ```bash
 npm test && npm run build
-npm version patch|minor|major   # bump + tag
-git push --follow-tags           # le push déclenche le déploiement Vercel
+npm version patch|minor|major --no-git-tag-version   # bump package.json + lockfile
+# CHANGELOG.md : [Unreleased] → [x.y.z] - AAAA-MM-JJ, puis commit « chore(release): vX.Y.Z »
+git tag -a vX.Y.Z -m "…"
+git push --follow-tags                                # le push déclenche le déploiement Vercel
 ```
 
 ## Licence
