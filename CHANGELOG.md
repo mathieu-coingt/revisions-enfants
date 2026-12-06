@@ -8,6 +8,7 @@ et le projet suit le [versionnement sémantique](https://semver.org/lang/fr/).
 ## [Unreleased]
 
 ## [1.9.0] - 2026-12-06
+
 ### Added
 - Publication open source : licence MIT, `CONTRIBUTING.md` (contributions non acceptées), `SECURITY.md`, désactivation des issues vierges, intégration continue GitHub Actions.
 
